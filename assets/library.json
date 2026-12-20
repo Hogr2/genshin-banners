@@ -27,6 +27,12 @@
    "en": "Durin",
    "rarity": 5,
    "file": "assets/character/durin-0of2geq.png"
+  },
+  {
+   "type": "character",
+   "ar": "بينت",
+   "en": "Bennett",
+   "file": "assets/character/bennett-gwr3rcy.png"
   }
  ],
  "trash": []
