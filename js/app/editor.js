@@ -111,7 +111,7 @@
   BM.setImage = async function (path, file) {
     try {
       const big = path === 'char' || path === 'bg';
-      const src = await BM.loadFile(file, big ? 1600 : 500);
+      const src = await BM.loadFile(file, big ? 1280 : 500);
       const o = U.getP(BM.cur(), path); Object.assign(o, { src, s: 1, x: 0, y: 0 });
       BM.changed(true);
       if (path !== 'bg') BM.adjust(path, true);

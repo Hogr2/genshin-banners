@@ -49,9 +49,26 @@
   BM.store = null;
   BM.cur = () => BM.store && BM.store.banners[BM.store.cur];
 
-  BM.load = function (hot) {
+  /* التخزين المحلي في IndexedDB: مساحته أكبر بكثير من localStorage (اللي كان يمتلي من الصور) */
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('gi-banner-maker', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('kv', mode), q = fn(t.objectStore('kv')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+    return { get: k => tx('readonly', s => s.get(k)), set: (k, v) => tx('readwrite', s => s.put(v, k)) };
+  })();
+
+  BM.load = async function (hot) {
     let s = hot && hot.banners ? hot : null;
-    if (!s) try { s = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(localStorage.getItem(OLD) || 'null'); } catch (e) { s = null; }
+    if (!s) try { s = await idb.get('store'); } catch (e) { s = null; }
+    if (!s) {
+      // نقل البيانات القديمة من localStorage مرة وحدة
+      try { s = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(localStorage.getItem(OLD) || 'null'); } catch (e) { s = null; }
+      if (s) try { await idb.set('store', persistable(s)); localStorage.removeItem(KEY); localStorage.removeItem(OLD); } catch (e) {}
+    }
     if (s && s.banners) {
       Object.keys(s.banners).forEach(k => { s.banners[k] = BM.migrate(s.banners[k]); s.banners[k].id = k; });
       BM.store = s;
@@ -60,14 +77,26 @@
     }
   };
 
+  /* نحفظ محلياً بس المسودات والبنرات اللي فيها تعديلات ما انحفظت للكل.
+     البنرات المشتركة بدون تعديلات تنجاب من GitHub وقت الفتح */
+  function persistable(s) {
+    const banners = {};
+    Object.values(s.banners || {}).forEach(b => { if (!b.shared || b._dirty || b.id === s.cur) banners[b.id] = b; });
+    return { cur: s.cur, banners };
+  }
+
   let tm = 0;
   /* clean = حفظ بدون ما ينحسب تعديل (مثل فتح بنر) */
   BM.save = function (clean) {
     if (!clean && BM.store && BM.cur()) BM.cur()._dirty = true;
     clearTimeout(tm);
-    tm = setTimeout(() => {
-      try { localStorage.setItem(KEY, JSON.stringify(BM.store)); }
-      catch (e) { BM.toast && BM.toast('مساحة المتصفح امتلأت. صدّر البنرات كملف JSON واحذف القديمة.'); }
+    tm = setTimeout(async () => {
+      const data = persistable(BM.store);
+      try { await idb.set('store', data); }
+      catch (e) {
+        try { localStorage.setItem(KEY, JSON.stringify(data)); }
+        catch (e2) { BM.toast && BM.toast('ما قدرت أحفظ على هذا الجهاز. اضغط "حفظ للكل" أو صدّر البنر كملف JSON.'); }
+      }
     }, 400);
   };
   window.claude?.hot?.snapshot?.(() => BM.store);
