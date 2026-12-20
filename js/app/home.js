@@ -71,7 +71,7 @@
       ${(BM.gh.token && !local) || local ? `<button class="btn sm del x" data-del="${esc(it.id)}" data-local="${local ? 1 : ''}" aria-label="حذف">✕</button>` : ''}
     </div>`;
   }
-  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-del': 'حذف من المكتبة' };
+  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة' };
   function drawHome() {
     const q = $('hq').value.trim().toLowerCase(), m = it => !q || (it.nameAr || '').toLowerCase().includes(q) || (it.nameEn || '').toLowerCase().includes(q) || (it.creator || '').toLowerCase().includes(q);
     const shared = BM.sync.index.filter(m).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));

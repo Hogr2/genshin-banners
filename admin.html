@@ -61,6 +61,13 @@ a{color:var(--acc)}
     <div class="g2"><label class="f"><span>بحث</span><input type="search" id="q"></label><label class="f"><span>النوع</span><select id="ftype"></select></label></div>
     <div class="libgrid" id="lib"></div>
   </section>
+
+  <section class="box">
+    <h2>سلة المكتبة (<span id="trashN">0</span>)</h2>
+    <p class="note">الصور المحذوفة تجي هنا. الاسترجاع يرجّعها للمكتبة، والحذف النهائي يمسح الملف.</p>
+    <div id="purgeBox" hidden class="g2"><label class="f"><span id="purgeLbl"></span><input id="purgeIn" autocomplete="off"></label></div>
+    <div class="libgrid" id="ltrash"></div>
+  </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
 

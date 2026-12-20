@@ -100,6 +100,7 @@
   }
   let armed = null;
   function drawLib() {
+    drawTrash();
     const term = $('q').value.trim().toLowerCase(), ft = $('ftype').value;
     const pend = new Map(BM.pending.get().map(p => [p.file, p.data]));
     const items = (lib.items || []).map((it, i) => ({ ...it, i })).filter(it => (!ft || it.type === ft) && (!term || (it.ar || '').toLowerCase().includes(term) || (it.en || '').toLowerCase().includes(term)));
@@ -109,19 +110,54 @@
       : '<p class="libempty">ما فيه صور للحين.</p>';
   }
   $('q').addEventListener('input', drawLib); $('ftype').addEventListener('change', drawLib);
+  /* حذف صورة = نقلها لسلة المكتبة (الملف يبقى) */
   $('lib').addEventListener('click', async e => {
     const b = e.target.closest('[data-rm]'); if (!b) return;
     const i = +b.dataset.rm;
-    if (armed !== i) { armed = i; drawLib(); toast('اضغط ؟ مرة ثانية لتأكيد الحذف'); return; }
+    if (armed !== i) { armed = i; drawLib(); toast('اضغط ؟ مرة ثانية لنقلها للسلة'); return; }
     armed = null;
     try {
       const cur = await BM.gh.readLibrary(), it = lib.items[i];
       cur.items = cur.items.filter(x => x.file !== it.file);
-      const sha = await BM.gh.commit({ remove: [it.file], files: [{ path: BM.config.libPath, json: cur }, await BM.gh.logFile({ user: BM.user || '؟', action: 'lib-del', name: it.ar || it.en })], message: `${BM.user ? BM.user + ': ' : ''}حذف ${it.ar || it.en} من المكتبة` });
-      BM.pending.set(BM.pending.get().filter(p => p.file !== it.file));
-      lib = cur; drawLib(); clear('status'); say('status', `انحذفت "${esc(it.ar || it.en)}" ✓`, 'ok'); watch(sha);
-    } catch (e2) { toast('ما قدرت أحذف: ' + (e2.message || '')); drawLib(); }
+      cur.trash = [Object.assign({}, it, { i: undefined, deletedBy: BM.user || '؟', deletedAt: new Date().toISOString() })].concat((cur.trash || []).filter(x => x.file !== it.file));
+      const sha = await BM.gh.commit({ files: [{ path: BM.config.libPath, json: cur }, await BM.gh.logFile({ user: BM.user || '؟', action: 'lib-trash', name: it.ar || it.en })], message: `${BM.user ? BM.user + ': ' : ''}نقل ${it.ar || it.en} لسلة المكتبة` });
+      lib = cur; drawLib(); clear('status'); say('status', `انتقلت "${esc(it.ar || it.en)}" للسلة ✓ وتقدر ترجّعها من تحت.`, 'ok'); watch(sha);
+    } catch (e2) { toast('ما قدرت أحذف: ' + BM.gh.errMsg(e2)); drawLib(); }
   });
+
+  /* سلة المكتبة: استرجاع أو حذف نهائي */
+  function drawTrash() {
+    const tr = lib.trash || [];
+    $('trashN').textContent = tr.length;
+    $('ltrash').innerHTML = tr.length ? tr.map((it, i) => `<div class="libit"><img src="${esc(it.file)}" alt="" loading="lazy"><span>${esc(it.ar || it.en)}</span><small>حذفها ${esc(it.deletedBy || '؟')}</small>
+      ${BM.gh.token ? `<div class="acts" style="justify-content:center"><button class="btn sm" data-res="${i}">استرجاع</button><button class="btn sm del" data-pur="${i}">نهائي</button></div>` : ''}</div>`).join('')
+      : '<p class="libempty">السلة فاضية.</p>';
+  }
+  $('ltrash').addEventListener('click', async e => {
+    const r = e.target.closest('[data-res]'), p = e.target.closest('[data-pur]'); if (!r && !p) return;
+    const it = (lib.trash || [])[r ? +r.dataset.res : +p.dataset.pur];
+    if (!it) return;
+    if (p && !confirmTyped(it)) return;
+    try {
+      const cur = await BM.gh.readLibrary();
+      cur.trash = (cur.trash || []).filter(x => x.file !== it.file);
+      const files = [{ path: BM.config.libPath, json: cur }];
+      let remove = [], msg, act;
+      if (r) { const back = Object.assign({}, it); delete back.deletedBy; delete back.deletedAt; delete back.i; cur.items = (cur.items || []).concat(back); msg = `رجّع ${it.ar || it.en} للمكتبة`; act = 'lib-restore'; }
+      else { remove = [it.file]; msg = `حذف ${it.ar || it.en} من المكتبة نهائياً`; act = 'lib-del'; }
+      files.push(await BM.gh.logFile({ user: BM.user || '؟', action: act, name: it.ar || it.en }));
+      const sha = await BM.gh.commit({ files, remove, message: `${BM.user ? BM.user + ': ' : ''}${msg}` });
+      lib = cur; drawLib(); clear('status'); say('status', r ? `رجعت "${esc(it.ar || it.en)}" ✓` : `انحذفت "${esc(it.ar || it.en)}" نهائياً`, 'ok'); watch(sha);
+    } catch (e2) { toast(BM.gh.errMsg(e2)); }
+  });
+  /* الحذف النهائي يحتاج كتابة اسم الصورة */
+  let pendingPurge = null;
+  function confirmTyped(it) {
+    const name = it.ar || it.en;
+    if (pendingPurge === it.file && $('purgeIn').value.trim() === name) { pendingPurge = null; $('purgeBox').hidden = true; return true; }
+    pendingPurge = it.file; $('purgeBox').hidden = false; $('purgeLbl').textContent = `اكتب "${name}" ثم اضغط "نهائي" مرة ثانية`; $('purgeIn').value = ''; $('purgeIn').focus();
+    return false;
+  }
 
   loadLib();
 })();
