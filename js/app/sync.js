@@ -5,11 +5,11 @@
   BM.thumbCache = {};
 
   BM.sync = {
-    index: [], log: [], loaded: false,
+    index: [], trash: [], log: [], loaded: false,
 
     async load() {
       const [idx, log] = await Promise.all([BM.gh.readJSON(C.indexPath, { items: [] }), BM.gh.readJSON(C.logPath, { items: [] })]);
-      this.index = idx.items || []; this.log = log.items || []; this.loaded = true;
+      this.index = idx.items || []; this.trash = idx.trash || []; this.log = log.items || []; this.loaded = true;
       return this;
     },
     entry(id) { return this.index.find(x => x.id === id); },
@@ -54,7 +54,7 @@
       data.creator = (old && old.creator) || b.creator || user; data.createdAt = (old && old.createdAt) || b.createdAt || now;
       const entry = { id: b.id, nameAr: b.nameAr, nameEn: b.nameEn, element: b.element, template: b.template,
         creator: data.creator, createdAt: data.createdAt, updatedBy: user, updatedAt: now, thumb: `${C.bannersDir}/thumbs/${b.id}.${ext}` };
-      const index = { items: [entry].concat(this.index.filter(x => x.id !== b.id)) };
+      const index = { items: [entry].concat(this.index.filter(x => x.id !== b.id)), trash: this.trash.filter(x => x.id !== b.id) };
       const files = [
         { path: `${C.bannersDir}/${b.id}.json`, json: data, compact: true },
         { path: entry.thumb, base64: thumb.split(',')[1] },
@@ -66,22 +66,46 @@
       try { sha = await BM.gh.commit({ files, remove, message: `${user}: ${old ? 'عدّل' : 'أضاف'} بنر ${name}` }); }
       catch (e) { if (e.status === 409 && !this._retry) { this._retry = 1; try { return await this.share(true); } finally { this._retry = 0; } } throw e; }
       Object.assign(b, { rev: now, creator: data.creator, createdAt: data.createdAt, shared: true, _dirty: false });
-      BM.thumbCache[b.id] = thumb; this.index = index.items; BM.save(true);
+      BM.thumbCache[b.id] = thumb; this.index = index.items; this.trash = index.trash; BM.save(true);
       return sha;
     },
 
-    /* حذف بنر مشترك */
+    /* حذف = نقل لسلة المحذوفات. الملفات تبقى، والبنر يرجع بضغطة */
     async remove(id) {
       if (!BM.gh.token) throw Object.assign(new Error('تحتاج مفتاح الحفظ.'), { needToken: true });
       await this.load();
-      const e = this.entry(id), name = e ? (e.nameAr || e.nameEn) : '';
-      const index = { items: this.index.filter(x => x.id !== id) };
+      const e = this.entry(id); if (!e) return null;
+      const name = e.nameAr || e.nameEn || '';
+      const index = { items: this.index.filter(x => x.id !== id), trash: [Object.assign({}, e, { deletedBy: BM.user, deletedAt: new Date().toISOString() })].concat(this.trash.filter(x => x.id !== id)) };
+      const sha = await BM.gh.commit({ files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'trash', id, name })], message: `${BM.user}: نقل بنر ${name} لسلة المحذوفات` });
+      this.index = index.items; this.trash = index.trash; delete BM.store.banners[id]; BM.save(true);
+      return sha;
+    },
+
+    /* استرجاع من السلة */
+    async restore(id) {
+      if (!BM.gh.token) throw Object.assign(new Error('تحتاج مفتاح الحفظ.'), { needToken: true });
+      await this.load();
+      const t = this.trash.find(x => x.id === id); if (!t) return null;
+      const e = Object.assign({}, t); delete e.deletedBy; delete e.deletedAt;
+      const index = { items: [e].concat(this.index.filter(x => x.id !== id)), trash: this.trash.filter(x => x.id !== id) };
+      const sha = await BM.gh.commit({ files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'restore', id, name: e.nameAr || e.nameEn })], message: `${BM.user}: رجّع بنر ${e.nameAr || e.nameEn} من السلة` });
+      this.index = index.items; this.trash = index.trash;
+      return sha;
+    },
+
+    /* حذف نهائي من السلة (يمسح الملفات، بس تبقى نسخه في تاريخ GitHub) */
+    async purge(id) {
+      if (!BM.gh.token) throw Object.assign(new Error('تحتاج مفتاح الحفظ.'), { needToken: true });
+      await this.load();
+      const t = this.trash.find(x => x.id === id); if (!t) return null;
+      const index = { items: this.index, trash: this.trash.filter(x => x.id !== id) };
       const sha = await BM.gh.commit({
-        files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'delete', id, name })],
-        remove: [`${C.bannersDir}/${id}.json`].concat(e && e.thumb ? [e.thumb] : []),
-        message: `${BM.user}: حذف بنر ${name}`
+        files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'delete', id, name: t.nameAr || t.nameEn })],
+        remove: [`${C.bannersDir}/${id}.json`].concat(t.thumb ? [t.thumb] : []),
+        message: `${BM.user}: حذف بنر ${t.nameAr || t.nameEn} نهائياً`
       });
-      this.index = index.items; delete BM.store.banners[id]; BM.save(true);
+      this.trash = index.trash;
       return sha;
     }
   };
@@ -95,12 +119,16 @@
   };
 
   /* نافذة تأكيد داخل الصفحة */
-  BM.confirm = (msg, ok = 'تأكيد', cancel = 'إلغاء') => new Promise(res => {
-    const m = document.getElementById('confirm');
+  /* typeToConfirm: لازم يكتب هالنص عشان يتفعل زر التأكيد */
+  BM.confirm = (msg, ok = 'تأكيد', cancel = 'إلغاء', typeToConfirm) => new Promise(res => {
+    const m = document.getElementById('confirm'), inp = document.getElementById('cfType');
     document.getElementById('cfMsg').textContent = msg;
     const bo = document.getElementById('cfOk'), bc = document.getElementById('cfNo');
     bo.textContent = ok; bc.textContent = cancel; m.classList.add('on');
-    const done = v => { m.classList.remove('on'); bo.onclick = bc.onclick = null; res(v); };
+    inp.hidden = !typeToConfirm; inp.value = ''; inp.placeholder = typeToConfirm ? `اكتب: ${typeToConfirm}` : '';
+    bo.disabled = !!typeToConfirm; inp.oninput = () => { bo.disabled = inp.value.trim() !== typeToConfirm; };
+    if (typeToConfirm) setTimeout(() => inp.focus(), 50);
+    const done = v => { m.classList.remove('on'); bo.onclick = bc.onclick = inp.oninput = null; res(v); };
     bo.onclick = () => done(true); bc.onclick = () => done(false);
   });
 

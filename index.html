@@ -41,6 +41,7 @@
     <p class="note" id="noKey" hidden>أنت داخل بدون مفتاح حفظ: تقدر تفتح البنرات وتعدّل وتحمّل الصور، بس الحفظ للكل يحتاج مفتاح. اضغط على اسمك فوق لإضافته.</p>
     <div class="bgrid" id="grid"></div>
     <div id="drafts" hidden><h3>مسودات على جهازك</h3><div class="bgrid" id="dgrid"></div></div>
+    <details id="trash" class="trashbox" hidden><summary>سلة المحذوفات (<span id="trashN">0</span>)</summary><div class="bgrid" id="tgrid"></div></details>
     <h3>السجل</h3>
     <ul class="log" id="log"></ul>
   </div>
@@ -87,7 +88,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal"><div><b>احفظ الصورة</b><p class="note">التحميل المباشر ما اشتغل هنا. اضغط على الصورة بالزر اليمين (أو اضغط مطولاً في الجوال) واختر حفظ الصورة.</p><img id="mImg" alt="البنر"><button class="btn" id="mClose">إغلاق</button></div></div>
- <div class="modal" id="confirm"><div><p id="cfMsg" style="margin:0;font-size:17px"></p><div class="acts"><button class="btn pri" id="cfOk">تأكيد</button><button class="btn" id="cfNo">إلغاء</button></div></div></div>
+ <div class="modal" id="confirm"><div><p id="cfMsg" style="margin:0;font-size:17px"></p><input id="cfType" hidden autocomplete="off" style="min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><div class="acts"><button class="btn pri" id="cfOk">تأكيد</button><button class="btn" id="cfNo">إلغاء</button></div></div></div>
 <input type="file" id="impFile" accept=".json,application/json" hidden>
 <input type="file" id="pickFile" accept="image/*" hidden>
 <div class="modal" id="libModal"><div class="libbox">

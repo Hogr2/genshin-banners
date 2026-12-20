@@ -207,3 +207,11 @@ details[open]>summary::before{transform:rotate(135deg)}
 .btn.loading{pointer-events:none;opacity:.8}
 .btn.loading::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 #homeState:not(:empty)::before{content:"";display:inline-block;width:12px;height:12px;margin-inline-end:6px;border:2px solid var(--acc);border-inline-end-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px}
+
+/* سلة المحذوفات */
+.trashbox{margin-top:6px}
+.trashbox .bgrid{padding-bottom:4px}
+.bcard.trashed{cursor:default;opacity:.85}
+.bcard.trashed .bth{filter:grayscale(.7)}
+.bcard.trashed .acts{margin-top:4px}
+.btn:disabled{opacity:.5;cursor:not-allowed}

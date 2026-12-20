@@ -52,7 +52,7 @@
       ${(BM.gh.token && !local) || local ? `<button class="btn sm del x" data-del="${esc(it.id)}" data-local="${local ? 1 : ''}" aria-label="حذف">✕</button>` : ''}
     </div>`;
   }
-  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', delete: 'حذف بنر', 'lib-add': 'أضاف للمكتبة', 'lib-del': 'حذف من المكتبة' };
+  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-del': 'حذف من المكتبة' };
   function drawHome() {
     const q = $('hq').value.trim().toLowerCase(), m = it => !q || (it.nameAr || '').toLowerCase().includes(q) || (it.nameEn || '').toLowerCase().includes(q) || (it.creator || '').toLowerCase().includes(q);
     const shared = BM.sync.index.filter(m).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
@@ -63,6 +63,13 @@
     $('dgrid').innerHTML = drafts.map((b, i) => card(b, true, i)).join('');
     $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';
     $('noKey').hidden = !!BM.gh.token;
+    const tr = BM.sync.trash;
+    $('trash').hidden = !tr.length; $('trashN').textContent = tr.length;
+    $('tgrid').innerHTML = tr.map((it, i) => `<div class="bcard trashed" style="--i:${i}">
+      <div class="bth" style="--c:${acc(it.element)}">${BM.thumbCache[it.id] || it.thumb ? `<img src="${esc(BM.thumbCache[it.id] || `${it.thumb}?v=${encodeURIComponent(it.updatedAt || '')}`)}" alt="" loading="lazy">` : ''}</div>
+      <b><i style="background:${acc(it.element)}"></i>${esc(it.nameAr || it.nameEn || 'بدون اسم')}</b>
+      <small>حذفه ${esc(it.deletedBy || '؟')} ${esc(BM.ago(it.deletedAt))}</small>
+      ${BM.gh.token ? `<div class="acts"><button class="btn sm" data-restore="${esc(it.id)}">استرجاع</button><button class="btn sm del" data-purge="${esc(it.id)}">حذف نهائي</button></div>` : ''}</div>`).join('');
   }
 
   document.addEventListener('click', async e => {
@@ -74,9 +81,17 @@
     if (del) {
       e.stopPropagation();
       const id = del.dataset.del, it = BM.sync.entry(id) || BM.store.banners[id] || {};
-      if (!(await BM.confirm(`تحذف بنر "${it.nameAr || it.nameEn || 'بدون اسم'}"؟${del.dataset.local ? '' : ' بينحذف عند الكل.'}`, 'احذف', 'لا'))) return;
+      if (!(await BM.confirm(del.dataset.local ? `تحذف المسودة "${it.nameAr || it.nameEn || 'بدون اسم'}" من جهازك؟` : `تنقل بنر "${it.nameAr || it.nameEn || 'بدون اسم'}" لسلة المحذوفات؟ تقدر ترجّعه بعدين.`, del.dataset.local ? 'احذف' : 'انقل للسلة', 'لا'))) return;
       if (del.dataset.local) { delete BM.store.banners[id]; BM.save(true); drawHome(); return; }
-      try { $('homeState').textContent = 'جاري الحذف…'; await BM.sync.remove(id); $('homeState').textContent = ''; BM.toast('انحذف البنر'); drawHome(); }
+      try { $('homeState').textContent = 'جاري النقل للسلة…'; await BM.sync.remove(id); $('homeState').textContent = ''; BM.toast('انتقل البنر لسلة المحذوفات'); await BM.sync.load(); drawHome(); }
+      catch (err) { $('homeState').textContent = ''; BM.toast(BM.gh.errMsg(err)); }
+      return;
+    }
+    const rs = e.target.closest('[data-restore]'), pg = e.target.closest('[data-purge]');
+    if (rs || pg) {
+      const id = (rs || pg).dataset.restore || (rs || pg).dataset.purge, it = BM.sync.trash.find(x => x.id === id) || {}, nm = it.nameAr || it.nameEn || 'بدون اسم';
+      if (pg && !(await BM.confirm(`حذف "${nm}" نهائياً؟ ما بيرجع من الموقع (بس تبقى نسخته في تاريخ GitHub).`, 'احذف نهائياً', 'لا', nm))) return;
+      try { $('homeState').textContent = rs ? 'جاري الاسترجاع…' : 'جاري الحذف…'; rs ? await BM.sync.restore(id) : await BM.sync.purge(id); $('homeState').textContent = ''; BM.toast(rs ? 'رجع البنر ✓' : 'انحذف نهائياً'); await BM.sync.load(); drawHome(); }
       catch (err) { $('homeState').textContent = ''; BM.toast(BM.gh.errMsg(err)); }
       return;
     }

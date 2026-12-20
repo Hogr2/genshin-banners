@@ -98,5 +98,6 @@ BM.addFont({ id: 'tajawal', name: 'Tajawal', maxW: 800, body: 'Tajawal, sans-ser
 - الحفظ للكل يحتاج مفتاح GitHub (نفس مفتاح صفحة الإدارة). بدون مفتاح: تصفح وتعديل محلي وتحميل صور.
 - كل بنر: `banners/<id>.json` وصورة مصغرة في `banners/thumbs/`، والقائمة في `banners/index.json`.
 - السجل في `banners/log.json` (آخر 500 حركة)، وكل حفظ له commit باسم الشخص في GitHub.
+- الحذف ينقل البنر لسلة المحذوفات (`trash` في `banners/index.json`)، ومنها يرجع أو ينحذف نهائياً بعد كتابة اسمه.
 - لو شخصين عدّلوا نفس البنر، الموقع ينبّه قبل ما يكتب واحد فوق الثاني.
 - الكود في `js/app/sync.js` و`js/app/home.js` و`js/core/github.js`.

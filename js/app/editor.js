@@ -123,8 +123,8 @@
     }
     else if (a === 'del') {
       const b = BM.cur(), shared = BM.sync.entry(b.id);
-      if (!(await BM.confirm(`تحذف بنر "${b.nameAr || b.nameEn || 'بدون اسم'}"؟${shared ? ' بينحذف عند الكل.' : ''}`, 'احذف', 'لا'))) return;
-      try { if (shared) await BM.sync.remove(b.id); else { delete S.banners[b.id]; BM.save(true); } BM.toast('انحذف البنر'); BM.goHome(); }
+      if (!(await BM.confirm(shared ? `تنقل بنر "${b.nameAr || b.nameEn || 'بدون اسم'}" لسلة المحذوفات؟ تقدر ترجّعه بعدين.` : `تحذف المسودة "${b.nameAr || b.nameEn || 'بدون اسم'}" من جهازك؟`, shared ? 'انقل للسلة' : 'احذف', 'لا'))) return;
+      try { if (shared) await BM.sync.remove(b.id); else { delete S.banners[b.id]; BM.save(true); } BM.toast(shared ? 'انتقل البنر لسلة المحذوفات' : 'انحذفت المسودة'); BM.goHome(); }
       catch (err) { BM.toast(BM.gh.errMsg(err)); }
     }
     else if (a === 'expjson') BM.exportJSON();
