@@ -40,6 +40,13 @@
    "en": "Xingqiu",
    "rarity": 4,
    "file": "assets/character/xingqiu-k4zz3g6.png"
+  },
+  {
+   "type": "character",
+   "ar": "ڤنتي",
+   "en": "Venti",
+   "rarity": 5,
+   "file": "assets/character/venti-f3mrcpo.png"
   }
  ],
  "trash": []
