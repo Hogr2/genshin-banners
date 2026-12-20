@@ -20,6 +20,13 @@
    "en": "Varka",
    "rarity": 5,
    "file": "assets/character/varka-66bxzbj.png"
+  },
+  {
+   "type": "character",
+   "ar": "فيشل",
+   "en": "Fecial",
+   "rarity": 4,
+   "file": "assets/character/fecial-pdqtgig.webp"
   }
  ]
 }
