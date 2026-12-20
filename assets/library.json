@@ -1,3 +1,11 @@
 {
- "items": []
+ "items": [
+  {
+   "type": "weapon",
+   "ar": "سجلات الفكر",
+   "en": "The Daybreak Chronicles",
+   "rarity": 5,
+   "file": "assets/weapon/the-daybreak-chronicles-9r238nz.png"
+  }
+ ]
 }
