@@ -62,18 +62,24 @@ BM.layouts.cards = function (A, skin) {
 
   /* الآرتيفاكت */
   skin.panel(A, 40, 656, 490, 212, 'الآرتيفاكت', 'Artifacts');
-  const AR = b.art, alt = AR.showAlt !== false, mx = alt ? 407 : 285;
-  g = c.createRadialGradient(mx, 760, 5, mx, 760, 60); g.addColorStop(0, hexA(t.acc, .35)); g.addColorStop(1, hexA(t.acc, 0)); c.fillStyle = g; c.fillRect(mx - 70, 700, 140, 120);
-  A.img('art.main.img', { x: mx - 46, y: 714, w: 92, h: 92, label: 'الطقم الأساسي', ph: () => A.dashed(mx - 40, 720, 80, 80) });
-  c.fillStyle = t.acc; A.font(700, 21); A.text(AR.main.pieces || '', mx, 832, 'center', 220);
-  c.fillStyle = LIGHT; A.font(700, 18); A.text(AR.main.name || '—', mx, 856, 'center', alt ? 220 : 440);
-  if (alt) {
-    c.fillStyle = hexA(t.acc, .35); c.fillRect(284, 718, 2, 136);
-    [['a1', 210], ['a2', 114]].forEach(([k, x], i) => A.img(`art.${k}.img`, { x: x - 34, y: 724, w: 68, h: 68, label: 'الطقم البديل ' + (i + 1), ph: () => A.dashed(x - 28, 730, 56, 56) }));
-    c.fillStyle = t.acc; A.font(700, 32); A.text('+', 162, 768);
-    A.font(700, 21); A.text(AR.altLabel || '', 162, 832, 'center', 220);
-    c.fillStyle = LIGHT; A.font(700, 16); A.text([AR.a1.name, AR.a2.name].filter(Boolean).join(' + ') || '—', 162, 856, 'center', 225);
-  }
+  /* حتى 3 خيارات، كل خيار عمود: طقم كامل (أيقونة وحدة) أو 2+2 (أيقونتين) */
+  const opts = b.art.opts || [], nO = Math.max(1, opts.length), colA = 490 / nO;
+  opts.forEach((op, i) => {
+    const cx = 530 - colA * (i + .5), wmax = colA - 18;
+    if (i) { c.fillStyle = hexA(t.acc, .35); c.fillRect(530 - colA * i - 1, 718, 2, 136); }
+    g = c.createRadialGradient(cx, 760, 5, cx, 760, 60); g.addColorStop(0, hexA(t.acc, op.type === '22' ? .18 : .35)); g.addColorStop(1, hexA(t.acc, 0)); c.fillStyle = g; c.fillRect(cx - 70, 700, 140, 120);
+    if (op.type === '22') {
+      const S2 = nO === 3 ? 50 : 64, off = S2 / 2 + 12;
+      [['a', cx + off], ['b', cx - off]].forEach(([k, x], j) => A.img(`art.opts.${i}.${k}.img`, { x: x - S2 / 2, y: 760 - S2 / 2, w: S2, h: S2, label: `آرتيفاكت ${i + 1} - الطقم ${j + 1}`, ph: () => A.dashed(x - S2 / 2 + 4, 760 - S2 / 2 + 4, S2 - 8, S2 - 8) }));
+      c.fillStyle = t.acc; A.font(700, nO === 3 ? 24 : 30); A.text('+', cx, 770);
+    } else {
+      const S1 = nO === 1 ? 96 : nO === 2 ? 88 : 74;
+      A.img(`art.opts.${i}.a.img`, { x: cx - S1 / 2, y: 762 - S1 / 2, w: S1, h: S1, label: `آرتيفاكت ${i + 1}`, ph: () => A.dashed(cx - S1 / 2 + 6, 762 - S1 / 2 + 6, S1 - 12, S1 - 12) });
+    }
+    c.fillStyle = t.acc; A.font(700, nO === 3 ? 18 : 21); A.text(op.label || '', cx, 832, 'center', wmax);
+    const nm = op.type === '22' ? [op.a.name, op.b.name].filter(Boolean).join(' + ') : op.a.name;
+    c.fillStyle = LIGHT; A.font(700, nO === 3 ? 14 : nO === 2 ? 16 : 18); A.text(nm || '—', cx, 856, 'center', wmax);
+  });
 
   /* الستاتس الرئيسية */
   skin.panel(A, 550, 656, 490, 212, 'الستاتس الرئيسية', 'Main Stats');

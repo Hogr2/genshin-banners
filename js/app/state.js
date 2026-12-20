@@ -2,6 +2,8 @@
 (() => {
   const U = BM.u, KEY = 'gi-banner-maker.v2', OLD = 'gi-banner-maker.v1';
   const I = v => typeof v === 'string' ? { src: v, s: 1, x: 0, y: 0 } : Object.assign({ src: '', s: 1, x: 0, y: 0 }, v || {});
+  /* خيار آرتيفاكت: type '4' = طقم كامل، '22' = طقمين 2+2 */
+  BM.artOpt = type => ({ type, label: type === '22' ? '2 + 2' : '4 قطع', a: { img: I(), name: '' }, b: { img: I(), name: '' } });
   const fxDefaults = () => Object.fromEntries(Object.values(BM.effects).map(e => [e.id, Object.assign({}, e.defaults)]));
 
   BM.blank = () => ({
@@ -9,7 +11,7 @@
     nameAr: '', nameEn: '', role: '', weaponType: '',
     char: I(), bg: Object.assign(I(), { dim: .7 }),
     weapons: [0, 1, 2, 3].map(i => ({ img: I(), name: '', label: ['Best', 'Alternative', 'Alternative', 'F2P'][i], ref: i == 3 ? 'R5' : 'R1', rarity: i < 2 ? 5 : 4 })),
-    art: { main: { img: I(), name: '', pieces: '4 قطع' }, a1: { img: I(), name: '' }, a2: { img: I(), name: '' }, altLabel: '2 + 2', showAlt: true },
+    art: { opts: [BM.artOpt('4'), BM.artOpt('22')] },
     main: { sands: '', goblet: '', circlet: '' },
     stats: [['Crit Rate', ''], ['Crit DMG', ''], ['ATK', ''], ['Energy Recharge', ''], ['Elemental Mastery', '']],
     teams: [1, 2].map(n => ({ title: 'الفريق ' + n, m: [0, 1, 2, 3].map(() => ({ img: I(), name: '' })) })),
@@ -27,8 +29,14 @@
     ['charImg', 'charScale', 'charX', 'charY', 'bgImg'].forEach(k => delete b[k]);
     b.char = I(b.char); b.bg = Object.assign({ dim: .7 }, I(b.bg));
     b.weapons.forEach(w => w.img = I(w.img));
-    ['main', 'a1', 'a2'].forEach(k => { b.art[k] = Object.assign({ name: '' }, b.art[k]); b.art[k].img = I(b.art[k].img); });
-    if (b.art.showAlt === undefined) b.art.showAlt = true;
+    /* الآرتيفاكت: النسخ القديمة (طقم أساسي + بديل 2+2) تتحول لقائمة خيارات */
+    if (!b.art || !Array.isArray(b.art.opts)) {
+      const o = b.art || {}, opts = [];
+      if (o.main) opts.push(Object.assign(BM.artOpt('4'), { label: o.main.pieces ?? '4 قطع', a: { img: I(o.main.img), name: o.main.name || '' } }));
+      if (o.showAlt !== false && (o.a1 || o.a2)) opts.push(Object.assign(BM.artOpt('22'), { label: o.altLabel ?? '2 + 2', a: { img: I((o.a1 || {}).img), name: (o.a1 || {}).name || '' }, b: { img: I((o.a2 || {}).img), name: (o.a2 || {}).name || '' } }));
+      b.art = { opts: opts.length ? opts : [BM.artOpt('4')] };
+    }
+    b.art.opts = b.art.opts.slice(0, 3).map(op => { const n = Object.assign(BM.artOpt(op.type === '22' ? '22' : '4'), op); ['a', 'b'].forEach(k => { n[k] = Object.assign({ name: '' }, n[k]); n[k].img = I(n[k].img); }); return n; });
     b.teams.forEach(tm => tm.m.forEach(m => m.img = I(m.img)));
     b.talents.forEach(x => x.img = I(x.img));
     const fd = fxDefaults(); b.fx = Object.assign(fd, b.fx); Object.keys(fd).forEach(k => b.fx[k] = Object.assign({}, BM.effects[k].defaults, b.fx[k]));

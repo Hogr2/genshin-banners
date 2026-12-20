@@ -25,10 +25,12 @@
         ${F('اسم السلاح', `weapons.${i}.name`)}
         <div class="g3">${F('التصنيف', `weapons.${i}.label`)}${F('الريفاين', `weapons.${i}.ref`)}${S('الندرة', `weapons.${i}.rarity`, [[5, '5★'], [4, '4★'], [3, '3★']])}</div></div>`).join('')
       + (b.weapons.length < 8 ? '<button class="btn" data-addweapon style="margin-top:10px;width:100%">+ إضافة سلاح</button>' : '<p class="note">وصلت للحد الأقصى (8 أسلحة).</p>'))
-    + SEC('الآرتيفاكت', `
-      <div class="card"><h4>الطقم الأساسي</h4>${IMG('أيقونة الطقم', 'art.main.img')}<div class="g2">${F('اسم الطقم', 'art.main.name')}${F('عدد القطع', 'art.main.pieces')}</div></div>
-      <div class="card"><h4>البديل</h4>${C('إظهار البديل في البنر', 'art.showAlt')}
-        ${IMG('الطقم الأول', 'art.a1.img')}${F('اسم الطقم الأول', 'art.a1.name')}${IMG('الطقم الثاني', 'art.a2.img')}${F('اسم الطقم الثاني', 'art.a2.name')}${F('العنوان', 'art.altLabel')}</div>`)
+    + SEC(`الآرتيفاكت (${b.art.opts.length})`, b.art.opts.map((op, i) => `<div class="card">
+        <div class="fxh"><h4>${i === 0 ? 'الخيار الأفضل' : 'الخيار ' + (i + 1)}</h4>${b.art.opts.length > 1 ? `<button class="btn sm del" data-delart="${i}">حذف الخيار</button>` : ''}</div>
+        <div class="g2">${S('النوع', `art.opts.${i}.type`, [['4', 'طقم كامل (4 قطع)'], ['22', 'طقمين (2+2)']])}${F('العنوان', `art.opts.${i}.label`)}</div>
+        ${IMG(op.type === '22' ? 'الطقم الأول' : 'أيقونة الطقم', `art.opts.${i}.a.img`)}${F(op.type === '22' ? 'اسم الطقم الأول' : 'اسم الطقم', `art.opts.${i}.a.name`)}
+        ${op.type === '22' ? IMG('الطقم الثاني', `art.opts.${i}.b.img`) + F('اسم الطقم الثاني', `art.opts.${i}.b.name`) : ''}</div>`).join('')
+      + (b.art.opts.length < 3 ? '<div class="acts" style="margin-top:10px"><button class="btn sm" data-addart="4">+ طقم كامل</button><button class="btn sm" data-addart="22">+ طقمين 2+2</button></div>' : '<p class="note">وصلت للحد الأقصى (3 خيارات).</p>'))
     + SEC('الستاتس', `
       <div class="g3">${F('الساعة', 'main.sands', 'ATK% / ER')}${F('الكأس', 'main.goblet')}${F('التاج', 'main.circlet')}</div>
       <div class="card"><h4>الستاتس المستهدفة (حتى 7)</h4>
@@ -83,6 +85,7 @@
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
     if (k === 'element') return BM.changed(true);
+    if (/^art\.opts\.\d+\.type$/.test(k)) { const op = U.getP(BM.cur(), k.replace(/\.type$/, '')); op.label = v === '22' ? '2 + 2' : '4 قطع'; return BM.changed(true); }
     BM.changed(false);
   });
   side.addEventListener('change', async e => {
@@ -95,6 +98,8 @@
     if (d.clear) { U.getP(b, d.clear).src = ''; BM.select(null); BM.changed(true); }
     else if (d.adjust) BM.adjust(d.adjust);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
+    else if (d.addart && b.art.opts.length < 3) { b.art.opts.push(BM.artOpt(d.addart)); BM.select(null); BM.changed(true); }
+    else if (d.delart !== undefined) { b.art.opts.splice(+d.delart, 1); BM.select(null); BM.changed(true); }
     else if (d.addweapon !== undefined && b.weapons.length < 8) { b.weapons.push({ img: { src: '', s: 1, x: 0, y: 0 }, name: '', label: 'Alternative', ref: 'R1', rarity: 4 }); BM.select(null); BM.changed(true); }
     else if (d.delweapon !== undefined) { b.weapons.splice(+d.delweapon, 1); BM.select(null); BM.changed(true); }
     else if (d.addstat !== undefined) { b.stats.push(['', '']); BM.changed(true); }
