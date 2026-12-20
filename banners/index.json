@@ -1,5 +1,6 @@
 {
- "items": [
+ "items": [],
+ "trash": [
   {
    "id": "va4zpe8",
    "nameAr": "",
@@ -10,10 +11,10 @@
    "createdAt": "2026-12-20T18:45:16.966Z",
    "updatedBy": "Hogr",
    "updatedAt": "2026-12-20T18:47:36.646Z",
-   "thumb": "banners/thumbs/va4zpe8.webp"
-  }
- ],
- "trash": [
+   "thumb": "banners/thumbs/va4zpe8.webp",
+   "deletedBy": "Hogr",
+   "deletedAt": "2026-12-20T19:11:52.574Z"
+  },
   {
    "id": "5b01pyy",
    "nameAr": "",
