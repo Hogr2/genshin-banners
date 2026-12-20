@@ -215,3 +215,22 @@ details[open]>summary::before{transform:rotate(135deg)}
 .bcard.trashed .bth{filter:grayscale(.7)}
 .bcard.trashed .acts{margin-top:4px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- انتقال الصفحات ---------- */
+@keyframes vtReveal{from{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,50%))}}
+@keyframes vtSink{to{transform:scale(.93);opacity:.35;filter:blur(4px)}}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(3px)}}
+@keyframes vtIn{from{opacity:0;transform:scale(1.03)}}
+@keyframes vtBackOut{to{opacity:0;transform:scale(1.05);filter:blur(4px)}}
+@keyframes vtBackIn{from{opacity:0;transform:scale(.95)}}
+@keyframes vtFlash{0%{opacity:0}40%{opacity:.55}100%{opacity:0}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.22,.9,.24,1);mix-blend-mode:normal}
+html[data-vt=reveal]::view-transition-old(root){animation-name:vtSink}
+html[data-vt=reveal]::view-transition-new(root){animation-name:vtReveal;animation-duration:.7s}
+html[data-vt=hero]::view-transition-old(root){animation:vtOut .35s ease both}
+html[data-vt=hero]::view-transition-new(root){animation:vtIn .5s .12s cubic-bezier(.22,.9,.24,1) both}
+html[data-vt=back]::view-transition-old(root){animation:vtBackOut .4s ease both}
+html[data-vt=back]::view-transition-new(root){animation:vtBackIn .5s .08s cubic-bezier(.22,.9,.24,1) both}
+::view-transition-group(hero){animation-duration:.65s;animation-timing-function:cubic-bezier(.22,.9,.24,1);z-index:10}
+::view-transition-old(hero),::view-transition-new(hero){height:100%;object-fit:cover;border-radius:14px;overflow:hidden}
+::view-transition-image-pair(hero){isolation:isolate;filter:drop-shadow(0 20px 40px #0008)}

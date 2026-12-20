@@ -3,18 +3,36 @@
   const U = BM.u, esc = U.esc, $ = id => document.getElementById(id);
   try { BM.user = localStorage.getItem('gi-user') || ''; } catch (e) { BM.user = ''; }
 
-  BM.view = v => {
-    document.body.dataset.view = v; scrollTo(0, 0);
-    $('btnHome').hidden = v !== 'editor'; $('shareBox').hidden = v !== 'editor';
-    $('userChip').hidden = v === 'login'; $('userChip').textContent = BM.user || '';
-    if (v === 'editor') BM.refreshMeta();
+  /* تبديل الشاشات مع انتقال متحرك (View Transitions).
+     kind: reveal = دائرة تنفتح من مكان الضغطة، hero = البطاقة تكبر وتصير المحرر، back = المحرر يصغر ويرجع لبطاقته */
+  const root = document.documentElement;
+  addEventListener('pointerdown', e => { root.style.setProperty('--vx', e.clientX + 'px'); root.style.setProperty('--vy', e.clientY + 'px'); }, true);
+  const heroName = (el, on) => { if (el) el.style.viewTransitionName = on ? 'hero' : ''; };
+  BM.view = (v, o = {}) => {
+    const stage = document.querySelector('.stage');
+    const apply = () => {
+      document.body.dataset.view = v; scrollTo(0, 0);
+      $('btnHome').hidden = v !== 'editor'; $('shareBox').hidden = v !== 'editor';
+      $('userChip').hidden = v === 'login'; $('userChip').textContent = BM.user || '';
+      o.before && o.before();
+      if (v === 'editor') BM.refreshMeta();
+      if (o.kind === 'hero') { heroName(o.from, false); heroName(stage, true); }
+      if (o.kind === 'back') { heroName(stage, false); heroName(document.querySelector(`.bcard[data-open="${CSS.escape(o.id || '')}"] .bth`), true); }
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce || o.instant) return apply();
+    if (o.kind === 'hero') heroName(o.from, true);
+    if (o.kind === 'back') heroName(stage, true);
+    root.dataset.vt = o.kind || 'reveal';
+    const t = document.startViewTransition(apply);
+    t.finished.finally(() => { delete root.dataset.vt; document.querySelectorAll('.stage,.bth').forEach(el => heroName(el, false)); });
   };
 
   /* ---------- الدخول ---------- */
   BM.showLogin = () => {
     $('lgName').value = BM.user; $('lgToken').value = BM.gh.token; $('lgMsg').textContent = '';
     $('lgCancel').hidden = !BM.user;
-    BM.view('login'); if (!BM.user) $('lgName').focus();
+    BM.view('login', { kind: 'reveal' }); if (!BM.user) $('lgName').focus();
   };
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -25,19 +43,20 @@
       BM.gh.setToken(tok);
       if (tok) { $('lgMsg').textContent = 'جاري التحقق من المفتاح…'; try { if (!(await BM.gh.check())) { $('lgMsg').textContent = 'المفتاح يقرأ بس وما يقدر يحفظ. شيّك على صلاحية Contents.'; return; } } catch (err) { $('lgMsg').textContent = BM.gh.errMsg(err); return; } }
     }
-    BM.goHome();
+    BM.goHome({ kind: 'reveal' });
   });
-  $('lgCancel').addEventListener('click', () => BM.goHome());
+  $('lgCancel').addEventListener('click', () => BM.goHome({ kind: 'reveal' }));
   $('userChip').addEventListener('click', BM.showLogin);
 
   /* ---------- الرئيسية ---------- */
-  BM.goHome = async () => {
+  BM.goHome = async (o = {}) => {
     BM.select && BM.select(null);
-    BM.view('home'); drawHome();
+    const from = document.body.dataset.view, id = BM.store && BM.store.cur;
+    BM.view('home', Object.assign(from === 'editor' ? { kind: 'back', id } : { kind: 'reveal' }, o, { before: drawHome }));
     $('homeState').textContent = 'جاري تحميل البنرات…';
     await BM.sync.load(); $('homeState').textContent = ''; drawHome();
   };
-  $('btnHome').addEventListener('click', BM.goHome);
+  $('btnHome').addEventListener('click', () => BM.goHome());
   $('hq').addEventListener('input', drawHome);
 
   const acc = el => (BM.elements[el] || BM.elements.geo).acc;
@@ -75,7 +94,7 @@
   document.addEventListener('click', async e => {
     if (e.target.closest('#addNew')) {
       const b = BM.blank(); Object.assign(b, { creator: BM.user, designer: BM.user, createdAt: new Date().toISOString() });
-      BM.store.banners[b.id] = b; BM.store.cur = b.id; BM.save(); BM.openEditor(); return;
+      BM.store.banners[b.id] = b; BM.store.cur = b.id; BM.save(); BM.openEditor({ kind: 'reveal' }); return;
     }
     const del = e.target.closest('[data-del]');
     if (del) {
@@ -97,16 +116,18 @@
     }
     const c = e.target.closest('[data-open]');
     if (c) {
-      const id = c.dataset.open;
-      try { $('homeState').textContent = 'جاري الفتح…'; const r = await BM.sync.open(id); $('homeState').textContent = ''; BM.openEditor(); if (r.local && BM.cur()._dirty) BM.toast('فتحت نسختك المحلية اللي فيها تعديلات ما انحفظت للكل'); }
+      const id = c.dataset.open, from = c.querySelector('.bth');
+      try { $('homeState').textContent = 'جاري الفتح…'; const r = await BM.sync.open(id); $('homeState').textContent = ''; BM.openEditor({ kind: 'hero', from }); if (r.local && BM.cur()._dirty) BM.toast('فتحت نسختك المحلية اللي فيها تعديلات ما انحفظت للكل'); }
       catch (err) { $('homeState').textContent = ''; BM.toast(err.message); }
     }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('.bcard[data-open]')) e.target.click(); });
 
-  BM.openEditor = () => {
-    BM.renderForm(); BM.render(); BM.view('editor');
-    BM.setTab(matchMedia('(max-width: 899px)').matches ? 'preview' : 'data');
+  BM.openEditor = (o = {}) => {
+    BM.view('editor', Object.assign({ kind: 'reveal' }, o, { before: () => {
+      BM.setTab(matchMedia('(max-width: 899px)').matches ? 'preview' : 'data');
+      BM.renderForm(); BM.render();
+    } }));
   };
 
   /* ---------- شريط الحفظ في المحرر ---------- */

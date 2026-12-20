@@ -19,7 +19,7 @@
 
   function start(hot) {
     BM.load(hot && hot.banners ? hot : null);
-    if (!BM.user) BM.showLogin(); else BM.goHome();
+    if (!BM.user) BM.showLogin(); else BM.goHome({ instant: true });
     const loads = Object.values(BM.fonts).flatMap(f => f.load || []).map(f => document.fonts.load(f, 'لينيا Ab').catch(() => {}));
     Promise.all(loads).then(BM.render);
     document.fonts.ready.then(BM.render);
