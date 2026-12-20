@@ -1,6 +1,6 @@
 /* مكتبة الصور الجاهزة: تنقرأ من assets/library.json اللي في المستودع.
    الصور اللي رفعها الأدمن للتو تظهر عنده فوراً (pending) لين يخلص نشر الموقع */
-BM.config = { owner: 'Hogr2', repo: 'genshin-banners', branch: 'main', libPath: 'assets/library.json' };
+BM.config = { owner: 'Hogr2', repo: 'genshin-banners', branch: 'main', libPath: 'assets/library.json', bannersDir: 'banners', indexPath: 'banners/index.json', logPath: 'banners/log.json' };
 BM.LIB_TYPES = { weapon: 'سلاح', artifact: 'آرتيفاكت', character: 'شخصية', talent: 'تالنت', other: 'أخرى' };
 BM.library = [];
 BM.PENDING_KEY = 'gi-lib-pending';

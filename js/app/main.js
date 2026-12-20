@@ -4,7 +4,8 @@
 
   BM.render = function () {
     if (!BM.store) return;
-    const b = BM.cur(), tpl = BM.templates[b.template] || BM.templates.classic;
+    const b = BM.cur(); if (!b) return;
+    const tpl = BM.templates[b.template] || BM.templates.classic;
     const H = tpl.height ? tpl.height(b) : 1350;
     if (cv.height !== H) { cv.height = H; ov.height = H; const st = document.querySelector('.stage'); st.style.aspectRatio = `1080 / ${H}`; st.style.setProperty('--ar', (1080 / H).toFixed(4)); }
     BM.H = H;
@@ -18,8 +19,7 @@
 
   function start(hot) {
     BM.load(hot && hot.banners ? hot : null);
-    BM.setTab(matchMedia('(max-width: 899px)').matches ? 'preview' : 'data');
-    BM.renderForm(); BM.render();
+    if (!BM.user) BM.showLogin(); else BM.goHome();
     const loads = Object.values(BM.fonts).flatMap(f => f.load || []).map(f => document.fonts.load(f, 'لينيا Ab').catch(() => {}));
     Promise.all(loads).then(BM.render);
     document.fonts.ready.then(BM.render);

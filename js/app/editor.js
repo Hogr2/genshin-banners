@@ -52,11 +52,11 @@
   }
 
   function filesPane() {
-    const list = Object.values(BM.store.banners);
-    return SEC('البنرات', `<div class="blist">${list.map(x => `<button class="bitem ${x.id === BM.store.cur ? 'on' : ''}" data-pick="${esc(x.id)}"><i style="background:${(BM.elements[x.element] || BM.elements.geo).acc}"></i>${esc(x.nameAr || x.nameEn || 'بنر بدون اسم')}</button>`).join('')}</div>
-      <div class="acts"><button class="btn sm" data-act="new">+ بنر جديد</button><button class="btn sm" data-act="dup">نسخ الحالي</button><button class="btn sm del" data-act="del">حذف الحالي</button></div>`, true)
-    + SEC('مشاركة ونسخ احتياطي', `<p class="note">الحفظ تلقائي في هذا المتصفح بس. صدّر ملف JSON كل فترة، وأرسله للأدمنز عشان يستوردونه عندهم.</p>
-      <div class="acts"><button class="btn sm" data-act="expjson">تصدير كل البنرات (JSON)</button><button class="btn sm" data-act="impjson">استيراد JSON</button></div>`, true)
+    const b = BM.cur(), shared = BM.sync && BM.sync.entry(b.id);
+    return SEC('هذا البنر', `<p class="note">${shared ? 'هذا البنر مشترك. أي تعديل تسويه يبقى عندك لين تضغط "حفظ للكل" فوق.' : 'هذا البنر على جهازك بس. اضغط "حفظ للكل" فوق عشان يظهر عند الكل.'}</p>
+      <div class="acts"><button class="btn sm" data-act="dup">نسخة جديدة منه</button><button class="btn sm del" data-act="del">حذف البنر</button></div>`, true)
+    + SEC('نسخ احتياطي', `<p class="note">تصدير البنر الحالي كملف JSON، أو استيراد بنر من ملف.</p>
+      <div class="acts"><button class="btn sm" data-act="expjson">تصدير JSON</button><button class="btn sm" data-act="impjson">استيراد JSON</button></div>`, true)
     + SEC('مكتبة الصور', `<p class="note">الصور الجاهزة اللي تظهر لما تضغط على خانة في البنر. الأدمنز يضيفون لها من صفحة الإدارة، وتظهر عند الكل.</p>
       <div class="acts"><a class="btn sm" href="admin.html">إدارة المكتبة</a></div>`);
   }
@@ -67,10 +67,9 @@
     document.documentElement.style.setProperty('--acc', (BM.elements[b.element] || BM.elements.geo).acc);
     $('p-data').innerHTML = dataPane(b); $('p-design').innerHTML = designPane(b); $('p-files').innerHTML = filesPane();
     document.querySelectorAll('.pane details').forEach((d, i) => { const k = d.closest('.pane').id + i; if (k in open) d.open = open[k]; });
-    $('pick').innerHTML = Object.values(BM.store.banners).map(x => `<option value="${esc(x.id)}" ${x.id === BM.store.cur ? 'selected' : ''}>${esc(x.nameAr || x.nameEn || 'بنر بدون اسم')}</option>`).join('');
   };
 
-  BM.changed = function (structural) { if (structural) BM.renderForm(); BM.render(); BM.save(); };
+  BM.changed = function (structural, clean) { if (structural) BM.renderForm(); BM.render(); BM.save(clean); BM.refreshMeta && BM.refreshMeta(); };
 
   /* تعديل الحقول */
   const side = $('side');
@@ -84,11 +83,6 @@
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
     if (k === 'element') return BM.changed(true);
-    if (k === 'nameAr' || k === 'nameEn') {
-      const nm = BM.cur().nameAr || BM.cur().nameEn || 'بنر بدون اسم';
-      const o = $('pick').querySelector(`option[value="${BM.store.cur}"]`); if (o) o.textContent = nm;
-      $('p-files').innerHTML = filesPane();
-    }
     BM.changed(false);
   });
   side.addEventListener('change', async e => {
@@ -105,10 +99,8 @@
     else if (d.delweapon !== undefined) { b.weapons.splice(+d.delweapon, 1); BM.select(null); BM.changed(true); }
     else if (d.addstat !== undefined) { b.stats.push(['', '']); BM.changed(true); }
     else if (d.set) { b[d.set] = d.val; BM.changed(true); }
-    else if (d.pick) BM.pickBanner(d.pick);
-    else if (d.act) BM.action(d.act, t);
+    else if (d.act) BM.action(d.act);
   });
-  $('pick').addEventListener('change', e => BM.pickBanner(e.target.value));
 
   /* رفع صورة لأي خانة */
   BM.setImage = async function (path, file) {
@@ -122,17 +114,18 @@
   };
 
   /* البنرات */
-  BM.pickBanner = id => { if (!BM.store.banners[id]) return; BM.store.cur = id; BM.select(null); BM.changed(true); };
-  let delArm = 0;
-  BM.action = function (a, btn) {
+
+  BM.action = async function (a) {
     const S = BM.store;
-    if (a === 'new') { const b = BM.blank(); S.banners[b.id] = b; S.cur = b.id; BM.select(null); BM.changed(true); BM.toast('بنر جديد'); }
-    else if (a === 'dup') { const b = JSON.parse(JSON.stringify(BM.cur())); b.id = U.uid(); b.nameAr = (b.nameAr || '') + ' (نسخة)'; S.banners[b.id] = b; S.cur = b.id; BM.changed(true); BM.toast('تم النسخ'); }
+    if (a === 'dup') {
+      const b = JSON.parse(JSON.stringify(BM.cur())); Object.assign(b, { id: U.uid(), nameAr: (b.nameAr || '') + ' (نسخة)', creator: BM.user, createdAt: new Date().toISOString(), shared: false, rev: '' });
+      S.banners[b.id] = b; S.cur = b.id; BM.select(null); BM.changed(true); BM.toast('سويت نسخة جديدة على جهازك');
+    }
     else if (a === 'del') {
-      if (!delArm) { delArm = 1; btn.textContent = 'اضغط مرة ثانية للتأكيد'; setTimeout(() => { delArm = 0; btn.textContent = 'حذف الحالي'; }, 3000); return; }
-      delArm = 0; delete S.banners[S.cur];
-      if (!Object.keys(S.banners).length) { const b = BM.blank(); S.banners[b.id] = b; }
-      S.cur = Object.keys(S.banners)[0]; BM.select(null); BM.changed(true); BM.toast('تم الحذف');
+      const b = BM.cur(), shared = BM.sync.entry(b.id);
+      if (!(await BM.confirm(`تحذف بنر "${b.nameAr || b.nameEn || 'بدون اسم'}"؟${shared ? ' بينحذف عند الكل.' : ''}`, 'احذف', 'لا'))) return;
+      try { if (shared) await BM.sync.remove(b.id); else { delete S.banners[b.id]; BM.save(true); } BM.toast('انحذف البنر'); BM.goHome(); }
+      catch (err) { BM.toast(BM.gh.errMsg(err)); }
     }
     else if (a === 'expjson') BM.exportJSON();
     else if (a === 'impjson') $('impFile').click();

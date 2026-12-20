@@ -1,6 +1,7 @@
 /* صفحة الإدارة: رفع صور للمكتبة وحذفها */
 (() => {
   const U = BM.u, $ = id => document.getElementById(id), esc = U.esc;
+  try { BM.user = localStorage.getItem('gi-user') || ''; } catch (e) { BM.user = ''; }
   const typeOpts = Object.entries(BM.LIB_TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('type').innerHTML = typeOpts; $('ftype').innerHTML = '<option value="">الكل</option>' + typeOpts;
   let rows = [], lib = { items: [] };
@@ -8,7 +9,7 @@
   const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
   const say = (el, html, cls = '') => { $(el).insertAdjacentHTML('beforeend', `<p class="${cls}">${html}</p>`); };
   const clear = el => { $(el).innerHTML = ''; };
-  const errMsg = e => e.status === 401 ? 'المفتاح غير صحيح أو منتهي.' : e.status === 403 || e.status === 404 ? 'المفتاح ما عنده صلاحية على المستودع.' : e.status === 409 ? 'صار تعديل ثاني بنفس الوقت، جرّب مرة ثانية.' : esc(e.message || 'خطأ غير معروف');
+  const errMsg = e => esc(BM.gh.errMsg(e));
 
   /* ---------- المفتاح ---------- */
   $('token').value = BM.gh.token;
@@ -64,7 +65,9 @@
         added.push({ type, ar: r.ar.trim(), en: r.en.trim(), rarity: r.rarity ? +r.rarity : undefined, file, data: r.data });
       }
       cur.items = (cur.items || []).concat(added.map(({ data, ...it }) => it));
-      const sha = await BM.gh.commit({ files, library: cur, message: `إضافة ${added.length} صورة (${BM.LIB_TYPES[type]})` });
+      files.push({ path: BM.config.libPath, json: cur });
+      files.push(await BM.gh.logFile({ user: BM.user || '؟', action: 'lib-add', name: added.map(a => a.ar || a.en).join('، ') }));
+      const sha = await BM.gh.commit({ files, message: `${BM.user ? BM.user + ': ' : ''}إضافة ${added.length} صورة (${BM.LIB_TYPES[type]})` });
       BM.pending.set(BM.pending.get().concat(added));
       say('status', `انحفظت ${added.length} صورة ✓ وتقدر تستخدمها في البنرات من هذا الجهاز على طول.`, 'ok');
       rows = []; drawRows(); lib = cur; drawLib();
@@ -114,7 +117,7 @@
     try {
       const cur = await BM.gh.readLibrary(), it = lib.items[i];
       cur.items = cur.items.filter(x => x.file !== it.file);
-      const sha = await BM.gh.commit({ remove: [it.file], library: cur, message: `حذف ${it.ar || it.en}` });
+      const sha = await BM.gh.commit({ remove: [it.file], files: [{ path: BM.config.libPath, json: cur }, await BM.gh.logFile({ user: BM.user || '؟', action: 'lib-del', name: it.ar || it.en })], message: `${BM.user ? BM.user + ': ' : ''}حذف ${it.ar || it.en} من المكتبة` });
       BM.pending.set(BM.pending.get().filter(p => p.file !== it.file));
       lib = cur; drawLib(); clear('status'); say('status', `انحذفت "${esc(it.ar || it.en)}" ✓`, 'ok'); watch(sha);
     } catch (e2) { toast('ما قدرت أحذف: ' + (e2.message || '')); drawLib(); }

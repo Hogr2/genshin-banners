@@ -10,14 +10,43 @@
 <link href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body data-tab="data">
+<body data-tab="data" data-view="login">
 <header class="top">
+  <button class="btn sm" id="btnHome" hidden>→ البنرات</button>
   <h1>صانع <b>البنرات</b></h1>
   <span class="sp"></span>
-  <label class="pickw">البنر: <select id="pick" aria-label="اختيار البنر"></select></label>
+  <div class="sharebox" id="shareBox" hidden><span id="shareState" class="note" role="status"></span><button class="btn pri sm" id="btnShare">حفظ للكل</button></div>
+  <button class="chip" id="userChip" hidden title="تغيير الاسم أو مفتاح الحفظ"></button>
 </header>
 
-<main class="app">
+<!-- الدخول -->
+<section class="view" id="v-login">
+  <form class="lgbox" id="loginForm">
+    <h2>هلا! وش اسمك؟</h2>
+    <p class="note">اسمك يظهر على البنرات اللي تسويها، وفي سجل التعديلات.</p>
+    <label class="f"><span>الاسم</span><input id="lgName" maxlength="30" autocomplete="nickname" required></label>
+    <details><summary>عندك مفتاح الحفظ؟ (للأدمنز)</summary>
+      <p class="note">بدون مفتاح تقدر تشوف البنرات وتعدّل عليها وتحمّلها كصورة، بس ما تقدر تحفظها للكل.</p>
+      <label class="f"><span>المفتاح</span><input type="password" id="lgToken" autocomplete="off" spellcheck="false" dir="ltr"></label>
+    </details>
+    <p class="note err" id="lgMsg" role="status"></p>
+    <div class="acts"><button class="btn pri" type="submit">دخول</button><button class="btn" type="button" id="lgCancel" hidden>رجوع</button></div>
+  </form>
+</section>
+
+<!-- الرئيسية -->
+<section class="view" id="v-home">
+  <div class="hwrap">
+    <div class="hhead"><h2>البنرات</h2><input type="search" id="hq" placeholder="ابحث باسم الشخصية أو المصمم…" aria-label="بحث"><span class="note" id="homeState" role="status"></span></div>
+    <p class="note" id="noKey" hidden>أنت داخل بدون مفتاح حفظ: تقدر تفتح البنرات وتعدّل وتحمّل الصور، بس الحفظ للكل يحتاج مفتاح. اضغط على اسمك فوق لإضافته.</p>
+    <div class="bgrid" id="grid"></div>
+    <div id="drafts" hidden><h3>مسودات على جهازك</h3><div class="bgrid" id="dgrid"></div></div>
+    <h3>السجل</h3>
+    <ul class="log" id="log"></ul>
+  </div>
+</section>
+
+<main class="app view" id="v-editor">
   <section class="side" id="side" aria-label="التعديل">
     <nav class="tabs" aria-label="الأقسام">
       <button class="t-prev" data-tab="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 15l3-3 2 2 3-3"/></svg>المعاينة</button>
@@ -31,6 +60,7 @@
   </section>
 
   <section class="prev" aria-label="المعاينة">
+    <p class="note bmeta" id="bmeta"></p>
     <div class="stage">
       <canvas id="cv" width="1080" height="1350" aria-label="معاينة البنر"></canvas>
       <canvas id="ov" width="1080" height="1350" aria-hidden="true"></canvas>
@@ -57,6 +87,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal"><div><b>احفظ الصورة</b><p class="note">التحميل المباشر ما اشتغل هنا. اضغط على الصورة بالزر اليمين (أو اضغط مطولاً في الجوال) واختر حفظ الصورة.</p><img id="mImg" alt="البنر"><button class="btn" id="mClose">إغلاق</button></div></div>
+ <div class="modal" id="confirm"><div><p id="cfMsg" style="margin:0;font-size:17px"></p><div class="acts"><button class="btn pri" id="cfOk">تأكيد</button><button class="btn" id="cfNo">إلغاء</button></div></div></div>
 <input type="file" id="impFile" accept=".json,application/json" hidden>
 <input type="file" id="pickFile" accept="image/*" hidden>
 <div class="modal" id="libModal"><div class="libbox">
@@ -74,6 +105,7 @@
 <script src="js/core/api.js"></script>
 <script src="js/core/removebg.js"></script>
 <script src="js/core/library.js"></script>
+<script src="js/core/github.js"></script>
 <!-- التأثيرات: أضف ملف جديد هنا -->
 <script src="js/effects/glow.js"></script>
 <script src="js/effects/rays.js"></script>
@@ -94,6 +126,8 @@
 <script src="js/app/canvas-edit.js"></script>
 <script src="js/app/picker.js"></script>
 <script src="js/app/export.js"></script>
+<script src="js/app/sync.js"></script>
+<script src="js/app/home.js"></script>
 <script src="js/app/main.js"></script>
 </body>
 </html>

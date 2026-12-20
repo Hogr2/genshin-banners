@@ -5,7 +5,7 @@
   const fxDefaults = () => Object.fromEntries(Object.values(BM.effects).map(e => [e.id, Object.assign({}, e.defaults)]));
 
   BM.blank = () => ({
-    id: U.uid(), template: 'classic', font: 'times', element: 'geo', rarity: 5,
+    id: U.uid(), creator: '', createdAt: '', template: 'classic', font: 'times', element: 'geo', rarity: 5,
     nameAr: '', nameEn: '', role: '', weaponType: '',
     char: I(), bg: Object.assign(I(), { dim: .7 }),
     weapons: [0, 1, 2, 3].map(i => ({ img: I(), name: '', label: ['Best', 'Alternative', 'Alternative', 'F2P'][i], ref: i == 3 ? 'R5' : 'R1', rarity: i < 2 ? 5 : 4 })),
@@ -39,23 +39,23 @@
   };
 
   BM.store = null;
-  BM.cur = () => BM.store.banners[BM.store.cur];
+  BM.cur = () => BM.store && BM.store.banners[BM.store.cur];
 
   BM.load = function (hot) {
     let s = hot && hot.banners ? hot : null;
     if (!s) try { s = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(localStorage.getItem(OLD) || 'null'); } catch (e) { s = null; }
-    if (s && s.banners && Object.keys(s.banners).length) {
+    if (s && s.banners) {
       Object.keys(s.banners).forEach(k => { s.banners[k] = BM.migrate(s.banners[k]); s.banners[k].id = k; });
-      if (!s.banners[s.cur]) s.cur = Object.keys(s.banners)[0];
       BM.store = s;
     } else {
-      const b = Object.assign(BM.blank(), { nameAr: 'لينيا', nameEn: 'Linnea', role: 'الدعم / الشفاء', weaponType: 'قوس' });
-      BM.store = { cur: b.id, banners: { [b.id]: b } };
+      BM.store = { cur: null, banners: {} };
     }
   };
 
   let tm = 0;
-  BM.save = function () {
+  /* clean = حفظ بدون ما ينحسب تعديل (مثل فتح بنر) */
+  BM.save = function (clean) {
+    if (!clean && BM.store && BM.cur()) BM.cur()._dirty = true;
     clearTimeout(tm);
     tm = setTimeout(() => {
       try { localStorage.setItem(KEY, JSON.stringify(BM.store)); }

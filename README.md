@@ -92,6 +92,11 @@ BM.addFont({ id: 'tajawal', name: 'Tajawal', maxW: 800, body: 'Tajawal, sans-ser
 - الأدمنز يضيفون ويحذفون من `admin.html` باستخدام مفتاح GitHub (Fine-grained token) خاص بهذا المستودع، بصلاحية Contents: Read and write، وActions: Read عشان تظهر حالة النشر.
 - إعدادات المستودع في `js/core/library.js` داخل `BM.config`.
 
-## ملاحظة عن الحفظ
+## البنرات المشتركة والسجل
 
-البنرات تنحفظ في متصفح كل شخص بس. للمشاركة والنسخ الاحتياطي استخدم تصدير واستيراد JSON من تبويب "البنرات".
+- أول ما يدخل الشخص يكتب اسمه (`gi-user` في المتصفح). الاسم للتعريف بس، مو حماية.
+- الحفظ للكل يحتاج مفتاح GitHub (نفس مفتاح صفحة الإدارة). بدون مفتاح: تصفح وتعديل محلي وتحميل صور.
+- كل بنر: `banners/<id>.json` وصورة مصغرة في `banners/thumbs/`، والقائمة في `banners/index.json`.
+- السجل في `banners/log.json` (آخر 500 حركة)، وكل حفظ له commit باسم الشخص في GitHub.
+- لو شخصين عدّلوا نفس البنر، الموقع ينبّه قبل ما يكتب واحد فوق الثاني.
+- الكود في `js/app/sync.js` و`js/app/home.js` و`js/core/github.js`.

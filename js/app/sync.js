@@ -1,0 +1,118 @@
+/* البنرات المشتركة: تنحفظ في المستودع (banners/) وتظهر عند الكل.
+   كل بنر: banners/<id>.json + صورة مصغرة banners/thumbs/<id>.webp + سطر في banners/index.json + حركة في banners/log.json */
+(() => {
+  const U = BM.u, C = BM.config;
+  BM.thumbCache = {};
+
+  BM.sync = {
+    index: [], log: [], loaded: false,
+
+    async load() {
+      const [idx, log] = await Promise.all([BM.gh.readJSON(C.indexPath, { items: [] }), BM.gh.readJSON(C.logPath, { items: [] })]);
+      this.index = idx.items || []; this.log = log.items || []; this.loaded = true;
+      return this;
+    },
+    entry(id) { return this.index.find(x => x.id === id); },
+
+    /* يفتح بنر مشترك: إذا عندك تعديلات محلية ما انحفظت للكل، يفتح نسختك المحلية */
+    async open(id) {
+      const local = BM.store.banners[id];
+      if (local && local._dirty) { BM.store.cur = id; return { local: true }; }
+      const data = await BM.gh.readJSON(`${C.bannersDir}/${id}.json`, null);
+      if (!data) { if (local) { BM.store.cur = id; return { local: true }; } throw new Error('ما لقيت البنر. يمكن انحذف.'); }
+      const b = BM.migrate(data); b.id = id;
+      const e = this.entry(id); b.rev = e ? e.updatedAt : b.rev; b._dirty = false; b.shared = true;
+      BM.store.banners[id] = b; BM.store.cur = id; BM.save(true);
+      return { local: false };
+    },
+
+    /* صورة مصغرة للصفحة الرئيسية */
+    thumb() {
+      BM.render();
+      const cv = document.getElementById('cv'), w = 270, h = Math.round(cv.height * w / cv.width);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, w, h);
+      let d = c.toDataURL('image/webp', .82); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', .85);
+      return d;
+    },
+
+    /* حفظ للكل */
+    async share(force) {
+      const b = BM.cur(), user = BM.user;
+      if (!BM.gh.token) throw Object.assign(new Error('تحتاج مفتاح الحفظ عشان تشارك البنرات.'), { needToken: true });
+      await this.load();
+      const old = this.entry(b.id);
+      if (!force && old && b.rev && old.updatedAt !== b.rev) {
+        const ok = await BM.confirm(`${old.updatedBy || 'أحد'} عدّل على هذا البنر ${BM.ago(old.updatedAt)} بعد ما فتحته. لو حفظت الحين، بتكتب فوق تعديله.`, 'احفظ نسختي', 'إلغاء');
+        if (!ok) return null;
+      }
+      const now = new Date().toISOString(), name = b.nameAr || b.nameEn || 'بدون اسم';
+      const thumb = this.thumb(), ext = thumb.startsWith('data:image/webp') ? 'webp' : 'jpg';
+      const data = JSON.parse(JSON.stringify(b));
+      delete data._dirty; delete data.shared;
+      (function strip(o) { if (o && typeof o === 'object') { delete o.orig; delete o.tol; Object.values(o).forEach(strip); } })(data);
+      data.creator = (old && old.creator) || b.creator || user; data.createdAt = (old && old.createdAt) || b.createdAt || now;
+      const entry = { id: b.id, nameAr: b.nameAr, nameEn: b.nameEn, element: b.element, template: b.template,
+        creator: data.creator, createdAt: data.createdAt, updatedBy: user, updatedAt: now, thumb: `${C.bannersDir}/thumbs/${b.id}.${ext}` };
+      const index = { items: [entry].concat(this.index.filter(x => x.id !== b.id)) };
+      const files = [
+        { path: `${C.bannersDir}/${b.id}.json`, json: data, compact: true },
+        { path: entry.thumb, base64: thumb.split(',')[1] },
+        { path: C.indexPath, json: index },
+        await BM.gh.logFile({ user, action: old ? 'edit' : 'create', id: b.id, name })
+      ];
+      const remove = old && old.thumb && old.thumb !== entry.thumb ? [old.thumb] : [];
+      let sha;
+      try { sha = await BM.gh.commit({ files, remove, message: `${user}: ${old ? 'عدّل' : 'أضاف'} بنر ${name}` }); }
+      catch (e) { if (e.status === 409 && !this._retry) { this._retry = 1; try { return await this.share(true); } finally { this._retry = 0; } } throw e; }
+      Object.assign(b, { rev: now, creator: data.creator, createdAt: data.createdAt, shared: true, _dirty: false });
+      BM.thumbCache[b.id] = thumb; this.index = index.items; BM.save(true);
+      return sha;
+    },
+
+    /* حذف بنر مشترك */
+    async remove(id) {
+      if (!BM.gh.token) throw Object.assign(new Error('تحتاج مفتاح الحفظ.'), { needToken: true });
+      await this.load();
+      const e = this.entry(id), name = e ? (e.nameAr || e.nameEn) : '';
+      const index = { items: this.index.filter(x => x.id !== id) };
+      const sha = await BM.gh.commit({
+        files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'delete', id, name })],
+        remove: [`${C.bannersDir}/${id}.json`].concat(e && e.thumb ? [e.thumb] : []),
+        message: `${BM.user}: حذف بنر ${name}`
+      });
+      this.index = index.items; delete BM.store.banners[id]; BM.save(true);
+      return sha;
+    }
+  };
+
+  /* "قبل 5 دقائق" */
+  const rtf = new Intl.RelativeTimeFormat('ar', { numeric: 'auto' });
+  BM.ago = iso => {
+    if (!iso) return '';
+    const s = (new Date(iso) - Date.now()) / 1000, a = Math.abs(s);
+    return a < 60 ? 'الحين' : a < 3600 ? rtf.format(Math.round(s / 60), 'minute') : a < 86400 ? rtf.format(Math.round(s / 3600), 'hour') : a < 2592000 ? rtf.format(Math.round(s / 86400), 'day') : new Date(iso).toLocaleDateString('ar');
+  };
+
+  /* نافذة تأكيد داخل الصفحة */
+  BM.confirm = (msg, ok = 'تأكيد', cancel = 'إلغاء') => new Promise(res => {
+    const m = document.getElementById('confirm');
+    document.getElementById('cfMsg').textContent = msg;
+    const bo = document.getElementById('cfOk'), bc = document.getElementById('cfNo');
+    bo.textContent = ok; bc.textContent = cancel; m.classList.add('on');
+    const done = v => { m.classList.remove('on'); bo.onclick = bc.onclick = null; res(v); };
+    bo.onclick = () => done(true); bc.onclick = () => done(false);
+  });
+
+  /* متابعة النشر بعد الحفظ */
+  BM.watchDeploy = async (sha, onState) => {
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, 5000));
+      let st = null; try { st = await BM.gh.deployState(sha); } catch (e) {}
+      if (!st) continue;
+      if (st.status !== 'completed') { onState('run'); continue; }
+      onState(st.conclusion === 'success' ? 'done' : 'fail', st.url); return;
+    }
+    onState('slow');
+  };
+})();

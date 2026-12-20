@@ -29,14 +29,14 @@
     cv.toBlob(blob => { if (!blob) return BM.toast('ما قدرت أصدّر الصورة'); offer(blob, fname(ext), cv.toDataURL(type, .9)); }, type, ext === 'png' ? undefined : .9);
   }));
 
-  BM.exportJSON = () => offer(JSON.stringify(BM.store), 'banners.json', null);
+  BM.exportJSON = () => { const b = JSON.parse(JSON.stringify(BM.cur())); delete b._dirty; offer(JSON.stringify(b), fname('json'), null); };
 
   $('impFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
       const d = JSON.parse(await f.text()), list = d.banners ? Object.values(d.banners) : [d]; let n = 0;
-      for (const b of list) if (b && typeof b === 'object' && 'nameAr' in b) { const nb = BM.migrate(JSON.parse(JSON.stringify(b))); nb.id = BM.u.uid(); BM.store.banners[nb.id] = nb; BM.store.cur = nb.id; n++; }
-      BM.changed(true); BM.toast(n ? `تم استيراد ${n} بنر` : 'الملف ما فيه بنرات');
+      for (const b of list) if (b && typeof b === 'object' && 'nameAr' in b) { const nb = BM.migrate(JSON.parse(JSON.stringify(b))); Object.assign(nb, { id: BM.u.uid(), shared: false, rev: '', creator: nb.creator || BM.user }); BM.store.banners[nb.id] = nb; BM.store.cur = nb.id; n++; }
+      if (n) BM.openEditor(); BM.toast(n ? `تم استيراد ${n} بنر، وهو على جهازك لين تحفظه للكل` : 'الملف ما فيه بنرات');
     } catch (err) { BM.toast('الملف غير صالح'); }
     e.target.value = '';
   });
