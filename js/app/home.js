@@ -83,12 +83,12 @@
     $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';
     $('noKey').hidden = !!BM.gh.token;
     const tr = BM.sync.trash;
-    $('trash').hidden = !tr.length; $('trashN').textContent = tr.length;
+    $('trash').hidden = !BM.sync.loaded; $('trashN').textContent = tr.length;
     $('tgrid').innerHTML = tr.map((it, i) => `<div class="bcard trashed" style="--i:${i}">
       <div class="bth" style="--c:${acc(it.element)}">${BM.thumbCache[it.id] || it.thumb ? `<img src="${esc(BM.thumbCache[it.id] || `${it.thumb}?v=${encodeURIComponent(it.updatedAt || '')}`)}" alt="" loading="lazy">` : ''}</div>
       <b><i style="background:${acc(it.element)}"></i>${esc(it.nameAr || it.nameEn || 'بدون اسم')}</b>
       <small>حذفه ${esc(it.deletedBy || '؟')} ${esc(BM.ago(it.deletedAt))}</small>
-      ${BM.gh.token ? `<div class="acts"><button class="btn sm" data-restore="${esc(it.id)}">استرجاع</button><button class="btn sm del" data-purge="${esc(it.id)}">حذف نهائي</button></div>` : ''}</div>`).join('');
+      ${BM.gh.token ? `<div class="acts"><button class="btn sm" data-restore="${esc(it.id)}">استرجاع</button><button class="btn sm del" data-purge="${esc(it.id)}">حذف نهائي</button></div>` : ''}</div>`).join('') || '<p class="note">السلة فاضية. البنرات اللي تنحذف تجي هنا، وتقدر ترجّعها.</p>';
   }
 
   document.addEventListener('click', async e => {
