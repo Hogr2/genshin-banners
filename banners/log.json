@@ -1,6 +1,12 @@
 {
  "items": [
   {
+   "at": "2026-12-20T19:18:09.266Z",
+   "user": "Hogr",
+   "action": "lib-trash",
+   "name": "سجلات الفكر"
+  },
+  {
    "at": "2026-12-20T19:12:30.153Z",
    "user": "Hogr",
    "action": "delete",
