@@ -15,15 +15,5 @@
    "file": "assets/character/varka-77w2lz1.png"
   }
  ],
- "trash": [
-  {
-   "type": "weapon",
-   "ar": "سجلات الفكر",
-   "en": "The Daybreak Chronicles",
-   "rarity": 5,
-   "file": "assets/weapon/the-daybreak-chronicles-9r238nz.png",
-   "deletedBy": "Hogr",
-   "deletedAt": "2026-12-20T19:18:08.828Z"
-  }
- ]
+ "trash": []
 }
