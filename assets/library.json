@@ -13,6 +13,13 @@
    "en": "Varka",
    "rarity": 5,
    "file": "assets/character/varka-77w2lz1.png"
+  },
+  {
+   "type": "character",
+   "ar": "فاروزان",
+   "en": "Faruzan",
+   "rarity": 4,
+   "file": "assets/character/faruzan-wq6srez.png"
   }
  ],
  "trash": []
