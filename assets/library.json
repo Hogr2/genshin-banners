@@ -33,6 +33,13 @@
    "ar": "بينت",
    "en": "Bennett",
    "file": "assets/character/bennett-gwr3rcy.png"
+  },
+  {
+   "type": "character",
+   "ar": "شنغشو",
+   "en": "Xingqiu",
+   "rarity": 4,
+   "file": "assets/character/xingqiu-k4zz3g6.png"
   }
  ],
  "trash": []
