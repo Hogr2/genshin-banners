@@ -14,6 +14,7 @@
       document.body.dataset.view = v; scrollTo(0, 0);
       $('btnHome').hidden = v !== 'editor'; $('shareBox').hidden = v !== 'editor';
       $('userChip').hidden = v === 'login'; $('userChip').textContent = BM.user || '';
+      $('btnLib').hidden = v !== 'home';
       o.before && o.before();
       if (v === 'editor') BM.refreshMeta();
       if (o.kind === 'hero') { heroName(o.from, false); heroName(stage, true); }

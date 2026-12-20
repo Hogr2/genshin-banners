@@ -7,7 +7,7 @@
   let rows = [], lib = { items: [] };
 
   const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
-  const say = (el, html, cls = '') => { $(el).insertAdjacentHTML('beforeend', `<p class="${cls}">${html}</p>`); };
+  const say = (el, html, cls = '') => { $(el).insertAdjacentHTML('beforeend', `<p class="${cls}">${html}</p>`); if (el === 'status') toast($(el).lastElementChild.textContent); };
   const clear = el => { $(el).innerHTML = ''; };
   const errMsg = e => esc(BM.gh.errMsg(e));
 
@@ -98,7 +98,7 @@
     catch (e) { lib = { items: await BM.loadLibrary() }; }
     drawLib();
   }
-  let armed = null;
+  let armed = null, busy = false;
   function drawLib() {
     drawTrash();
     const term = $('q').value.trim().toLowerCase(), ft = $('ftype').value;
@@ -114,15 +114,20 @@
   $('lib').addEventListener('click', async e => {
     const b = e.target.closest('[data-rm]'); if (!b) return;
     const i = +b.dataset.rm;
+    if (busy) return;
     if (armed !== i) { armed = i; drawLib(); toast('اضغط ؟ مرة ثانية لنقلها للسلة'); return; }
-    armed = null;
+    armed = null; busy = true;
+    // تختفي البطاقة على طول، وترجع إذا صار خطأ
+    const card = b.closest('.libit'); card.classList.add('going');
+    clear('status'); say('status', 'جاري النقل للسلة…');
     try {
       const cur = await BM.gh.readLibrary(), it = lib.items[i];
       cur.items = cur.items.filter(x => x.file !== it.file);
       cur.trash = [Object.assign({}, it, { i: undefined, deletedBy: BM.user || '؟', deletedAt: new Date().toISOString() })].concat((cur.trash || []).filter(x => x.file !== it.file));
       const sha = await BM.gh.commit({ files: [{ path: BM.config.libPath, json: cur }, await BM.gh.logFile({ user: BM.user || '؟', action: 'lib-trash', name: it.ar || it.en })], message: `${BM.user ? BM.user + ': ' : ''}نقل ${it.ar || it.en} لسلة المكتبة` });
       lib = cur; drawLib(); clear('status'); say('status', `انتقلت "${esc(it.ar || it.en)}" للسلة ✓ وتقدر ترجّعها من تحت.`, 'ok'); watch(sha);
-    } catch (e2) { toast('ما قدرت أحذف: ' + BM.gh.errMsg(e2)); drawLib(); }
+    } catch (e2) { clear('status'); say('status', 'ما قدرت أحذف: ' + esc(BM.gh.errMsg(e2)), 'err'); drawLib(); }
+    busy = false;
   });
 
   /* سلة المكتبة: استرجاع أو حذف نهائي */
@@ -136,8 +141,10 @@
   $('ltrash').addEventListener('click', async e => {
     const r = e.target.closest('[data-res]'), p = e.target.closest('[data-pur]'); if (!r && !p) return;
     const it = (lib.trash || [])[r ? +r.dataset.res : +p.dataset.pur];
-    if (!it) return;
+    if (!it || busy) return;
     if (p && !confirmTyped(it)) return;
+    busy = true; (r || p).closest('.libit').classList.add('going');
+    clear('status'); say('status', r ? 'جاري الاسترجاع…' : 'جاري الحذف…');
     try {
       const cur = await BM.gh.readLibrary();
       cur.trash = (cur.trash || []).filter(x => x.file !== it.file);
@@ -148,7 +155,8 @@
       files.push(await BM.gh.logFile({ user: BM.user || '؟', action: act, name: it.ar || it.en }));
       const sha = await BM.gh.commit({ files, remove, message: `${BM.user ? BM.user + ': ' : ''}${msg}` });
       lib = cur; drawLib(); clear('status'); say('status', r ? `رجعت "${esc(it.ar || it.en)}" ✓` : `انحذفت "${esc(it.ar || it.en)}" نهائياً`, 'ok'); watch(sha);
-    } catch (e2) { toast(BM.gh.errMsg(e2)); }
+    } catch (e2) { clear('status'); say('status', esc(BM.gh.errMsg(e2)), 'err'); drawLib(); }
+    busy = false;
   });
   /* الحذف النهائي يحتاج كتابة اسم الصورة */
   let pendingPurge = null;
