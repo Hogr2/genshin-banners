@@ -41,10 +41,10 @@
   $('hq').addEventListener('input', drawHome);
 
   const acc = el => (BM.elements[el] || BM.elements.geo).acc;
-  function card(it, local) {
+  function card(it, local, i = 0) {
     const src = BM.thumbCache[it.id] || (it.thumb ? `${it.thumb}?v=${encodeURIComponent(it.updatedAt || '')}` : '');
     const dirty = BM.store.banners[it.id] && BM.store.banners[it.id]._dirty;
-    return `<div class="bcard" data-open="${esc(it.id)}" tabindex="0" role="button" aria-label="فتح ${esc(it.nameAr || it.nameEn)}">
+    return `<div class="bcard" style="--i:${i}" data-open="${esc(it.id)}" tabindex="0" role="button" aria-label="فتح ${esc(it.nameAr || it.nameEn)}">
       <div class="bth" style="--c:${acc(it.element)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '<span>بدون صورة</span>'}</div>
       <b><i style="background:${acc(it.element)}"></i>${esc(it.nameAr || it.nameEn || 'بدون اسم')}</b>
       <small>${local ? 'على جهازك بس، ما انشارك' : `صممه ${esc(it.creator || '؟')}${it.updatedBy && it.updatedBy !== it.creator ? ` · عدّله ${esc(it.updatedBy)}` : ''} · ${esc(BM.ago(it.updatedAt))}`}</small>
@@ -58,10 +58,10 @@
     const shared = BM.sync.index.filter(m).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     const ids = new Set(BM.sync.index.map(x => x.id));
     const drafts = BM.sync.loaded ? Object.values(BM.store.banners).filter(b => !ids.has(b.id) && !b.shared && m(b)) : [];
-    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>بنر جديد</b></button>` + shared.map(it => card(it)).join('');
+    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>بنر جديد</b></button>` + shared.map((it, i) => card(it, false, i + 1)).join('');
     $('drafts').hidden = !drafts.length;
-    $('dgrid').innerHTML = drafts.map(b => card(b, true)).join('');
-    $('log').innerHTML = BM.sync.log.slice(0, 40).map(l => `<li><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';
+    $('dgrid').innerHTML = drafts.map((b, i) => card(b, true, i)).join('');
+    $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';
     $('noKey').hidden = !!BM.gh.token;
   }
 
@@ -106,16 +106,16 @@
   $('btnShare').addEventListener('click', async () => {
     if (!BM.gh.token) { if (await BM.confirm('الحفظ للكل يحتاج مفتاح الحفظ (للأدمنز). تقدر تحمّل البنر كصورة بدون مفتاح.', 'أضيف المفتاح', 'لاحقاً')) BM.showLogin(); return; }
     const st = $('shareState'), btn = $('btnShare');
-    btn.disabled = true; st.dataset.busy = 1; st.textContent = 'جاري الحفظ…';
+    btn.disabled = true; btn.classList.add('loading'); st.classList.add('busy'); st.dataset.busy = 1; st.textContent = 'جاري الحفظ…';
     try {
       const sha = await BM.sync.share();
-      if (!sha) { st.textContent = ''; delete st.dataset.busy; BM.refreshMeta(); return; }
+      if (!sha) { st.textContent = ''; delete st.dataset.busy; st.classList.remove('busy'); btn.classList.remove('loading'); btn.disabled = false; BM.refreshMeta(); return; }
       st.textContent = 'انحفظ ✓ جاري النشر للكل…'; BM.refreshMeta();
       BM.watchDeploy(sha, (s, url) => {
         st.textContent = s === 'run' ? 'انحفظ ✓ جاري النشر للكل…' : s === 'done' ? 'محفوظ للكل ✓' : s === 'fail' ? 'انحفظ، بس النشر فشل' : 'النشر طوّل';
-        if (s !== 'run') delete st.dataset.busy;
+        if (s !== 'run') { delete st.dataset.busy; st.classList.remove('busy'); }
       });
-    } catch (err) { st.textContent = BM.gh.errMsg(err); delete st.dataset.busy; }
-    btn.disabled = false;
+    } catch (err) { st.textContent = BM.gh.errMsg(err); delete st.dataset.busy; st.classList.remove('busy'); }
+    btn.disabled = false; btn.classList.remove('loading');
   });
 })();

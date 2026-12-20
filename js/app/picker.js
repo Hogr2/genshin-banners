@@ -8,7 +8,7 @@
     const term = q.value.trim().toLowerCase();
     const items = BM.library.filter(it => it.type === type && (!term || (it.ar || '').toLowerCase().includes(term) || (it.en || '').toLowerCase().includes(term)));
     grid.innerHTML = items.length
-      ? items.map((it, i) => `<button class="libit" data-i="${i}"><img src="${U.esc(BM.libSrc(it))}" alt="" loading="lazy"><span>${U.esc(it.ar || it.en || '')}</span>${it.en && it.ar ? `<small>${U.esc(it.en)}</small>` : ''}</button>`).join('')
+      ? items.map((it, i) => `<button class="libit" style="--i:${i}" data-i="${i}"><img src="${U.esc(BM.libSrc(it))}" alt="" loading="lazy"><span>${U.esc(it.ar || it.en || '')}</span>${it.en && it.ar ? `<small>${U.esc(it.en)}</small>` : ''}</button>`).join('')
       : `<p class="libempty">${BM.library.some(it => it.type === type) ? 'ما فيه نتائج بهالاسم.' : 'المكتبة فاضية لهالنوع للحين. ارفع صورة من جهازك، أو أضفها للمكتبة من صفحة الإدارة.'}</p>`;
     grid._items = items;
   }
