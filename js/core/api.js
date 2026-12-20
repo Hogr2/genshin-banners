@@ -1,0 +1,82 @@
+/* أدوات الرسم اللي تستخدمها القوالب والتأثيرات.
+   A.img() يرسم أي صورة مع التكبير والتحريك، ويسجّلها كخانة تنضغط في المعاينة */
+BM.makeApi = function (c, b) {
+  const U = BM.u, W = BM.W, H = BM.H; // H يتغير حسب القالب
+  const t = BM.elements[b.element] || BM.elements.geo;
+  const F = BM.fonts[b.font] || BM.fonts.times;
+  const A = { c, b, t, F, W, H, hits: [], hexA: U.hexA };
+
+  A.font = (w, s, title) => { c.font = `${Math.min(w, F.maxW || 900)} ${s}px ${title ? F.title : F.body}`; };
+  A.text = (s, x, y, align = 'center', maxW) => {
+    s = String(s ?? ''); c.direction = U.isAr(s) ? 'rtl' : 'ltr'; c.textAlign = align;
+    if (maxW && c.measureText(s).width > maxW) { while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1); s += '…'; }
+    c.fillText(s, x, y);
+  };
+  A.fit = (s, w, start, min, maxW, title) => { let z = start; for (;;) { A.font(w, z, title); if (z <= min || c.measureText(s).width <= maxW) break; z -= 2; } return z; };
+  A.wrap = (s, maxW, lines) => {
+    const words = String(s || '').split(/\s+/).filter(Boolean), out = []; let line = '';
+    for (const w of words) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; }
+    if (line) out.push(line);
+    if (out.length > lines) { out.length = lines; out[lines - 1] += '…'; }
+    return out;
+  };
+  A.rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  A.glyph = (x, y, s, col, el) => BM.glyph(c, el || b.element, x, y, s, col);
+  A.star = (x, y, r, col) => { c.save(); c.fillStyle = col; c.shadowColor = U.hexA('#ffcf4a', .6); c.shadowBlur = 12; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.restore(); };
+  A.spark = (x, y, s, col) => { c.save(); c.fillStyle = col; c.beginPath(); c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s); c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s); c.fill(); c.restore(); };
+  A.plane = (x, y, s, col) => { c.save(); c.fillStyle = col; c.beginPath(); c.moveTo(x - s, y - s * .1); c.lineTo(x + s, y - s * .8); c.lineTo(x + s * .55, y + s * .8); c.lineTo(x + s * .05, y + s * .25); c.closePath(); c.fill(); c.restore(); };
+  A.dashed = (x, y, w, h, r) => { c.save(); c.setLineDash([6, 6]); A.rr(x, y, w, h, r ?? 12); c.strokeStyle = U.hexA(t.light, .28); c.lineWidth = 2; c.stroke(); c.restore(); };
+
+  /* box: {x,y,w,h, fit:'contain'|'cover', shape:'rect'|'circle'|'none', r, fade:{b,r}, label, ph(), nohit} */
+  A.img = (path, bx) => {
+    const ob = U.getP(b, path) || {};
+    if (!bx.nohit) { const m = c.getTransform(); A.hits.push({ path, label: bx.label || '', x: bx.x + m.e, y: bx.y + m.f, w: bx.w, h: bx.h, shape: bx.shape || 'rect', r: bx.r ?? 12 }); }
+    const im = BM.getImg(ob.src);
+    if (!im) { bx.ph && bx.ph(); return false; }
+    const k = (bx.fit === 'cover' ? Math.max : Math.min)(bx.w / im.naturalWidth, bx.h / im.naturalHeight) * (+ob.s || 1);
+    const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+    const dx = bx.x + (bx.w - dw) / 2 + (+ob.x || 0), dy = bx.y + (bx.h - dh) / 2 + (+ob.y || 0);
+    if (bx.fade) {
+      const oc = document.createElement('canvas'); oc.width = bx.w; oc.height = bx.h;
+      const g = oc.getContext('2d'); g.drawImage(im, dx - bx.x, dy - bx.y, dw, dh);
+      g.globalCompositeOperation = 'destination-in';
+      let m = g.createLinearGradient(0, 0, 0, bx.h); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.b, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
+      m = g.createLinearGradient(0, 0, bx.w, 0); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.r, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
+      c.drawImage(oc, bx.x, bx.y); return true;
+    }
+    c.save();
+    if (bx.shape === 'circle') { c.beginPath(); c.arc(bx.x + bx.w / 2, bx.y + bx.h / 2, bx.w / 2, 0, 7); c.clip(); }
+    else if (bx.shape !== 'none') { A.rr(bx.x, bx.y, bx.w, bx.h, bx.r ?? 12); c.clip(); }
+    c.drawImage(im, dx, dy, dw, dh); c.restore(); return true;
+  };
+
+  /* الخلفية: تدرج العنصر + صورة خلفية اختيارية مع تعتيم */
+  A.background = (style = 'diag') => {
+    let g = style === 'radial' ? c.createRadialGradient(W * .3, H * .2, 50, W * .5, H * .5, H) : c.createLinearGradient(0, 0, W * .3, H);
+    g.addColorStop(0, t.bg2); g.addColorStop(.5, t.bg); g.addColorStop(1, t.bg);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (A.img('bg', { x: 0, y: 0, w: W, h: H, fit: 'cover', shape: 'none', label: 'الخلفية', nohit: !BM.bgEdit })) {
+      c.fillStyle = U.hexA(t.bg, U.clamp(+b.bg.dim, 0, .95)); c.fillRect(0, 0, W, H);
+    }
+  };
+
+  /* يرسم كل التأثيرات المفعّلة في طبقة معيّنة: back (ورا الأقسام) أو front (فوقها) */
+  A.effects = layer => {
+    Object.values(BM.effects).filter(e => e.layer === layer).sort((p, q) => (p.order || 0) - (q.order || 0)).forEach(e => {
+      const s = Object.assign({}, e.defaults, (b.fx || {})[e.id]);
+      if (!s.on) return;
+      const color = s.auto === false && s.color ? s.color : (e.autoColor ? e.autoColor(t) : t.acc);
+      c.save(); e.draw(A, { amt: +s.amt, color, rand: U.rng(e.seed || 7) }); c.restore();
+    });
+  };
+
+  A.watermark = () => {
+    const wt = b.channel || b.designer; if (!b.wm || !wt) return;
+    c.save(); c.globalAlpha = U.clamp(+b.wmOp || .05, 0, .4); c.fillStyle = t.light; A.font(900, 30);
+    c.translate(W / 2, H / 2); c.rotate(-Math.PI / 6);
+    const step = c.measureText(wt).width + 140;
+    for (let y = -H; y < H; y += 150) for (let x = -W * 1.2 + ((y / 150) % 2 ? step / 2 : 0); x < W * 1.2; x += step) A.text(wt, x, y, 'center');
+    c.restore();
+  };
+  return A;
+};

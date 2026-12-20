@@ -1,0 +1,164 @@
+/* تخطيط "البطاقات": نفس ترتيب الأقسام، والشكل يتغير حسب الـ skin اللي يمرره القالب */
+BM.layouts.cards = function (A, skin) {
+  const { c, b, t, hexA } = A, W = A.W;
+  const LIGHT = '#fff3e2';
+
+  A.background(skin.bg);
+  A.effects('back');
+
+  /* صورة الشخصية */
+  A.img('char', { x: 0, y: 0, w: 660, h: 500, fit: 'cover', shape: 'none', fade: { b: .72, r: .78 }, label: 'صورة الشخصية',
+    ph: () => {
+      c.save(); c.fillStyle = hexA(t.light, .14);
+      c.beginPath(); c.arc(300, 170, 78, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(150, 390); c.quadraticCurveTo(160, 270, 300, 262); c.quadraticCurveTo(440, 270, 450, 390); c.closePath(); c.fill();
+      c.fillStyle = hexA(t.light, .6); A.font(700, 24); A.text('اضغط هنا لرفع صورة الشخصية', 300, 365); c.restore();
+    } });
+
+  /* الاسم والنجوم */
+  const cx = 780;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 18; c.fillStyle = '#fffaf0';
+  const nAr = b.nameAr || 'اسم الشخصية'; A.fit(nAr, 700, 112, 56, 380); A.text(nAr, cx, 150);
+  c.fillStyle = t.light; const nEn = b.nameEn || 'Name'; A.fit(nEn, 700, 60, 30, 400, true); A.text(nEn, cx, 218);
+  c.restore();
+  const n = +b.rarity || 5, sg = 46; for (let i = 0; i < n; i++) A.star(cx - (n - 1) * sg / 2 + i * sg, 264, 19, '#ffd257');
+
+  const pills = [b.role, b.weaponType].filter(Boolean);
+  A.font(700, 24); const pw = pills.map((p, i) => c.measureText(p).width + (i ? 44 : 84)); const gap = 14;
+  let px = cx + (pw.reduce((a, v) => a + v, 0) + gap * (pills.length - 1)) / 2;
+  pills.forEach((p, i) => {
+    const w = pw[i]; skin.pill(A, px - w, 302, w, 48);
+    c.fillStyle = '#fff6ea'; c.textBaseline = 'middle'; A.font(700, 24);
+    if (i === 0) { A.glyph(px - 30, 326, 13, t.acc); A.text(p, px - 52, 328, 'right'); } else A.text(p, px - w / 2, 328);
+    c.textBaseline = 'alphabetic'; px -= w + gap;
+  });
+
+  /* شعار العنصر */
+  c.save(); c.translate(1012, 124); c.rotate(Math.PI / 4); A.rr(-36, -36, 72, 72, 10);
+  let g = c.createLinearGradient(-36, -36, 36, 36); g.addColorStop(0, t.bg2); g.addColorStop(1, t.bg); c.fillStyle = g; c.fill();
+  c.strokeStyle = t.acc; c.lineWidth = 3; c.stroke(); A.rr(-27, -27, 54, 54, 6); c.strokeStyle = hexA(t.acc, .45); c.lineWidth = 1.5; c.stroke(); c.restore();
+  A.glyph(1012, 124, 24, t.light);
+  [[1012, 62], [1012, 186], [950, 124], [1074, 124]].forEach(([x, y]) => A.spark(x, y, 7, t.acc));
+
+  /* الأسلحة */
+  const G = BM.layouts.weaponGeom(b), dy = G.dy, colW = 235, S = G.S;
+  skin.panel(A, 40, 390, 1000, G.panelH, 'الأسلحة', 'Weapons');
+  b.weapons.forEach((wp, i) => {
+    const row = Math.floor(i / 4), col = i % 4, inRow = Math.min(4, b.weapons.length - row * 4);
+    const cxw = 1040 - 30 - colW / 2 - col * colW - (4 - inRow) * colW / 2, x = cxw - S / 2, y = 462 + row * G.rowH;
+    if (b.wBg !== false) {
+      const cols = skin.rarity[wp.rarity] || skin.rarity[5];
+      A.rr(x, y, S, S, 14); g = c.createLinearGradient(x, y, x, y + S); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); c.fillStyle = g; c.fill();
+    }
+    A.img(`weapons.${i}.img`, { x, y, w: S, h: S, r: 14, label: 'السلاح ' + (i + 1), ph: () => { if (b.wBg === false) A.dashed(x, y, S, S, 14); A.glyph(cxw, y + S / 2 - 8, S * .16, 'rgba(255,255,255,.3)'); } });
+    A.rr(x, y, S, S, 14); c.strokeStyle = hexA(t.light, .35); c.lineWidth = 1.5; c.stroke();
+    if (wp.label) { A.font(700, 18); const lw = Math.min(colW - 12, Math.max(110, c.measureText(wp.label).width + 30)); A.rr(cxw - lw / 2, y + S - 15, lw, 30, 15); c.fillStyle = 'rgba(12,9,6,.9)'; c.fill(); c.fillStyle = '#fff'; c.textBaseline = 'middle'; A.text(wp.label, cxw, y + S + 1, 'center', lw - 16); c.textBaseline = 'alphabetic'; }
+    if (wp.ref) { A.font(700, 17); A.rr(cxw - 36, y + S + 20, 72, 26, 13); c.fillStyle = t.light; c.fill(); c.fillStyle = t.bg; c.textBaseline = 'middle'; A.text(wp.ref, cxw, y + S + 34); c.textBaseline = 'alphabetic'; }
+    c.fillStyle = LIGHT; A.font(700, 19); A.text(wp.name || '—', cxw, y + S + 66, 'center', colW - 8);
+  });
+
+  /* كل اللي تحت الأسلحة ينزل حسب عدد صفوف الأسلحة */
+  c.save(); c.translate(0, dy);
+
+  /* الآرتيفاكت */
+  skin.panel(A, 40, 656, 490, 212, 'الآرتيفاكت', 'Artifacts');
+  const AR = b.art, alt = AR.showAlt !== false, mx = alt ? 407 : 285;
+  g = c.createRadialGradient(mx, 760, 5, mx, 760, 60); g.addColorStop(0, hexA(t.acc, .35)); g.addColorStop(1, hexA(t.acc, 0)); c.fillStyle = g; c.fillRect(mx - 70, 700, 140, 120);
+  A.img('art.main.img', { x: mx - 46, y: 714, w: 92, h: 92, label: 'الطقم الأساسي', ph: () => A.dashed(mx - 40, 720, 80, 80) });
+  c.fillStyle = t.acc; A.font(700, 21); A.text(AR.main.pieces || '', mx, 832, 'center', 220);
+  c.fillStyle = LIGHT; A.font(700, 18); A.text(AR.main.name || '—', mx, 856, 'center', alt ? 220 : 440);
+  if (alt) {
+    c.fillStyle = hexA(t.acc, .35); c.fillRect(284, 718, 2, 136);
+    [['a1', 210], ['a2', 114]].forEach(([k, x], i) => A.img(`art.${k}.img`, { x: x - 34, y: 724, w: 68, h: 68, label: 'الطقم البديل ' + (i + 1), ph: () => A.dashed(x - 28, 730, 56, 56) }));
+    c.fillStyle = t.acc; A.font(700, 32); A.text('+', 162, 768);
+    A.font(700, 21); A.text(AR.altLabel || '', 162, 832, 'center', 220);
+    c.fillStyle = LIGHT; A.font(700, 16); A.text([AR.a1.name, AR.a2.name].filter(Boolean).join(' + ') || '—', 162, 856, 'center', 225);
+  }
+
+  /* الستاتس الرئيسية */
+  skin.panel(A, 550, 656, 490, 212, 'الستاتس الرئيسية', 'Main Stats');
+  [['sands', 'الساعة', 'Sands'], ['goblet', 'الكأس', 'Goblet'], ['circlet', 'التاج', 'Circlet']].forEach(([k, ar, en], i) => {
+    const x = 1040 - 82 - i * 163;
+    if (i) { c.fillStyle = hexA(t.acc, .3); c.fillRect(x + 80, 720, 2, 134); }
+    BM.layouts.statIcon(c, k, x, 742, t.light);
+    c.fillStyle = LIGHT; A.font(700, 21); A.text(ar, x, 793);
+    c.fillStyle = hexA(t.light, .55); A.font(400, 15); A.text(en, x, 811);
+    c.fillStyle = t.acc; A.font(700, 18); A.wrap(b.main[k] || '—', 148, 2).forEach((l, j) => A.text(l, x, 836 + j * 22));
+  });
+
+  /* الستاتس المستهدفة */
+  skin.panel(A, 40, 884, 490, 240, 'الستاتس المستهدفة', 'Target Stats');
+  const st = b.stats.filter(r => r[0] || r[1]).slice(0, 7), rh = Math.min(34, 164 / Math.max(st.length, 1));
+  st.forEach(([k, v], i) => {
+    const y = 956 + i * rh;
+    if (i) { c.fillStyle = hexA(t.light, .12); c.fillRect(66, y - rh + 8, 448, 1); }
+    c.fillStyle = '#f6ecdd'; A.font(700, 21); A.text(k, 68, y + 6, 'left', 260);
+    c.fillStyle = '#fff'; A.font(700, 21); A.text(v || '—', 512, y + 6, 'right', 180);
+  });
+
+  /* الفرق */
+  skin.panel(A, 550, 884, 490, 240, 'الفرق', 'Teams');
+  b.teams.forEach((tm, r) => {
+    const y = 946 + r * 88;
+    A.rr(566, y, 458, 80, 16); c.fillStyle = hexA(t.acc, .08); c.fill(); c.strokeStyle = hexA(t.acc, .25); c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = t.acc; A.font(700, 17); const tl = A.wrap(tm.title || '', 86, 2); tl.forEach((l, j) => A.text(l, 975, y + 46 + (j - (tl.length - 1) / 2) * 20));
+    c.fillStyle = hexA(t.acc, .3); c.fillRect(926, y + 12, 2, 56);
+    tm.m.forEach((mm, i) => {
+      const x = 880 - i * 88, cy = y + 34;
+      c.beginPath(); c.arc(x, cy, 27, 0, 7); c.fillStyle = hexA(t.light, .12); c.fill();
+      A.img(`teams.${r}.m.${i}.img`, { x: x - 27, y: cy - 27, w: 54, h: 54, fit: 'cover', shape: 'circle', label: `الفريق ${r + 1} - الشخصية ${i + 1}`,
+        ph: () => { c.save(); c.beginPath(); c.arc(x, cy, 27, 0, 7); c.clip(); c.fillStyle = hexA(t.light, .28); c.beginPath(); c.arc(x, cy - 6, 9, 0, 7); c.fill(); c.beginPath(); c.arc(x, cy + 20, 17, Math.PI, 0); c.fill(); c.restore(); } });
+      c.beginPath(); c.arc(x, cy, 28, 0, 7); c.strokeStyle = t.acc; c.lineWidth = 2.5; c.stroke();
+      c.fillStyle = '#f6ecdd'; A.font(700, 14); A.text(mm.name || '', x, y + 77, 'center', 84);
+    });
+  });
+
+  /* أولوية التالنت */
+  skin.panel(A, 40, 1140, 1000, 132, 'أولوية التالنت', 'Talent Priority');
+  A.font(700, 23); const tw = b.talents.map(x => 66 + 12 + c.measureText(x.label || '').width), ag = 56;
+  let tx = 540 + (tw.reduce((a, v) => a + v, 0) + ag * (tw.length - 1)) / 2;
+  b.talents.forEach((tl, i) => {
+    const cy = 1234, ix = tx - 33;
+    c.beginPath(); c.arc(ix, cy, 30, 0, 7); c.fillStyle = t.bg2; c.fill(); c.strokeStyle = t.acc; c.lineWidth = 2.5; c.stroke();
+    A.img(`talents.${i}.img`, { x: ix - 26, y: cy - 26, w: 52, h: 52, shape: 'circle', label: 'التالنت ' + (i + 1),
+      ph: () => { c.fillStyle = t.light; A.font(700, 26); c.textBaseline = 'middle'; A.text(String(i + 1), ix, cy + 2); c.textBaseline = 'alphabetic'; } });
+    c.fillStyle = LIGHT; A.font(700, 23); c.textBaseline = 'middle'; A.text(tl.label || '', tx - 78, cy + 2, 'right');
+    tx -= tw[i];
+    if (i < b.talents.length - 1) { c.fillStyle = t.acc; A.font(700, 36); A.text('‹', tx - ag / 2, cy + 2); tx -= ag; }
+    c.textBaseline = 'alphabetic';
+  });
+
+  c.restore();
+  A.effects('front');
+  c.save(); c.translate(0, dy);
+
+  /* الفوتر */
+  A.font(700, 20); const ft = b.channel || '', dt = b.designer ? 'تصميم: ' + b.designer : '';
+  const fw = c.measureText(ft).width + (dt ? c.measureText(dt).width + 36 : 0) + 80, fx = 540 - fw / 2;
+  c.strokeStyle = hexA(t.acc, .5); c.lineWidth = 1.5; c.beginPath(); c.moveTo(90, 1311); c.lineTo(fx - 20, 1311); c.moveTo(fx + fw + 20, 1311); c.lineTo(990, 1311); c.stroke();
+  A.spark(fx - 26, 1311, 8, t.acc); A.spark(fx + fw + 26, 1311, 8, t.acc);
+  A.rr(fx, 1288, fw, 46, 23); c.fillStyle = hexA(t.bg, .9); c.fill(); c.strokeStyle = hexA(t.acc, .7); c.stroke();
+  c.textBaseline = 'middle'; let f2 = fx + fw - 24;
+  A.plane(f2 - 12, 1311, 12, t.acc); f2 -= 36;
+  c.fillStyle = LIGHT; A.font(700, 20); A.text(ft, f2, 1313, 'right'); f2 -= c.measureText(ft).width;
+  if (dt) { f2 -= 18; c.fillStyle = hexA(t.acc, .6); c.fillRect(f2, 1298, 2, 26); f2 -= 18; c.fillStyle = hexA(t.light, .75); A.text(dt, f2, 1313, 'right'); }
+  c.textBaseline = 'alphabetic';
+  c.restore();
+};
+
+/* مقاسات قسم الأسلحة: 4 في كل صف، والحجم من تبويب التصميم. dy = كم ينزل الباقي */
+BM.layouts.weaponGeom = b => {
+  const S = Math.round(120 * BM.u.clamp(+b.wSize || 1, .7, 1.3)), rowH = S + 74;
+  const rows = Math.max(1, Math.ceil(b.weapons.length / 4)), panelH = 54 + 18 + rows * rowH;
+  return { S, rowH, rows, panelH, dy: panelH - 250 };
+};
+BM.layouts.cardsHeight = b => 1350 + BM.layouts.weaponGeom(b).dy;
+
+/* أيقونات الساعة والكأس والتاج */
+BM.layouts.statIcon = function (c, kind, x, y, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = 3.2; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath();
+  if (kind === 'sands') { c.moveTo(x - 14, y - 20); c.lineTo(x + 14, y - 20); c.moveTo(x - 14, y + 20); c.lineTo(x + 14, y + 20); c.moveTo(x - 11, y - 20); c.lineTo(x + 11, y + 20); c.moveTo(x + 11, y - 20); c.lineTo(x - 11, y + 20); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(x - 6, y + 16); c.lineTo(x + 6, y + 16); c.lineTo(x, y + 7); c.fill(); }
+  else if (kind === 'goblet') { c.moveTo(x - 16, y - 20); c.lineTo(x + 16, y - 20); c.quadraticCurveTo(x + 15, y + 2, x, y + 4); c.quadraticCurveTo(x - 15, y + 2, x - 16, y - 20); c.moveTo(x, y + 4); c.lineTo(x, y + 18); c.moveTo(x - 10, y + 20); c.lineTo(x + 10, y + 20); c.stroke(); }
+  else { c.moveTo(x - 20, y + 14); c.lineTo(x - 20, y - 12); c.lineTo(x - 9, y - 1); c.lineTo(x, y - 18); c.lineTo(x + 9, y - 1); c.lineTo(x + 20, y - 12); c.lineTo(x + 20, y + 14); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(x - 20, y + 20); c.lineTo(x + 20, y + 20); c.stroke(); }
+  c.restore();
+};

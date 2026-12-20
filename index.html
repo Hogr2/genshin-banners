@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صانع بنرات قنشن</title>
+<meta name="claude:search" content="محرر لصنع بنرات بناء الشخصيات في لعبة Genshin Impact بالعربي، يشتغل على الجوال والكمبيوتر. تضغط على خانات البنر لرفع الصور وتحركها وتكبرها، وتعبّي الأسلحة والآرتيفاكت والستاتس والفرق، وتختار القالب والخط والتأثيرات مثل البتلات والزهور، ثم تصدّر البنر PNG أو JPG أو WebP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-tab="data">
+<header class="top">
+  <h1>صانع <b>البنرات</b></h1>
+  <span class="sp"></span>
+  <label class="pickw">البنر: <select id="pick" aria-label="اختيار البنر"></select></label>
+</header>
+
+<main class="app">
+  <section class="side" id="side" aria-label="التعديل">
+    <nav class="tabs" aria-label="الأقسام">
+      <button class="t-prev" data-tab="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 15l3-3 2 2 3-3"/></svg>المعاينة</button>
+      <button data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>البيانات</button>
+      <button data-tab="design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="14" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="14" r="1.5" fill="currentColor"/></svg>التصميم</button>
+      <button data-tab="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h6l2 2h8v10H4z"/></svg>البنرات</button>
+    </nav>
+    <div class="pane" id="p-data"></div>
+    <div class="pane" id="p-design"></div>
+    <div class="pane" id="p-files"></div>
+  </section>
+
+  <section class="prev" aria-label="المعاينة">
+    <div class="stage">
+      <canvas id="cv" width="1080" height="1350" aria-label="معاينة البنر"></canvas>
+      <canvas id="ov" width="1080" height="1350" aria-hidden="true"></canvas>
+    </div>
+    <div class="imgbar" id="imgbar" hidden>
+      <div class="hd"><span id="imgLabel">صورة</span><button class="btn sm" data-bar="done">تم</button></div>
+      <div class="zl">تصغير<input type="range" id="zoom" min="-2" max="2.5" step="0.01" value="0" aria-label="التكبير">تكبير</div>
+      <div class="nudge">
+        <button class="btn sm" data-bar="up" aria-label="فوق">↑</button><button class="btn sm" data-bar="down" aria-label="تحت">↓</button>
+        <button class="btn sm" data-bar="right" aria-label="يمين">→</button><button class="btn sm" data-bar="left" aria-label="يسار">←</button>
+        <button class="btn sm" data-bar="reset">توسيط</button><button class="btn sm" data-bar="change">تغيير</button><button class="btn sm del" data-bar="remove">حذف</button>
+      </div>
+      <div class="nudge"><button class="btn sm" data-bar="rmbg">إزالة الخلفية</button></div>
+      <div class="zl" id="bgrow" hidden>أقل<input type="range" id="tol" min="5" max="120" step="1" value="40" aria-label="حساسية إزالة الخلفية">أكثر<button class="btn sm" data-bar="orig">رجوع للأصل</button></div>
+    </div>
+    <div class="exp">
+      <button class="btn pri" data-exp="jpg">تحميل JPG (لتيليجرام)</button>
+      <button class="btn" data-exp="png">PNG (جودة كاملة)</button>
+      <button class="btn" data-exp="webp">WebP</button>
+    </div>
+    <p class="note">اضغط على أي خانة صورة في البنر عشان ترفع صورة من جهازك. اضغط على الصورة عشان تحددها، واسحبها لتحريكها، وكبّرها بالشريط أو بإصبعين أو بعجلة الماوس.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal"><div><b>احفظ الصورة</b><p class="note">التحميل المباشر ما اشتغل هنا. اضغط على الصورة بالزر اليمين (أو اضغط مطولاً في الجوال) واختر حفظ الصورة.</p><img id="mImg" alt="البنر"><button class="btn" id="mClose">إغلاق</button></div></div>
+<input type="file" id="impFile" accept=".json,application/json" hidden>
+<input type="file" id="pickFile" accept="image/*" hidden>
+<div class="modal" id="libModal"><div class="libbox">
+  <div class="libhd"><b id="libTitle">اختر صورة</b><button class="btn sm" id="libClose">إغلاق</button></div>
+  <input type="search" id="libQ" placeholder="ابحث بالاسم…" aria-label="بحث في المكتبة">
+  <div class="libgrid" id="libGrid"></div>
+  <button class="btn pri" id="libUpload">رفع صورة من جهازي</button>
+</div></div>
+
+<!-- الأساس -->
+<script src="js/core/registry.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/core/elements.js"></script>
+<script src="js/core/fonts.js"></script>
+<script src="js/core/api.js"></script>
+<script src="js/core/removebg.js"></script>
+<script src="js/core/library.js"></script>
+<!-- التأثيرات: أضف ملف جديد هنا -->
+<script src="js/effects/glow.js"></script>
+<script src="js/effects/rays.js"></script>
+<script src="js/effects/ribbons.js"></script>
+<script src="js/effects/bokeh.js"></script>
+<script src="js/effects/glyphs.js"></script>
+<script src="js/effects/vignette.js"></script>
+<script src="js/effects/petals.js"></script>
+<script src="js/effects/flowers.js"></script>
+<script src="js/effects/sparkles.js"></script>
+<!-- القوالب: أضف ملف جديد هنا -->
+<script src="js/templates/layout-cards.js"></script>
+<script src="js/templates/classic.js"></script>
+<script src="js/templates/glass.js"></script>
+<!-- التطبيق -->
+<script src="js/app/state.js"></script>
+<script src="js/app/editor.js"></script>
+<script src="js/app/canvas-edit.js"></script>
+<script src="js/app/picker.js"></script>
+<script src="js/app/export.js"></script>
+<script src="js/app/main.js"></script>
+</body>
+</html>
