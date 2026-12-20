@@ -20,6 +20,13 @@
    "en": "Faruzan",
    "rarity": 4,
    "file": "assets/character/faruzan-wq6srez.png"
+  },
+  {
+   "type": "character",
+   "ar": "دورين",
+   "en": "Durin",
+   "rarity": 5,
+   "file": "assets/character/durin-0of2geq.png"
   }
  ],
  "trash": []
