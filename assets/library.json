@@ -71,6 +71,17 @@
    "element": "electro",
    "region": "Nod-Krai",
    "wtype": "polearm"
+  },
+  {
+   "type": "weapon",
+   "ar": "سلاح مدري منو",
+   "en": "Snare Hook",
+   "rarity": 4,
+   "file": "assets/weapon/snare-hook-0dwoguc.webp",
+   "yid": "15433",
+   "auto": true,
+   "region": "Nod-Krai",
+   "wtype": "bow"
   }
  ],
  "trash": []
