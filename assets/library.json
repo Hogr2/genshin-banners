@@ -59,6 +59,18 @@
    "element": "dendro",
    "region": "Nod-Krai",
    "wtype": "catalyst"
+  },
+  {
+   "type": "character",
+   "ar": "فيلينز",
+   "en": "Flins",
+   "rarity": 5,
+   "file": "assets/character/flins-fyung4m.webp",
+   "yid": "10000120",
+   "auto": true,
+   "element": "electro",
+   "region": "Nod-Krai",
+   "wtype": "polearm"
   }
  ],
  "trash": []
