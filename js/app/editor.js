@@ -38,8 +38,9 @@
       <div class="card"><h4>الستاتس المستهدفة (حتى 7)</h4>
       ${b.stats.map((r, i) => `<div class="row">${F('الستات', `stats.${i}.0`)}${F('القيمة', `stats.${i}.1`)}<button class="btn sm del" data-delstat="${i}" aria-label="حذف الصف">✕</button></div>`).join('')}
       ${b.stats.length < 7 ? '<button class="btn sm" data-addstat>+ صف جديد</button>' : ''}</div>`)
-    + SEC('الفرق', b.teams.map((tm, r) => `<div class="card">${F('اسم الفريق', `teams.${r}.title`)}
-        ${tm.m.map((m, i) => `<div class="sub">${IMG('الشخصية ' + (i + 1), `teams.${r}.m.${i}.img`)}${F('الاسم', `teams.${r}.m.${i}.name`)}</div>`).join('')}</div>`).join(''))
+    + SEC(`الفرق (${b.teams.length})`, b.teams.map((tm, r) => `<div class="card"><div class="fxh"><h4>${esc(tm.title || 'الفريق ' + (r + 1))}</h4><span class="mv">${MV('teams', r, b.teams.length)}${b.teams.length > 1 ? `<button class="btn sm del" data-delteam="${r}">حذف</button>` : ''}</span></div>${F('اسم الفريق', `teams.${r}.title`)}
+        ${tm.m.map((m, i) => `<div class="sub">${IMG('الشخصية ' + (i + 1), `teams.${r}.m.${i}.img`)}${F('الاسم', `teams.${r}.m.${i}.name`)}</div>`).join('')}</div>`).join('')
+      + (b.teams.length < 4 ? '<button class="btn" data-addteam style="margin-top:10px;width:100%">+ إضافة فريق</button>' : '<p class="note">وصلت للحد الأقصى (4 فرق).</p>'))
     + SEC('أولوية التالنت', `<p class="note">الأول هو الأهم، ويطلع على اليمين.</p>` + b.talents.map((x, i) => `<div class="card"><div class="fxh"><h4>${i + 1}. ${esc(x.label || '')}</h4>${MV('talents', i, b.talents.length)}</div>${IMG('الأيقونة', `talents.${i}.img`)}${F('الاسم', `talents.${i}.label`)}</div>`).join(''));
   }
 
@@ -101,6 +102,8 @@
     else if (d.adjust) BM.adjust(d.adjust);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
     else if (d.mv) { const L = b[d.mv], i = +d.i, j = i + +d.d; if (L && L[j]) { [L[i], L[j]] = [L[j], L[i]]; BM.select(null); BM.changed(true); } }
+    else if (d.addteam !== undefined && b.teams.length < 4) { b.teams.push({ title: 'الفريق ' + (b.teams.length + 1), m: [0, 1, 2, 3].map(() => ({ img: { src: '', s: 1, x: 0, y: 0 }, name: '' })) }); BM.select(null); BM.changed(true); }
+    else if (d.delteam !== undefined && b.teams.length > 1) { b.teams.splice(+d.delteam, 1); BM.select(null); BM.changed(true); }
     else if (d.addart && b.art.opts.length < 3) { b.art.opts.push(BM.artOpt(d.addart)); BM.select(null); BM.changed(true); }
     else if (d.delart !== undefined) { b.art.opts.splice(+d.delart, 1); BM.select(null); BM.changed(true); }
     else if (d.addweapon !== undefined && b.weapons.length < 8) { b.weapons.push({ img: { src: '', s: 1, x: 0, y: 0 }, name: '', label: 'Alternative', ref: 'R1', rarity: 4 }); BM.select(null); BM.changed(true); }

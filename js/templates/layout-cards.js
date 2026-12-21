@@ -94,7 +94,8 @@ BM.layouts.cards = function (A, skin) {
   });
 
   /* الستاتس المستهدفة */
-  skin.panel(A, 40, 884, 490, 240, 'الستاتس المستهدفة', 'Target Stats');
+  const T2 = BM.layouts.teamsExtra(b); // كل فريق زيادة عن 2 يطوّل الصف 88
+  skin.panel(A, 40, 884, 490, 240 + T2, 'الستاتس المستهدفة', 'Target Stats');
   const st = b.stats.filter(r => r[0] || r[1]).slice(0, 7), rh = Math.min(34, 164 / Math.max(st.length, 1));
   st.forEach(([k, v], i) => {
     const y = 956 + i * rh;
@@ -104,7 +105,7 @@ BM.layouts.cards = function (A, skin) {
   });
 
   /* الفرق */
-  skin.panel(A, 550, 884, 490, 240, 'الفرق', 'Teams');
+  skin.panel(A, 550, 884, 490, 240 + T2, 'الفرق', 'Teams');
   b.teams.forEach((tm, r) => {
     const y = 946 + r * 88;
     A.rr(566, y, 458, 80, 16); c.fillStyle = hexA(t.acc, .08); c.fill(); c.strokeStyle = hexA(t.acc, .25); c.lineWidth = 1.5; c.stroke();
@@ -121,6 +122,7 @@ BM.layouts.cards = function (A, skin) {
   });
 
   /* أولوية التالنت */
+  c.translate(0, T2);
   skin.panel(A, 40, 1140, 1000, 132, 'أولوية التالنت', 'Talent Priority');
   A.font(700, 23); const tw = b.talents.map(x => 66 + 12 + c.measureText(x.label || '').width), ag = 56;
   let tx = 540 + (tw.reduce((a, v) => a + v, 0) + ag * (tw.length - 1)) / 2;
@@ -137,7 +139,7 @@ BM.layouts.cards = function (A, skin) {
 
   c.restore();
   A.effects('front');
-  c.save(); c.translate(0, dy);
+  c.save(); c.translate(0, dy + BM.layouts.teamsExtra(b));
 
   /* الفوتر */
   A.font(700, 20); const ft = b.channel || '', dt = b.designer ? 'تصميم: ' + b.designer : '';
@@ -164,7 +166,8 @@ BM.layouts.weaponGeom = b => {
   const rows = Math.max(1, Math.ceil(b.weapons.length / 4)), panelH = 54 + 18 + rows * rowH;
   return { S, rowH, rows, panelH, dy: panelH - 250, extra };
 };
-BM.layouts.cardsHeight = b => 1350 + BM.layouts.weaponGeom(b).dy;
+BM.layouts.teamsExtra = b => Math.max(0, (b.teams || []).length - 2) * 88;
+BM.layouts.cardsHeight = b => 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
 
 /* أيقونات الساعة والكأس والتاج */
 BM.layouts.statIcon = function (c, kind, x, y, col) {
