@@ -13,6 +13,28 @@ BM.makeApi = function (c, b) {
     c.fillText(s, x, y);
   };
   A.fit = (s, w, start, min, maxW, title) => { let z = start; for (;;) { A.font(w, z, title); if (z <= min || c.measureText(s).width <= maxW) break; z -= 2; } return z; };
+  /* نص طويل: يصغر الخط أول، وإذا ما كفى ينقسم سطرين بخط أصغر. النقاط (…) آخر حل بس */
+  A.layout = (s, maxW, size, min, weight = 700, maxLines = 2) => {
+    s = String(s ?? '');
+    for (let z = size; z >= Math.max(min, size * .8); z--) { A.font(weight, z); if (c.measureText(s).width <= maxW) return { size: z, lines: [s] }; }
+    if (maxLines > 1 && /\s/.test(s.trim())) for (let z = Math.round(size * .92); z >= min; z--) {
+      A.font(weight, z); const ls = A.wrapAll(s, maxW);
+      if (ls.length <= maxLines && ls.every(l => c.measureText(l).width <= maxW)) return { size: z, lines: ls };
+    }
+    for (let z = Math.round(size * .8); z >= min; z--) { A.font(weight, z); if (c.measureText(s).width <= maxW) return { size: z, lines: [s] }; }
+    A.font(weight, min); return { size: min, lines: maxLines > 1 && /\s/.test(s.trim()) ? A.wrap(s, maxW, maxLines) : [s] };
+  };
+  /* يرسم نتيجة layout. y = مكان السطر الأخير، والأسطر اللي قبله تطلع فوقه */
+  A.lines = (L, x, y, align = 'center', maxW, weight = 700) => {
+    A.font(weight, L.size); const lh = Math.round(L.size * 1.18);
+    L.lines.forEach((l, j) => A.text(l, x, y - (L.lines.length - 1 - j) * lh, align, maxW));
+    return (L.lines.length - 1) * lh;
+  };
+  A.wrapAll = (s, maxW) => {
+    const words = String(s || '').split(/\s+/).filter(Boolean), out = []; let line = '';
+    for (const w of words) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; }
+    if (line) out.push(line); return out;
+  };
   A.wrap = (s, maxW, lines) => {
     const words = String(s || '').split(/\s+/).filter(Boolean), out = []; let line = '';
     for (const w of words) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; }
