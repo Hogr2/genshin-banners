@@ -22,7 +22,7 @@
   BM.select = function (h) {
     sel = h ? { ...h } : null;
     if (!sel && BM.bgEdit) { BM.bgEdit = false; BM.render(); }
-    ov.style.touchAction = sel ? 'none' : 'pan-y';
+    setTA();
     bar.hidden = !sel;
     if (sel) { $('imgLabel').textContent = sel.label || 'صورة'; zoom.value = Math.log2(+obj(sel.path).s || 1); syncBg(); }
     BM.drawOverlay();
@@ -43,14 +43,48 @@
   BM.openPicker = BM.openFile; // picker.js يستبدلها بنافذة المكتبة
   picker.addEventListener('change', async () => { const f = picker.files[0]; if (f) await BM.setImage(picker.dataset.path, f); picker.value = ''; });
 
+  /* ---------- تكبير المعاينة نفسها (مو الصورة): إصبعين في الجوال، Ctrl + عجلة الماوس في الكمبيوتر ---------- */
+  const zm = $('zoomer'), stage = zm.parentElement, vzBtn = $('vzReset');
+  const vz = { s: 1, x: 0, y: 0 };
+  function setTA() { ov.style.touchAction = sel || vz.s > 1.01 ? 'none' : 'pan-y'; }
+  function applyVZ() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    vz.s = U.clamp(vz.s, 1, 5); vz.x = U.clamp(vz.x, w * (1 - vz.s), 0); vz.y = U.clamp(vz.y, h * (1 - vz.s), 0);
+    zm.style.transform = vz.s > 1.001 ? `translate(${vz.x}px,${vz.y}px) scale(${vz.s})` : '';
+    vzBtn.hidden = vz.s <= 1.01; setTA();
+  }
+  BM.resetView = () => { vz.s = 1; vz.x = vz.y = 0; applyVZ(); };
+  vzBtn.addEventListener('click', BM.resetView);
+  const local = (cx, cy) => { const r = stage.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; };
+  function zoomAt(m, s) { const k = s / vz.s; vz.x = m.x - (m.x - vz.x) * k; vz.y = m.y - (m.y - vz.y) * k; vz.s = s; applyVZ(); }
+  let vp = null;
+  stage.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || sel) return;
+    const [a, b] = e.touches, m = local((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    vp = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: vz.s, x: vz.x, y: vz.y, m };
+  }, { passive: true });
+  stage.addEventListener('touchmove', e => {
+    if (!vp || e.touches.length !== 2) return;
+    e.preventDefault();
+    const [a, b] = e.touches, m = local((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    const s = U.clamp(vp.s * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / vp.d, 1, 5);
+    vz.x = m.x - (vp.m.x - vp.x) / vp.s * s; vz.y = m.y - (vp.m.y - vp.y) / vp.s * s; vz.s = s; applyVZ();
+  }, { passive: false });
+  stage.addEventListener('touchend', e => { if (e.touches.length < 2) vp = null; });
+  addEventListener('resize', applyVZ);
+
   let raf = 0; const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; BM.render(); }); };
-  const pointers = new Map(); let drag = null, pinch = null;
+  const pointers = new Map(); let drag = null, pinch = null, multi = false;
 
   ov.addEventListener('pointerdown', e => {
     const p = pt(e); pointers.set(e.pointerId, p);
     try { ov.setPointerCapture(e.pointerId); } catch (_) {}
     if (pointers.size === 2 && sel) {
       const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: +obj(sel.path).s || 1 }; drag = null; return;
+    }
+    if (pointers.size >= 2) { multi = true; drag = null; return; } // إصبعين بدون صورة محددة = تكبير المعاينة
+    if (vz.s > 1.01 && !sel) { // المعاينة مكبرة: السحب يحرّكها، واللمسة العادية تختار
+      drag = { p, h: hitAt(p), moved: false, pan: { cx: e.clientX, cy: e.clientY, x: vz.x, y: vz.y } }; return;
     }
     let h = sel && sel.path === 'bg' ? sel : hitAt(p);
     if (sel && sel.path !== 'bg' && inside((BM.hits || []).find(x => x.path === sel.path) || sel, p)) h = sel;
@@ -67,23 +101,27 @@
       const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
       obj(sel.path).s = U.clamp(pinch.s * d / pinch.d, .2, 6); zoom.value = Math.log2(obj(sel.path).s); redraw(); return;
     }
-    if (!drag) return;
+    if (!drag || multi) return;
     if (Math.hypot(p.x - drag.p.x, p.y - drag.p.y) > 6) drag.moved = true;
+    if (drag.pan) { if (drag.moved) { vz.x = drag.pan.x + e.clientX - drag.pan.cx; vz.y = drag.pan.y + e.clientY - drag.pan.cy; applyVZ(); } return; }
     if (drag.on && drag.moved && sel) { const o = obj(sel.path); o.x = Math.round(drag.ox + p.x - drag.p.x); o.y = Math.round(drag.oy + p.y - drag.p.y); redraw(); }
   });
   const up = e => {
     pointers.delete(e.pointerId);
     if (pinch) { if (pointers.size < 2) { pinch = null; BM.save(); } drag = null; return; }
+    if (multi) { if (!pointers.size) multi = false; drag = null; return; }
     if (!drag) return;
     const d = drag; drag = null;
-    if (d.moved) { BM.save(); return; }
+    if (d.pan) { if (d.moved) return; if (d.h && has(d.h.path)) return BM.select(d.h); }
+    else if (d.moved) { BM.save(); return; }
     if (d.h && !has(d.h.path)) BM.openPicker(d.h.path);
     else if (!d.h) BM.select(null);
   };
   ov.addEventListener('pointerup', up);
-  ov.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); drag = null; pinch = null; });
+  ov.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); drag = null; pinch = null; if (!pointers.size) multi = false; });
 
   ov.addEventListener('wheel', e => {
+    if (e.ctrlKey && !sel) { e.preventDefault(); zoomAt(local(e.clientX, e.clientY), vz.s * Math.pow(1.004, -e.deltaY)); return; }
     if (!sel) return;
     const h = sel.path === 'bg' ? sel : (BM.hits || []).find(x => x.path === sel.path);
     if (!h || !inside(h, pt(e))) return;

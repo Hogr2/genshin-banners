@@ -76,8 +76,11 @@
   <section class="prev" aria-label="المعاينة">
     <p class="note bmeta" id="bmeta"></p>
     <div class="stage">
-      <canvas id="cv" width="1080" height="1350" aria-label="معاينة البنر"></canvas>
-      <canvas id="ov" width="1080" height="1350" aria-hidden="true"></canvas>
+      <div class="zoomer" id="zoomer">
+        <canvas id="cv" width="1080" height="1350" aria-label="معاينة البنر"></canvas>
+        <canvas id="ov" width="1080" height="1350" aria-hidden="true"></canvas>
+      </div>
+      <button class="btn sm vzreset" id="vzReset" hidden>حجم عادي</button>
     </div>
     <div class="imgbar" id="imgbar" hidden>
       <div class="hd"><span id="imgLabel">صورة</span><button class="btn sm" data-bar="done">تم</button></div>

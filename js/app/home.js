@@ -154,7 +154,7 @@
   BM.openEditor = (o = {}) => {
     BM.view('editor', Object.assign({ kind: 'reveal' }, o, { before: () => {
       BM.setTab(matchMedia('(max-width: 899px)').matches ? 'preview' : 'data');
-      BM.renderForm(); BM.render(); BM.histReset && BM.histReset();
+      BM.renderForm(); BM.render(); BM.histReset && BM.histReset(); BM.resetView && BM.resetView();
     } }));
   };
 
