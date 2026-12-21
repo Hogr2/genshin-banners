@@ -55,7 +55,7 @@
     const from = document.body.dataset.view, id = BM.store && BM.store.cur;
     BM.view('home', Object.assign(from === 'editor' ? { kind: 'back', id } : { kind: 'reveal' }, o, { before: drawHome }));
     $('homeState').textContent = 'جاري تحميل البنرات…';
-    await BM.sync.load(); $('homeState').textContent = ''; drawHome();
+    await Promise.all([BM.sync.load(), BM.loadLibrary().catch(() => {})]); $('homeState').textContent = ''; drawHome();
   };
   $('btnHome').addEventListener('click', () => BM.goHome());
   $('hq').addEventListener('input', drawHome);
@@ -72,7 +72,7 @@
       ${(BM.gh.token && !local) || local ? `<button class="btn sm del x" data-del="${esc(it.id)}" data-local="${local ? 1 : ''}" aria-label="حذف">✕</button>` : ''}
     </div>`;
   }
-  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة' };
+  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة', 'lib-names': 'أضاف أسماء عربية لـ' };
   function drawHome() {
     const q = $('hq').value.trim().toLowerCase(), m = it => !q || (it.nameAr || '').toLowerCase().includes(q) || (it.nameEn || '').toLowerCase().includes(q) || (it.creator || '').toLowerCase().includes(q);
     const shared = BM.sync.index.filter(m).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
@@ -83,6 +83,9 @@
     $('dgrid').innerHTML = drafts.map((b, i) => card(b, true, i)).join('');
     $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';
     $('noKey').hidden = !!BM.gh.token;
+    // تنبيه على زر المكتبة إذا فيه صور بدون اسم عربي
+    const miss = (BM.library || []).filter(x => !x.ar && x.type !== 'talent' && x.type !== 'other' && !x.pending).length;
+    $('btnLib').dataset.n = miss || ''; $('btnLib').title = miss ? `${miss} صورة بدون اسم عربي` : '';
     const tr = BM.sync.trash;
     $('trash').hidden = !BM.sync.loaded; $('trashN').textContent = tr.length;
     $('tgrid').innerHTML = tr.map((it, i) => `<div class="bcard trashed" style="--i:${i}">

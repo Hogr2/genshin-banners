@@ -243,3 +243,13 @@ a.btn:visited{color:inherit}
 @media(max-width:899px){body[data-view=editor] .side{animation:none!important;transform:none!important;filter:none!important}nav.tabs{transform:translateZ(0)}}
 
 .fsbtn{width:44px;padding:0}
+
+/* تنبيه الأسماء الناقصة على زر المكتبة */
+#btnLib{position:relative}
+#btnLib[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d9534f;color:#fff;font-size:12px;line-height:20px;text-align:center}
+/* التعبئة التلقائية في المحرر */
+.autoc{border-style:solid;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.acres{display:flex;gap:8px;flex-wrap:wrap}
+.acit{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;color:inherit}
+.acit img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.acit.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}

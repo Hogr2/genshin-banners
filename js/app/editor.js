@@ -16,7 +16,7 @@
   const SEC = (title, body, open) => `<details ${open ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
 
   function dataPane(b) {
-    return SEC('الشخصية', `
+    return SEC('الشخصية', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
       <div class="g2">${F('الاسم بالعربي', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
       <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
       <div class="g2">${F('الدور', 'role', 'الدعم / الشفاء')}${F('نوع السلاح', 'weaponType', 'قوس')}</div>

@@ -1,0 +1,179 @@
+/* قاعدة بيانات قنشن من Project Amber (gi.yatta.moe): قوائم الشخصيات والأسلحة والآرتيفاكت،
+   البحث بالاسم (عربي أو إنجليزي، ويتحمّل الغلط)، ورسم الصور بالستايلات (بطاقة، شفاف، دائرة مهارة) */
+BM.yatta = (() => {
+  const API = 'https://gi.yatta.moe/api/v2/en', UI = 'https://gi.yatta.moe/assets/UI';
+  const ELEMENT = { Wind: 'anemo', Rock: 'geo', Electric: 'electro', Grass: 'dendro', Water: 'hydro', Fire: 'pyro', Ice: 'cryo' };
+  const REGION = { MONDSTADT: 'Mondstadt', LIYUE: 'Liyue', INAZUMA: 'Inazuma', SUMERU: 'Sumeru', FONTAINE: 'Fontaine', NATLAN: 'Natlan',
+    NODKRAI: 'Nod-Krai', NODKRAI_ZIBAI: 'Nod-Krai', SNEZHNAYA: 'Snezhnaya', SNEZHNAYA_STAR: 'Snezhnaya', FATUI: 'Snezhnaya' };
+  const REGIONS = ['Mondstadt', 'Liyue', 'Inazuma', 'Sumeru', 'Fontaine', 'Natlan', 'Nod-Krai', 'Snezhnaya'];
+  const REGION_AR = { Mondstadt: 'موندستات', Liyue: 'ليوي', Inazuma: 'إنازوما', Sumeru: 'سوميرو', Fontaine: 'فونتين', Natlan: 'ناتلان', 'Nod-Krai': 'نود-كراي', Snezhnaya: 'سنيجنايا' };
+  const WTYPE = { WEAPON_SWORD_ONE_HAND: 'sword', WEAPON_CLAYMORE: 'claymore', WEAPON_POLE: 'polearm', WEAPON_BOW: 'bow', WEAPON_CATALYST: 'catalyst' };
+  const WTYPE_AR = { sword: 'سيف', claymore: 'سيف ثقيل', polearm: 'رمح', bow: 'قوس', catalyst: 'كتاب' };
+  const ELEM_CARD = { anemo: [[14, 186, 124], [6, 242, 160]], pyro: [[196, 88, 94], [250, 128, 118]], electro: [[160, 82, 188], [226, 108, 222]],
+    hydro: [[38, 118, 218], [92, 186, 250]], cryo: [[78, 168, 210], [150, 228, 248]], geo: [[204, 142, 38], [250, 200, 86]], dendro: [[84, 168, 40], [156, 216, 76]] };
+  const RANK_CARD = { 5: [[124, 90, 80], [212, 170, 104]], 4: [[92, 84, 142], [164, 130, 200]], 3: [[76, 104, 140], [94, 152, 190]] };
+  const TALENT_GRAD = { dendro: [[80, 188, 28], [89, 120, 25]], anemo: [[52, 196, 150], [32, 122, 100]], geo: [[236, 172, 44], [158, 104, 22]],
+    electro: [[168, 112, 228], [100, 60, 150]], hydro: [[44, 164, 240], [24, 92, 160]], pyro: [[240, 104, 44], [160, 52, 22]], cryo: [[112, 202, 230], [58, 126, 158]] };
+  const PIECES = [4, 2, 5, 1, 3]; // Flower أول، وإذا ناقصة نجرب الباقي
+
+  /* ---------- الشبكة: كاش + 6 طلبات بالكثير مع بعض ---------- */
+  let active = 0; const queue = [];
+  const slot = () => new Promise(r => { if (active < 6) { active++; r(); } else queue.push(r); });
+  const free = () => { const n = queue.shift(); if (n) n(); else active--; };
+  async function getJSON(path, ttlH) {
+    const key = 'yatta:' + path;
+    try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < ttlH * 3600e3) return c.d; } catch (e) {}
+    await slot();
+    try {
+      const r = await fetch(API + path);
+      if (!r.ok) throw Object.assign(new Error(`قاعدة البيانات ردّت ${r.status} على ${path}`), { status: r.status });
+      const j = await r.json(), d = j.data;
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+      return d;
+    } finally { free(); }
+  }
+  /* يجيب صورة ويتأكد إنها صورة فعلاً. 404 = null (نتخطاها) */
+  async function getImage(url) {
+    await slot();
+    try {
+      const r = await fetch(url);
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(`تحميل الصورة فشل (${r.status})`);
+      const blob = await r.blob(), head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+      const png = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4E && head[3] === 0x47;
+      if (!png && !/^image\//.test(blob.type)) return null;
+      return await createImageBitmap(blob);
+    } finally { free(); }
+  }
+
+  /* ---------- القوائم ---------- */
+  const vals = d => Object.values((d && d.items) || {});
+  async function characters() {
+    const seen = new Set();
+    return vals(await getJSON('/avatar', 6)).map(a => ({
+      kind: 'character', id: String(a.id), en: a.name, rarity: +a.rank || 0, element: ELEMENT[a.element] || null,
+      region: REGION[a.region] || '', wtype: WTYPE[a.weaponType] || '', icon: a.icon
+    })).filter(a => { if (!a.element) return false; const k = a.icon || (a.en + a.element); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+  async function weapons() {
+    const reg = await weaponRegions();
+    return vals(await getJSON('/weapon', 6)).map(w => ({ kind: 'weapon', id: String(w.id), en: w.name, rarity: +w.rank || 0, wtype: WTYPE[w.type] || '', region: reg[w.id] || '', icon: w.icon }));
+  }
+  async function artifacts() {
+    return vals(await getJSON('/reliquary', 6)).map(s => ({ kind: 'artifact', id: String(s.id), en: s.name, rarity: Math.max(...(s.levelList || [4])), icon: s.icon }));
+  }
+  /* منطقة السلاح من مواد الأسنشن: 8 مناطق × 3 عائلات، أول درجة من كل عائلة. تنحفظ يوم */
+  async function weaponRegions() {
+    const key = 'yatta:weaponRegions';
+    try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 24 * 3600e3) return c.d; } catch (e) {}
+    const out = {};
+    await Promise.all(Array.from({ length: 24 }, (_, i) => getJSON(`/material/${114001 + 4 * i}`, 24).then(m => {
+      const by = (m && m.additions && m.additions.requiredBy && m.additions.requiredBy.weapon) || [];
+      (Array.isArray(by) ? by : Object.keys(by)).forEach(w => { out[typeof w === 'object' ? w.id : w] = REGIONS[Math.floor(i / 3)]; });
+    }).catch(() => {})));
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: out })); } catch (e) {}
+    return out;
+  }
+  async function avatarDetail(id) { return getJSON(`/avatar/${id}`, 24); }
+  /* المهارات الثلاث: العادي = المفتاح 0، المهارة = 1، الانفجار = النوع 1 */
+  async function talents(id) {
+    const d = await avatarDetail(id), t = d.talent || {};
+    const pick = k => t[k] ? { name: t[k].name, icon: t[k].icon } : null;
+    const burstKey = Object.keys(t).find(k => t[k] && t[k].type === 1) || '3';
+    return { normal: pick('0'), skill: pick('1'), burst: pick(burstKey) };
+  }
+  async function list(kind) { return kind === 'character' || kind === 'talent' ? characters() : kind === 'weapon' ? weapons() : artifacts(); }
+
+  /* ---------- الأسماء العربية ---------- */
+  let namesAr = null;
+  async function names() {
+    if (namesAr) return namesAr;
+    try { const r = await fetch('data/names-ar.json?t=' + Date.now(), { cache: 'no-store' }); namesAr = r.ok ? await r.json() : {}; } catch (e) { namesAr = {}; }
+    return namesAr;
+  }
+  const normAr = s => String(s || '').normalize('NFKC')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u200B-\u200F]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ـ/g, '')
+    .replace(/ڤ/g, 'ف').replace(/گ/g, 'ك').replace(/پ/g, 'ب').replace(/چ/g, 'ج')
+    .toLowerCase().replace(/\s+/g, ' ').trim();
+  const k = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function lev(a, b) {
+    const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n);
+    let p = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+    return p[n];
+  }
+  const ratio = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length, 1);
+
+  /* البحث: تطابق كامل ← كل الكلمات موجودة ← تقريبي (≥ 0.6). يقبل العربي من names-ar.json */
+  async function search(kind, q) {
+    const items = await list(kind), ar = await names();
+    q = String(q || '').trim(); if (!q) return [];
+    if (/[\u0600-\u06FF]/.test(q)) {
+      const nq = normAr(q), hits = items.map(it => ({ it, s: ar[it.en] ? normAr(ar[it.en]) : '' })).filter(x => x.s);
+      let r = hits.filter(x => x.s === nq); if (!r.length) r = hits.filter(x => x.s.includes(nq) || nq.includes(x.s));
+      if (!r.length) r = hits.map(x => Object.assign(x, { sc: ratio(x.s, nq) })).filter(x => x.sc >= .6).sort((a, b) => b.sc - a.sc);
+      return r.map(x => x.it).slice(0, 20);
+    }
+    const kq = k(q), words = q.toLowerCase().split(/\s+/).map(k).filter(Boolean);
+    let r = items.filter(it => k(it.en) === kq || k(it.en + (it.element || '')) === kq);
+    if (!r.length) r = items.filter(it => { const n = k(it.en) + k(it.element || '') + k(it.wtype || ''); return words.every(w => n.includes(w)); });
+    if (!r.length) r = items.map(it => ({ it, sc: Math.max(ratio(k(it.en), kq), ...it.en.split(/\s+/).map(w => ratio(k(w), kq))) })).filter(x => x.sc >= .6).sort((a, b) => b.sc - a.sc).map(x => x.it);
+    return r.slice(0, 20);
+  }
+
+  /* ---------- الصور والستايلات ---------- */
+  const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  function iconUrl(it, piece) {
+    if (it.kind === 'artifact') return `${UI}/reliquary/UI_RelicIcon_${it.id}_${piece || 4}.png`;
+    return `${UI}/${it.icon}.png`;
+  }
+  const xName = it => String(it.icon || '').replace(/^UI_AvatarIcon_/, '');
+  const splashUrl = it => `${UI}/UI_Gacha_AvatarImg_${xName(it)}.png`;
+  const talentUrl = icon => `${UI}/${icon}.png`;
+
+  async function sourceImage(it) {
+    if (it.kind === 'artifact') { for (const p of PIECES) { const im = await getImage(iconUrl(it, p)); if (im) return im; } return null; }
+    return getImage(iconUrl(it));
+  }
+  /* style: transparent | card | talent. يرجّع dataURL مربع 256 */
+  function render(img, style, opts = {}) {
+    const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    const fit = (pad) => { const s = Math.min((N - pad * 2) / img.width, (N - pad * 2) / img.height); const w = img.width * s, h = img.height * s; g.drawImage(img, (N - w) / 2, (N - h) / 2, w, h); };
+    if (style === 'card') {
+      const cols = opts.element ? ELEM_CARD[opts.element] : RANK_CARD[opts.rarity] || RANK_CARD[4];
+      const r = N * .2; g.beginPath(); g.moveTo(r, 0); g.arcTo(N, 0, N, N, r); g.arcTo(N, N, 0, N, r); g.arcTo(0, N, 0, 0, r); g.arcTo(0, 0, N, 0, r); g.closePath();
+      const gr = opts.element ? g.createLinearGradient(0, N, N, 0) : g.createLinearGradient(0, 0, 0, N);
+      gr.addColorStop(0, rgb(cols[0])); gr.addColorStop(1, rgb(cols[1])); g.fillStyle = gr; g.fill(); g.clip(); fit(0);
+    } else if (style === 'talent') {
+      const cols = TALENT_GRAD[opts.element] || TALENT_GRAD.anemo;
+      const gr = g.createLinearGradient(0, 0, 0, N); gr.addColorStop(0, rgb(cols[0])); gr.addColorStop(1, rgb(cols[1]));
+      g.fillStyle = gr; g.beginPath(); g.arc(N / 2, N / 2, N / 2, 0, 7); g.fill();
+      g.globalAlpha = .82; fit(N * .14); g.globalAlpha = 1;
+    } else fit(0);
+    let d = c.toDataURL('image/webp', .92); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+    return d;
+  }
+  /* صورة الشخصية الكبيرة: تتصغر وتنحفظ داخل البنر، ما تنحفظ في المستودع */
+  async function splash(it, maxW = 1280) {
+    const img = await getImage(splashUrl(it)); if (!img) return null;
+    const s = Math.min(1, maxW / img.width), c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+    let d = c.toDataURL('image/webp', .88); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+    return d;
+  }
+  async function talentImages(it) {
+    const t = await talents(it.id), out = {};
+    for (const key of ['normal', 'skill', 'burst']) {
+      if (!t[key] || !t[key].icon) continue;
+      const im = await getImage(talentUrl(t[key].icon));
+      if (im) out[key] = { name: t[key].name, data: render(im, 'talent', { element: it.element }) };
+    }
+    return out;
+  }
+
+  return { list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+    ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
+})();

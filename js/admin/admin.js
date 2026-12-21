@@ -167,5 +167,6 @@
     return false;
   }
 
+  BM.adminReload = loadLib; BM.adminWatch = watch;
   loadLib();
 })();

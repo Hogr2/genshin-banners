@@ -31,6 +31,13 @@
 .libit{position:relative;cursor:default}
 .libit .x{position:absolute;top:4px;left:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:8px}
 .libit.going{opacity:.25;transform:scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
+.seg [aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.rowi.auto{grid-template-columns:84px minmax(0,1fr) minmax(0,1fr) minmax(0,140px)}
+@media(max-width:640px){.rowi.auto{grid-template-columns:72px minmax(0,1fr)}}
+.libit.ares{cursor:pointer}
+.libit.bulk{cursor:pointer;position:relative}
+.libit.bulk input{position:absolute;top:6px;right:6px;width:20px;height:20px;accent-color:var(--acc)}
+.libit.have{opacity:.5}
 .pill{font-size:12px;background:var(--acc);color:var(--acc-ink);border-radius:20px;padding:0 8px}
 a{color:var(--acc)}
 </style>
@@ -50,8 +57,42 @@ a{color:var(--acc)}
     <div class="status" id="tokStatus"></div>
   </section>
 
+  <section class="box" id="missBox" hidden>
+    <h2>أسماء عربية ناقصة (<span id="missN">0</span>)</h2>
+    <p class="note">صور انضافت بالاسم الإنجليزي بس. تمر عليها وحدة وحدة وتكتب اسمها العربي، وينحفظ للمرات الجاية بعد.</p>
+    <div class="acts"><button class="btn pri" id="missStart">ابدأ</button><button class="btn" id="missSave" hidden>حفظ الأسماء (0)</button></div>
+    <div id="missWalk" hidden></div>
+  </section>
+
+  <section class="box" id="autoBox">
+    <h2>إضافة تلقائية من بيانات اللعبة</h2>
+    <p class="note">الصور والبيانات تجي من Project Amber (gi.yatta.moe). اكتب الاسم بالعربي أو الإنجليزي، أو استورد مجموعة كاملة.</p>
+    <div class="acts seg"><button class="btn sm" data-am="one" aria-pressed="true">بالاسم</button><button class="btn sm" data-am="bulk" aria-pressed="false">جماعي</button></div>
+    <div class="g2">
+      <label class="f"><span>النوع</span><select id="aType"><option value="character">شخصيات</option><option value="weapon">أسلحة</option><option value="artifact">آرتيفاكت</option><option value="talent">مهارات (3 لكل شخصية)</option></select></label>
+      <label class="f" id="aStyleW"><span>الستايل</span><select id="aStyle"><option value="card">بطاقة ملوّنة</option><option value="transparent">شفاف</option></select></label>
+    </div>
+    <div id="aOne">
+      <label class="f"><span>الاسم</span><input type="search" id="aq" placeholder="Nefer أو نيفير" autocomplete="off"></label>
+      <div class="libgrid" id="aRes"></div>
+      <div id="aPick"></div>
+    </div>
+    <div id="aBulk" hidden>
+      <div class="g2">
+        <label class="f"><span>الندرة</span><select id="aRarity"><option value="">الكل</option><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option></select></label>
+        <label class="f" id="aRegionW"><span>المنطقة</span><select id="aRegion"></select></label>
+        <label class="f" id="aWtypeW"><span>نوع السلاح</span><select id="aWtype"><option value="">الكل</option><option value="sword">سيف</option><option value="claymore">سيف ثقيل</option><option value="polearm">رمح</option><option value="bow">قوس</option><option value="catalyst">كتاب</option></select></label>
+        <label class="f"><span>العنصر (للشخصيات)</span><select id="aElem"><option value="">الكل</option><option value="anemo">أنيمو</option><option value="geo">جيو</option><option value="electro">إلكترو</option><option value="dendro">دندرو</option><option value="hydro">هيدرو</option><option value="pyro">بايرو</option><option value="cryo">كرايو</option></select></label>
+      </div>
+      <button class="btn" id="aShow">عرض</button>
+      <div id="aList"></div>
+    </div>
+    <progress id="aBar" hidden style="width:100%;height:12px;accent-color:var(--acc)"></progress>
+    <div class="status" id="aStatus"></div>
+  </section>
+
   <section class="box">
-    <h2>إضافة صور للمكتبة</h2>
+    <h2>إضافة صور من جهازك</h2>
     <div class="g2">
       <label class="f"><span>النوع</span><select id="type"></select></label>
       <label class="f"><span>الصور (تقدر تختار أكثر من وحدة)</span><input type="file" id="files" accept="image/*" multiple></label>
@@ -82,7 +123,9 @@ a{color:var(--acc)}
 <script src="js/core/utils.js?v=__V__"></script>
 <script src="js/core/removebg.js?v=__V__"></script>
 <script src="js/core/library.js?v=__V__"></script>
+<script src="js/core/yatta.js?v=__V__"></script>
 <script src="js/core/github.js?v=__V__"></script>
 <script src="js/admin/admin.js?v=__V__"></script>
+<script src="js/admin/auto.js?v=__V__"></script>
 </body>
 </html>

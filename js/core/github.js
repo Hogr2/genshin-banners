@@ -44,20 +44,28 @@ BM.gh = (() => {
     readLibrary() { return this.readJSON(C.libPath, { items: [] }); },
 
     /* files: [{path, base64} أو {path, json}] ، remove: [path]. يرجّع sha حق الـ commit */
-    async commit({ files = [], remove = [], message }) {
+    /* الصور تنرفع أول (4 مع بعض)، وبعدين ناخذ آخر نسخة ونسوي commit واحد. onProgress(خلص، الكل) */
+    async commit({ files = [], remove = [], message, onProgress }) {
+      const entries = [], bin = files.filter(f => f.json === undefined);
+      let done = 0, i = 0;
+      const worker = async () => {
+        while (i < bin.length) {
+          const f = bin[i++];
+          const blob = await call('POST', `${repo}/git/blobs`, { content: f.base64, encoding: 'base64' });
+          entries.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
+          onProgress && onProgress(++done, bin.length);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(4, bin.length) }, worker));
+      for (const f of files) if (f.json !== undefined) entries.push({ path: f.path, mode: '100644', type: 'blob', content: JSON.stringify(f.json, null, f.compact ? 0 : 1) + '\n' });
+      for (const p of remove) entries.push({ path: p, mode: '100644', type: 'blob', sha: null });
       let base = null, tree = null;
       try { const ref = await call('GET', `${repo}/git/ref/heads/${C.branch}`); base = ref.object.sha; tree = (await call('GET', `${repo}/git/commits/${base}`)).tree.sha; }
       catch (e) { if (e.status !== 404 && e.status !== 409) throw e; }
       if (!base) {
         await call('PUT', `${repo}/contents/${C.libPath}`, { message: 'إنشاء المكتبة', content: b64(JSON.stringify({ items: [] }, null, 1)), branch: C.branch });
-        return this.commit({ files, remove, message });
+        return this.commit({ files, remove, message, onProgress });
       }
-      const entries = [];
-      for (const f of files) {
-        if (f.json !== undefined) entries.push({ path: f.path, mode: '100644', type: 'blob', content: JSON.stringify(f.json, null, f.compact ? 0 : 1) + '\n' });
-        else { const blob = await call('POST', `${repo}/git/blobs`, { content: f.base64, encoding: 'base64' }); entries.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha }); }
-      }
-      for (const p of remove) entries.push({ path: p, mode: '100644', type: 'blob', sha: null });
       const nt = await call('POST', `${repo}/git/trees`, { base_tree: tree, tree: entries });
       const cm = await call('POST', `${repo}/git/commits`, { message, tree: nt.sha, parents: [base] });
       try { await call('PATCH', `${repo}/git/refs/heads/${C.branch}`, { sha: cm.sha }); }
