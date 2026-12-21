@@ -1,4 +1,4 @@
-/* التعديل على المعاينة مباشرة: اضغط خانة فاضية = رفع صورة، اضغط صورة = تحديد، اسحب = تحريك، عجلة أو إصبعين = تكبير */
+/* التعديل على المعاينة مباشرة: اضغط خانة فاضية = رفع صورة، اضغط صورة = تحديد، اسحب = تحريك، عجلة أو الشريط = تكبير الصورة، إصبعين = تكبير المعاينة */
 (() => {
   const U = BM.u, $ = id => document.getElementById(id);
   const ov = $('ov'), oc = ov.getContext('2d'), bar = $('imgbar'), zoom = $('zoom'), picker = $('pickFile');
@@ -36,7 +36,7 @@
     if (!h) return;
     BM.select(h);
     if (matchMedia('(max-width: 899px)').matches) { BM.setTab('preview'); scrollTo(0, 0); }
-    if (!quiet) BM.toast('اسحب الصورة لتحريكها، وكبّرها من الشريط أو بإصبعين');
+    if (!quiet) BM.toast('اسحب الصورة لتحريكها، وكبّرها من الشريط');
   };
 
   BM.openFile = path => { picker.dataset.path = path; picker.click(); };
@@ -59,7 +59,7 @@
   function zoomAt(m, s) { const k = s / vz.s; vz.x = m.x - (m.x - vz.x) * k; vz.y = m.y - (m.y - vz.y) * k; vz.s = s; applyVZ(); }
   let vp = null;
   stage.addEventListener('touchstart', e => {
-    if (e.touches.length !== 2 || sel) return;
+    if (e.touches.length !== 2) return;
     const [a, b] = e.touches, m = local((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
     vp = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: vz.s, x: vz.x, y: vz.y, m };
   }, { passive: true });
@@ -79,11 +79,9 @@
   ov.addEventListener('pointerdown', e => {
     const p = pt(e); pointers.set(e.pointerId, p);
     try { ov.setPointerCapture(e.pointerId); } catch (_) {}
-    if (pointers.size === 2 && sel) {
-      const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: +obj(sel.path).s || 1 }; drag = null; return;
-    }
-    if (pointers.size >= 2) { multi = true; drag = null; return; } // إصبعين بدون صورة محددة = تكبير المعاينة
-    if (vz.s > 1.01 && !sel) { // المعاينة مكبرة: السحب يحرّكها، واللمسة العادية تختار
+    if (pointers.size >= 2) { multi = true; drag = null; return; } // إصبعين = تكبير المعاينة دائماً (حجم الصورة من الشريط بس)
+    const onSel = sel && (sel.path === 'bg' || inside((BM.hits || []).find(x => x.path === sel.path) || sel, p));
+    if (vz.s > 1.01 && !onSel) { // المعاينة مكبرة: السحب برا الصورة المحددة يحرّك المعاينة، واللمسة العادية تختار
       drag = { p, h: hitAt(p), moved: false, pan: { cx: e.clientX, cy: e.clientY, x: vz.x, y: vz.y } }; return;
     }
     let h = sel && sel.path === 'bg' ? sel : hitAt(p);
