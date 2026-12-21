@@ -7,7 +7,9 @@
   const WT = [['sword', 'سيف'], ['claymore', 'سيف ثقيل'], ['polearm', 'رمح'], ['bow', 'قوس'], ['catalyst', 'كتاب']];
   const STYLE = { character: 'card', weapon: 'transparent', artifact: 'transparent' };
   const SLOT_AR = { normal: 'الهجوم العادي', skill: 'المهارة', burst: 'الانفجار' };
-  let path = null, type = null, catalog = [], names = {}, filt = {}, step = null, token = 0;
+  let path = null, type = null, catalog = [], names = {}, filt = {}, step = null, token = 0, openedAt = 0;
+  /* اللمسة اللي فتحت الألبوم ممكن توصل لصورة تحت الإصبع وتختارها بالغلط، فنتجاهل أي ضغطة بأول جزء من الثانية */
+  modal.addEventListener('click', e => { if (Date.now() - openedAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   // نوع الخانة: صورة الشخصية الكبيرة = splash
   const kindOf = p => p === 'char' ? 'splash' : BM.slotType(p);
@@ -51,7 +53,7 @@
     if (!t) return BM.openFile(p);
     path = p; type = t; q.value = ''; filt = {}; step = null; catalog = [];
     $('libTitle').textContent = TITLE[t];
-    modal.classList.add('on'); draw();
+    openedAt = Date.now(); modal.classList.add('on'); draw();
     try {
       [catalog, names] = await Promise.all([Y().list(listKind(t)), Y().names()]);
       catalog = catalog.slice().sort((a, b) => b.rarity - a.rarity || (names[a.en] || a.en).localeCompare(names[b.en] || b.en));
