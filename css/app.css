@@ -238,3 +238,6 @@ html[data-vt=back]::view-transition-new(root){animation:vtBackIn .5s .08s cubic-
 /* الروابط اللي شكلها زر */
 a.btn{color:inherit;text-decoration:none}
 a.btn:visited{color:inherit}
+
+/* في الجوال: ولا حركة على اللي يحتوي الشريط السفلي، عشان يبقى ثابت تحت الشاشة */
+@media(max-width:899px){body[data-view=editor] .side{animation:none!important;transform:none!important;filter:none!important}nav.tabs{transform:translateZ(0)}}
