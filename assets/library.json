@@ -47,6 +47,18 @@
    "en": "Venti",
    "rarity": 5,
    "file": "assets/character/venti-f3mrcpo.png"
+  },
+  {
+   "type": "character",
+   "ar": "نيفير",
+   "en": "Nefer",
+   "rarity": 5,
+   "file": "assets/character/nefer-mf8y0xk.webp",
+   "yid": "10000122",
+   "auto": true,
+   "element": "dendro",
+   "region": "Nod-Krai",
+   "wtype": "catalyst"
   }
  ],
  "trash": []
