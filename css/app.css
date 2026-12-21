@@ -253,3 +253,6 @@ a.btn:visited{color:inherit}
 .acit{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;color:inherit}
 .acit img{width:36px;height:36px;border-radius:8px;object-fit:cover}
 .acit.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+
+.btn.ico{width:40px;padding:0;font-size:20px}
+@media(max-width:600px){#btnDiscard{padding:4px 8px;font-size:13px}.sharebox{gap:4px}}

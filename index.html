@@ -21,7 +21,11 @@
   <button class="btn sm" id="btnHome" hidden>→ البنرات</button>
   <h1>صانع <b>البنرات</b></h1>
   <span class="sp"></span>
-  <div class="sharebox" id="shareBox" hidden><span id="shareState" class="note" role="status"></span><button class="btn pri sm" id="btnShare">حفظ للكل</button></div>
+  <div class="sharebox" id="shareBox" hidden>
+    <button class="btn sm ico" id="btnUndo" title="رجوع (Ctrl+Z)" aria-label="رجوع عن آخر تعديل" disabled>↶</button>
+    <button class="btn sm ico" id="btnRedo" title="إعادة (Ctrl+Y)" aria-label="إعادة التعديل" disabled>↷</button>
+    <button class="btn sm del" id="btnDiscard" hidden title="ترجع لآخر نسخة محفوظة للكل">تجاهل تعديلاتي</button>
+    <span id="shareState" class="note" role="status"></span><button class="btn pri sm" id="btnShare">حفظ للكل</button></div>
   <a class="btn sm" id="btnLib" href="admin.html?v=__V__" hidden>مكتبة الصور</a>
   <button class="btn sm fsbtn" id="btnFull" hidden aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="chip" id="userChip" hidden title="تغيير الاسم أو مفتاح الحفظ"></button>
@@ -138,6 +142,7 @@
 <script src="js/app/autochar.js?v=__V__"></script>
 <script src="js/app/export.js?v=__V__"></script>
 <script src="js/app/sync.js?v=__V__"></script>
+<script src="js/app/history.js?v=__V__"></script>
 <script src="js/app/home.js?v=__V__"></script>
 <script src="js/app/main.js?v=__V__"></script>
 <script src="js/app/fullscreen.js?v=__V__"></script>

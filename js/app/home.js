@@ -121,7 +121,12 @@
     const c = e.target.closest('[data-open]');
     if (c) {
       const id = c.dataset.open, from = c.querySelector('.bth');
-      try { $('homeState').textContent = 'جاري الفتح…'; const r = await BM.sync.open(id); $('homeState').textContent = ''; BM.openEditor({ kind: 'hero', from }); if (r.local && BM.cur()._dirty) BM.toast('فتحت نسختك المحلية اللي فيها تعديلات ما انحفظت للكل'); }
+      try { $('homeState').textContent = 'جاري الفتح…'; let r = await BM.sync.open(id);
+        if (r.conflict) {
+          $('homeState').textContent = '';
+          const fresh = await BM.confirm(`${r.conflict.updatedBy || 'أحد'} عدّل هذا البنر ${BM.ago(r.conflict.updatedAt)}، وعندك تعديلات قديمة عليه ما انحفظت. تفتح النسخة الجديدة؟ (تعديلاتك القديمة بتروح)`, 'افتح الجديدة', 'كمّل على نسختي');
+          if (fresh) r = await BM.sync.open(id, true); else { BM.store.cur = id; r = { local: true }; }
+        } $('homeState').textContent = ''; BM.openEditor({ kind: 'hero', from }); if (r.local && BM.cur()._dirty) BM.toast('فتحت نسختك المحلية اللي فيها تعديلات ما انحفظت للكل'); }
       catch (err) { $('homeState').textContent = ''; BM.toast(err.message); }
     }
   });
@@ -130,7 +135,7 @@
   BM.openEditor = (o = {}) => {
     BM.view('editor', Object.assign({ kind: 'reveal' }, o, { before: () => {
       BM.setTab(matchMedia('(max-width: 899px)').matches ? 'preview' : 'data');
-      BM.renderForm(); BM.render();
+      BM.renderForm(); BM.render(); BM.histReset && BM.histReset();
     } }));
   };
 
@@ -142,6 +147,7 @@
     const st = $('shareState');
     if (!st.dataset.busy) st.textContent = b._dirty ? 'تعديلات ما انحفظت للكل' : (e ? 'محفوظ للكل ✓' : '');
     $('btnShare').disabled = false;
+    const dc = $('btnDiscard'); if (dc) dc.hidden = !(b._dirty && e);
   };
   $('btnShare').addEventListener('click', async () => {
     if (!BM.gh.token) { if (await BM.confirm('الحفظ للكل يحتاج مفتاح الحفظ (للأدمنز). تقدر تحمّل البنر كصورة بدون مفتاح.', 'أضيف المفتاح', 'لاحقاً')) BM.showLogin(); return; }

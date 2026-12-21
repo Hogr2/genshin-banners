@@ -15,9 +15,15 @@
     entry(id) { return this.index.find(x => x.id === id); },
 
     /* يفتح بنر مشترك: إذا عندك تعديلات محلية ما انحفظت للكل، يفتح نسختك المحلية */
-    async open(id) {
+    async open(id, fresh) {
+      if (fresh) delete BM.store.banners[id];
       const local = BM.store.banners[id];
-      if (local && local._dirty) { BM.store.cur = id; return { local: true }; }
+      if (local && local._dirty) {
+        await this.load().catch(() => {}); // أحدث قائمة، عشان نعرف إذا أحد عدّل بعدنا
+        const e = this.entry(id);
+        if (e && local.rev && e.updatedAt !== local.rev) return { conflict: e };
+        BM.store.cur = id; return { local: true };
+      }
       const data = await BM.gh.readJSON(`${C.bannersDir}/${id}.json`, null);
       if (!data) { if (local) { BM.store.cur = id; return { local: true }; } throw new Error('ما لقيت البنر. يمكن انحذف.'); }
       const b = BM.migrate(data); b.id = id;

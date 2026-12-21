@@ -88,7 +88,7 @@
   let tm = 0;
   /* clean = حفظ بدون ما ينحسب تعديل (مثل فتح بنر) */
   BM.save = function (clean) {
-    if (!clean && BM.store && BM.cur()) BM.cur()._dirty = true;
+    if (!clean && BM.store && BM.cur()) { BM.cur()._dirty = true; BM.onEdit && BM.onEdit(); }
     clearTimeout(tm);
     tm = setTimeout(async () => {
       const data = persistable(BM.store);
