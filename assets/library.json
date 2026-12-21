@@ -82,6 +82,18 @@
    "auto": true,
    "region": "Nod-Krai",
    "wtype": "bow"
+  },
+  {
+   "type": "character",
+   "ar": "اياكا",
+   "en": "Kamisato Ayaka",
+   "rarity": 5,
+   "file": "assets/character/kamisato-ayaka-w3zjti3.webp",
+   "yid": "10000002",
+   "auto": true,
+   "element": "cryo",
+   "region": "Inazuma",
+   "wtype": "sword"
   }
  ],
  "trash": []
