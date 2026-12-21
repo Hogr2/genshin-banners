@@ -6,7 +6,7 @@
   const ELEM = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo'];
   const WT = [['sword', 'سيف'], ['claymore', 'سيف ثقيل'], ['polearm', 'رمح'], ['bow', 'قوس'], ['catalyst', 'كتاب']];
   const STYLE = { character: 'card', weapon: 'transparent', artifact: 'transparent' };
-  const SLOT_AR = { normal: 'الهجوم العادي', skill: 'المهارة', burst: 'الانفجار' };
+  const SLOT_AR = { normal: 'نورمال', skill: 'سكل', burst: 'الت' };
   let path = null, type = null, catalog = [], names = {}, filt = {}, step = null, token = 0, openedAt = 0;
   /* اللمسة اللي فتحت الألبوم ممكن توصل لصورة تحت الإصبع وتختارها بالغلط، فنتجاهل أي ضغطة بأول جزء من الثانية */
   modal.addEventListener('click', e => { if (Date.now() - openedAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);

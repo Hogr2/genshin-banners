@@ -49,7 +49,7 @@
         // نطابق حسب اسم الخانة، وإذا مو واضح: المهارة ثم الانفجار ثم العادي
         const order = ['skill', 'burst', 'normal'];
         cur.talents.forEach((x, i) => {
-          const l = x.label || '', key = /الانفجار|burst/i.test(l) ? 'burst' : /العادي|normal/i.test(l) ? 'normal' : /المهارة|skill/i.test(l) ? 'skill' : order[i];
+          const l = x.label || '', key = /الانفجار|الت|ألت|burst|ult/i.test(l) ? 'burst' : /العادي|نورم|normal/i.test(l) ? 'normal' : /المهارة|سكل|skill/i.test(l) ? 'skill' : order[i];
           if (tl[key]) x.img = { src: tl[key].data, s: 1, x: 0, y: 0 };
         });
         if (Object.keys(tl).length) done.push('المهارات');

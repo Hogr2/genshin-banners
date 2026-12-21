@@ -15,7 +15,7 @@
     main: { sands: '', goblet: '', circlet: '' },
     stats: [['Crit Rate', ''], ['Crit DMG', ''], ['ATK', ''], ['Energy Recharge', ''], ['Elemental Mastery', '']],
     teams: [1, 2].map(n => ({ title: 'الفريق ' + n, m: [0, 1, 2, 3].map(() => ({ img: I(), name: '' })) })),
-    talents: ['المهارة', 'الانفجار', 'الهجوم العادي'].map(l => ({ img: I(), label: l })),
+    talents: ['سكل', 'الت', 'نورمال'].map(l => ({ img: I(), label: l })),
     fx: fxDefaults(),
     wSize: 1, wBg: true,
     channel: '✧°Genshin Impact°', designer: 'Hogr', wm: true, wmOp: .05
