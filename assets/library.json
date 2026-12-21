@@ -94,6 +94,18 @@
    "element": "cryo",
    "region": "Inazuma",
    "wtype": "sword"
+  },
+  {
+   "type": "character",
+   "ar": "كولومبينا",
+   "en": "Columbina",
+   "rarity": 5,
+   "file": "assets/character/columbina-zfnfri9.webp",
+   "yid": "10000125",
+   "auto": true,
+   "element": "hydro",
+   "region": "Nod-Krai",
+   "wtype": "catalyst"
   }
  ],
  "trash": []
