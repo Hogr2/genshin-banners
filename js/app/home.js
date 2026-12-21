@@ -20,6 +20,8 @@
       if (o.kind === 'hero') { heroName(o.from, false); heroName(stage, true); }
       if (o.kind === 'back') { heroName(stage, false); heroName(document.querySelector(`.bcard[data-open="${CSS.escape(o.id || '')}"] .bth`), true); }
     };
+    // زر الرجوع في الجوال: المحرر وصفحة الدخول ياخذون خطوة في تاريخ المتصفح
+    if ((v === 'editor' || (v === 'login' && BM.user)) && !o.fromPop && !(history.state && history.state.v === v)) history.pushState({ v }, '');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || reduce || o.instant) return apply();
     if (o.kind === 'hero') heroName(o.from, true);
@@ -51,6 +53,8 @@
 
   /* ---------- الرئيسية ---------- */
   BM.goHome = async (o = {}) => {
+    // إذا جينا من خطوة محفوظة في التاريخ، نرجع فيها عشان زر الرجوع يبقى مرتب
+    if (!o.fromPop && history.state && history.state.v) { history.back(); return; }
     BM.select && BM.select(null);
     const from = document.body.dataset.view, id = BM.store && BM.store.cur;
     BM.view('home', Object.assign(from === 'editor' ? { kind: 'back', id } : { kind: 'reveal' }, o, { before: drawHome }));
@@ -58,6 +62,17 @@
     await Promise.all([BM.sync.load(), BM.loadLibrary().catch(() => {})]); $('homeState').textContent = ''; drawHome();
   };
   $('btnHome').addEventListener('click', () => BM.goHome());
+
+  /* زر الرجوع: يسكّر النوافذ أول، وبعدها يرجع من المحرر أو الدخول للرئيسية */
+  addEventListener('popstate', () => {
+    const v = document.body.dataset.view, keep = () => history.pushState({ v }, '');
+    const lib = $('libModal'), cf = $('confirm'), md = $('modal');
+    if (lib && lib.classList.contains('on')) { lib.classList.remove('on'); return keep(); }
+    if (cf && cf.classList.contains('on')) { $('cfNo').click(); return keep(); }
+    if (md && md.classList.contains('on')) { md.classList.remove('on'); return keep(); }
+    if (v === 'editor' && !$('imgbar').hidden) { BM.select(null); return keep(); }
+    if (v === 'editor' || (v === 'login' && BM.user)) BM.goHome({ fromPop: true });
+  });
   $('hq').addEventListener('input', drawHome);
 
   const acc = el => (BM.elements[el] || BM.elements.geo).acc;

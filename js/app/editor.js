@@ -13,6 +13,8 @@
       <label class="btn sm">${ok ? 'تغيير' : 'رفع'}<input type="file" accept="image/*" data-img="${path}" hidden></label>
       ${ok ? `<button class="btn sm" data-adjust="${path}">ضبط</button><button class="btn sm del" data-clear="${path}" aria-label="حذف ${esc(label)}">✕</button>` : ''}</div>`;
   };
+  /* أزرار تقديم وتأخير: list = اسم القائمة (talents أو weapons) */
+  const MV = (list, i, n) => `<span class="mv"><button class="btn sm ico" data-mv="${list}" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="تقديم" title="تقديم">▲</button><button class="btn sm ico" data-mv="${list}" data-i="${i}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="تأخير" title="تأخير">▼</button></span>`;
   const SEC = (title, body, open) => `<details ${open ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
 
   function dataPane(b) {
@@ -21,7 +23,7 @@
       <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
       <div class="g2">${F('الدور', 'role', 'الدعم / الشفاء')}${F('نوع السلاح', 'weaponType', 'قوس')}</div>
       <div class="card">${IMG('صورة الشخصية', 'char')}</div>`, true)
-    + SEC(`الأسلحة (${b.weapons.length})`, b.weapons.map((w, i) => `<div class="card"><div class="fxh"><h4>السلاح ${i + 1}</h4>${b.weapons.length > 1 ? `<button class="btn sm del" data-delweapon="${i}">حذف السلاح</button>` : ''}</div>${IMG('صورة السلاح', `weapons.${i}.img`)}
+    + SEC(`الأسلحة (${b.weapons.length})`, b.weapons.map((w, i) => `<div class="card"><div class="fxh"><h4>السلاح ${i + 1}</h4><span class="mv">${MV('weapons', i, b.weapons.length)}${b.weapons.length > 1 ? `<button class="btn sm del" data-delweapon="${i}">حذف</button>` : ''}</span></div>${IMG('صورة السلاح', `weapons.${i}.img`)}
         ${F('اسم السلاح', `weapons.${i}.name`)}
         <div class="g3">${F('التصنيف', `weapons.${i}.label`)}${F('الريفاين', `weapons.${i}.ref`)}${S('الندرة', `weapons.${i}.rarity`, [[5, '5★'], [4, '4★'], [3, '3★']])}</div></div>`).join('')
       + (b.weapons.length < 8 ? '<button class="btn" data-addweapon style="margin-top:10px;width:100%">+ إضافة سلاح</button>' : '<p class="note">وصلت للحد الأقصى (8 أسلحة).</p>'))
@@ -38,7 +40,7 @@
       ${b.stats.length < 7 ? '<button class="btn sm" data-addstat>+ صف جديد</button>' : ''}</div>`)
     + SEC('الفرق', b.teams.map((tm, r) => `<div class="card">${F('اسم الفريق', `teams.${r}.title`)}
         ${tm.m.map((m, i) => `<div class="sub">${IMG('الشخصية ' + (i + 1), `teams.${r}.m.${i}.img`)}${F('الاسم', `teams.${r}.m.${i}.name`)}</div>`).join('')}</div>`).join(''))
-    + SEC('أولوية التالنت', `<p class="note">الأول هو الأهم، ويطلع على اليمين.</p>` + b.talents.map((x, i) => `<div class="card">${IMG('أيقونة ' + (i + 1), `talents.${i}.img`)}${F('الاسم', `talents.${i}.label`)}</div>`).join(''));
+    + SEC('أولوية التالنت', `<p class="note">الأول هو الأهم، ويطلع على اليمين.</p>` + b.talents.map((x, i) => `<div class="card"><div class="fxh"><h4>${i + 1}. ${esc(x.label || '')}</h4>${MV('talents', i, b.talents.length)}</div>${IMG('الأيقونة', `talents.${i}.img`)}${F('الاسم', `talents.${i}.label`)}</div>`).join(''));
   }
 
   function designPane(b) {
@@ -98,6 +100,7 @@
     if (d.clear) { U.getP(b, d.clear).src = ''; BM.select(null); BM.changed(true); }
     else if (d.adjust) BM.adjust(d.adjust);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
+    else if (d.mv) { const L = b[d.mv], i = +d.i, j = i + +d.d; if (L && L[j]) { [L[i], L[j]] = [L[j], L[i]]; BM.select(null); BM.changed(true); } }
     else if (d.addart && b.art.opts.length < 3) { b.art.opts.push(BM.artOpt(d.addart)); BM.select(null); BM.changed(true); }
     else if (d.delart !== undefined) { b.art.opts.splice(+d.delart, 1); BM.select(null); BM.changed(true); }
     else if (d.addweapon !== undefined && b.weapons.length < 8) { b.weapons.push({ img: { src: '', s: 1, x: 0, y: 0 }, name: '', label: 'Alternative', ref: 'R1', rarity: 4 }); BM.select(null); BM.changed(true); }
