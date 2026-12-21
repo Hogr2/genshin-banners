@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "xb6pyea",
+   "nameAr": "فنتي",
+   "nameEn": "Venti",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-20T21:11:14.275Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-21T15:42:30.491Z",
+   "thumb": "banners/thumbs/xb6pyea.jpg"
+  },
+  {
    "id": "ouwzgg8",
    "nameAr": "نيفير",
    "nameEn": "Nefer",
@@ -11,18 +23,6 @@
    "updatedBy": "Tulip",
    "updatedAt": "2026-12-21T15:26:46.032Z",
    "thumb": "banners/thumbs/ouwzgg8.webp"
-  },
-  {
-   "id": "xb6pyea",
-   "nameAr": "فنتي",
-   "nameEn": "Venti",
-   "element": "anemo",
-   "template": "classic",
-   "creator": "soul",
-   "createdAt": "2026-12-20T21:11:14.275Z",
-   "updatedBy": "soul",
-   "updatedAt": "2026-12-20T23:59:35.154Z",
-   "thumb": "banners/thumbs/xb6pyea.jpg"
   }
  ],
  "trash": []
