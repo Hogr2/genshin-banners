@@ -10,7 +10,8 @@
   const IMG = (label, path) => {
     const src = (val(path) || {}).src || '', ok = U.okSrc(src);
     return `<div class="imgf"><div class="thumb" style="${ok ? `background-image:url('${esc(src)}')` : ''}"></div><span class="grow">${label}</span>
-      <label class="btn sm">${ok ? 'تغيير' : 'رفع'}<input type="file" accept="image/*" data-img="${path}" hidden></label>
+      ${/^(char|weapons\.|art\.|teams\.|talents\.)/.test(path) ? `<button class="btn sm" data-album="${path}">الألبوم</button>` : ''}
+      <label class="btn sm">${ok ? 'من الجهاز' : 'من الجهاز'}<input type="file" accept="image/*" data-img="${path}" hidden></label>
       ${ok ? `<button class="btn sm" data-adjust="${path}">ضبط</button><button class="btn sm del" data-clear="${path}" aria-label="حذف ${esc(label)}">✕</button>` : ''}</div>`;
   };
   /* أزرار تقديم وتأخير: list = اسم القائمة (talents أو weapons) */
@@ -100,6 +101,7 @@
     const b = BM.cur(), d = t.dataset;
     if (d.clear) { U.getP(b, d.clear).src = ''; BM.select(null); BM.changed(true); }
     else if (d.adjust) BM.adjust(d.adjust);
+    else if (d.album) BM.openPicker(d.album);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
     else if (d.mv) { const L = b[d.mv], i = +d.i, j = i + +d.d; if (L && L[j]) { [L[i], L[j]] = [L[j], L[i]]; BM.select(null); BM.changed(true); } }
     else if (d.addteam !== undefined && b.teams.length < 4) { b.teams.push({ title: 'الفريق ' + (b.teams.length + 1), m: [0, 1, 2, 3].map(() => ({ img: { src: '', s: 1, x: 0, y: 0 }, name: '' })) }); BM.select(null); BM.changed(true); }

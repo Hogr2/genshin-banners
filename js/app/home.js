@@ -14,7 +14,7 @@
       document.body.dataset.view = v; scrollTo(0, 0);
       $('btnHome').hidden = v !== 'editor'; $('shareBox').hidden = v !== 'editor';
       $('userChip').hidden = v === 'login'; $('userChip').textContent = BM.user || '';
-      $('btnLib').hidden = v !== 'home';
+      $('btnLib').hidden = v !== 'home'; $('btnNames').hidden = v !== 'home';
       o.before && o.before();
       if (v === 'editor') BM.refreshMeta();
       if (o.kind === 'hero') { heroName(o.from, false); heroName(stage, true); }
@@ -54,8 +54,9 @@
   /* ---------- الرئيسية ---------- */
   BM.goHome = async (o = {}) => {
     // إذا جينا من خطوة محفوظة في التاريخ، نرجع فيها عشان زر الرجوع يبقى مرتب
+    BM.select && BM.select(null); // قبل الرجوع، عشان زر الرجوع ما ينصرف على إلغاء التحديد
+    ['libModal', 'namesModal', 'confirm', 'modal'].forEach(id => { const m = $(id); if (m) m.classList.remove('on'); });
     if (!o.fromPop && history.state && history.state.v) { history.back(); return; }
-    BM.select && BM.select(null);
     const from = document.body.dataset.view, id = BM.store && BM.store.cur;
     BM.view('home', Object.assign(from === 'editor' ? { kind: 'back', id } : { kind: 'reveal' }, o, { before: drawHome }));
     $('homeState').textContent = 'جاري تحميل البنرات…';
@@ -64,13 +65,15 @@
   $('btnHome').addEventListener('click', () => BM.goHome());
 
   /* زر الرجوع: يسكّر النوافذ أول، وبعدها يرجع من المحرر أو الدخول للرئيسية */
-  addEventListener('popstate', () => {
+  addEventListener('popstate', ev => {
     const v = document.body.dataset.view, keep = () => history.pushState({ v }, '');
     const lib = $('libModal'), cf = $('confirm'), md = $('modal');
     if (lib && lib.classList.contains('on')) { lib.classList.remove('on'); return keep(); }
     if (cf && cf.classList.contains('on')) { $('cfNo').click(); return keep(); }
     if (md && md.classList.contains('on')) { md.classList.remove('on'); return keep(); }
+    const nm = $('namesModal'); if (nm && nm.classList.contains('on')) { nm.classList.remove('on'); return keep(); }
     if (v === 'editor' && !$('imgbar').hidden) { BM.select(null); return keep(); }
+    if (v === 'login' && BM.user && ev.state && ev.state.v === 'editor' && BM.cur()) return BM.openEditor({ fromPop: true });
     if (v === 'editor' || (v === 'login' && BM.user)) BM.goHome({ fromPop: true });
   });
   $('hq').addEventListener('input', drawHome);
@@ -101,6 +104,7 @@
     // تنبيه على زر المكتبة إذا فيه صور بدون اسم عربي
     const miss = (BM.library || []).filter(x => !x.ar && x.type !== 'talent' && x.type !== 'other' && !x.pending).length;
     $('btnLib').dataset.n = miss || ''; $('btnLib').title = miss ? `${miss} صورة بدون اسم عربي` : '';
+    BM.refreshNamesBadge && BM.refreshNamesBadge();
     const tr = BM.sync.trash;
     $('trash').hidden = !BM.sync.loaded; $('trashN').textContent = tr.length;
     $('tgrid').innerHTML = tr.map((it, i) => `<div class="bcard trashed" style="--i:${i}">

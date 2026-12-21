@@ -259,3 +259,30 @@ a.btn:visited{color:inherit}
 
 .mv{display:inline-flex;gap:6px;align-items:center}
 .mv .ico{width:40px;font-size:14px}
+
+/* الألبوم */
+.chipsf{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:none;scrollbar-width:none}
+.chipf{flex:none;min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chipf.el{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.chipf.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chipf.el.on{background:var(--c);border-color:var(--c);color:#111}
+#libGrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+#libGrid .libit{animation:none;padding:6px 3px}
+#libGrid .libit img{width:100%;height:auto;aspect-ratio:1;max-width:84px;background:none}
+#libGrid .libit img.card{background:linear-gradient(45deg,color-mix(in srgb,var(--c) 70%,#000),var(--c));border-radius:14px}
+#libGrid .libit img.r5{background:linear-gradient(#9a5a24,#e0a04a);border-radius:12px}
+#libGrid .libit img.r4{background:linear-gradient(#5b4291,#9a78d4);border-radius:12px}
+#libGrid .libit img.r3{background:linear-gradient(#355b8a,#5d8fc4);border-radius:12px}
+#libGrid .libit span{font-size:12px;line-height:1.25;word-break:break-word}
+#libGrid .libit small{font-size:10px}
+#libModal.busy .libbox{opacity:.6;pointer-events:none;cursor:progress}
+#libModal.busy .libhd b::after{content:" … جاري التحميل"}
+
+#btnNames{position:relative}
+#btnNames[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d9534f;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.nmlist{overflow:auto;flex:1;display:grid;gap:6px;align-content:start}
+.nmrow{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:4px;border-bottom:1px solid var(--line)}
+.nmrow img{width:48px;height:48px;object-fit:contain;border-radius:8px}
+.nmrow span{font-size:14px;display:grid;text-align:start}
+.nmrow small{color:var(--mute);font-size:11px}
+.nmrow input{min-height:42px;font-size:16px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
