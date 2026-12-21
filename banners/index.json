@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "ext9g6x",
+   "nameAr": "رايدن",
+   "nameEn": "Raiden Shogun",
+   "element": "electro",
+   "template": "classic",
+   "creator": "Moka",
+   "createdAt": "2026-12-21T16:03:40.178Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-21T16:56:33.931Z",
+   "thumb": "banners/thumbs/ext9g6x.webp"
+  },
+  {
    "id": "xb6pyea",
    "nameAr": "فنتي",
    "nameEn": "Venti",
@@ -11,18 +23,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-21T16:55:46.258Z",
    "thumb": "banners/thumbs/xb6pyea.jpg"
-  },
-  {
-   "id": "ext9g6x",
-   "nameAr": "رايدن",
-   "nameEn": "Raiden Shogun",
-   "element": "electro",
-   "template": "classic",
-   "creator": "Moka",
-   "createdAt": "2026-12-21T16:03:40.178Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-21T16:37:15.361Z",
-   "thumb": "banners/thumbs/ext9g6x.webp"
   },
   {
    "id": "ouwzgg8",
