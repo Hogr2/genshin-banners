@@ -77,15 +77,5 @@
    "wtype": "catalyst"
   }
  ],
- "trash": [
-  {
-   "type": "character",
-   "ar": "فاروزان",
-   "en": "Faruzan",
-   "rarity": 4,
-   "file": "assets/character/faruzan-wq6srez.png",
-   "deletedBy": "Hogr",
-   "deletedAt": "2026-12-21T16:02:14.185Z"
-  }
- ]
+ "trash": []
 }
