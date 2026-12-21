@@ -1,6 +1,12 @@
 {
  "items": [
   {
+   "at": "2026-12-21T16:04:19.770Z",
+   "user": "Hogr",
+   "action": "lib-del",
+   "name": "سلاح مدري منو"
+  },
+  {
    "at": "2026-12-21T16:03:50.827Z",
    "user": "Hogr",
    "action": "lib-del",
