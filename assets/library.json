@@ -23,12 +23,6 @@
   },
   {
    "type": "character",
-   "ar": "بينت",
-   "en": "Bennett",
-   "file": "assets/character/bennett-gwr3rcy.png"
-  },
-  {
-   "type": "character",
    "ar": "ڤنتي",
    "en": "Venti",
    "rarity": 5,
@@ -84,6 +78,14 @@
   }
  ],
  "trash": [
+  {
+   "type": "character",
+   "ar": "بينت",
+   "en": "Bennett",
+   "file": "assets/character/bennett-gwr3rcy.png",
+   "deletedBy": "Hogr",
+   "deletedAt": "2026-12-21T16:02:34.794Z"
+  },
   {
    "type": "weapon",
    "ar": "سلاح مدري منو",
