@@ -18,7 +18,7 @@ BM.layouts.cards = function (A, skin) {
   /* الاسم والنجوم */
   const cx = 780;
   c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 18; c.fillStyle = '#fffaf0';
-  const nAr = b.nameAr || 'اسم الشخصية'; A.fit(nAr, 700, 112, 56, 380); A.text(nAr, cx, 150);
+  const nAr = b.nameAr || 'اسم الشخصية'; A.fit(nAr, 700, 112, 56, 340); A.text(nAr, cx, 150);
   c.fillStyle = t.light; const nEn = b.nameEn || 'Name'; A.fit(nEn, 700, 60, 30, 400, true); A.text(nEn, cx, 218);
   c.restore();
   const n = +b.rarity || 5, sg = 46; for (let i = 0; i < n; i++) A.star(cx - (n - 1) * sg / 2 + i * sg, 264, 19, '#ffd257');

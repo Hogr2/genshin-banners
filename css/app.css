@@ -167,7 +167,7 @@ h3{margin:8px 0 0;font-size:20px}
 /* دخول الشاشات */
 body[data-view=login] .lgbox{animation:popIn .45s cubic-bezier(.2,.8,.2,1) both}
 body[data-view=home] .hhead,body[data-view=home] h3,body[data-view=home] #noKey{animation:fadeUp .4s ease both}
-body[data-view=editor] .side{animation:fadeUp .4s ease both}
+body[data-view=editor] .side{animation:fadeIn .4s ease both}
 body[data-view=editor] .prev{animation:fadeUp .45s .06s ease both}
 .lgbox h2{animation:fadeUp .5s .15s ease both}
 
@@ -234,3 +234,7 @@ html[data-vt=back]::view-transition-new(root){animation:vtBackIn .5s .08s cubic-
 ::view-transition-group(hero){animation-duration:.65s;animation-timing-function:cubic-bezier(.22,.9,.24,1);z-index:10}
 ::view-transition-old(hero),::view-transition-new(hero){height:100%;object-fit:cover;border-radius:14px;overflow:hidden}
 ::view-transition-image-pair(hero){isolation:isolate;filter:drop-shadow(0 20px 40px #0008)}
+
+/* الروابط اللي شكلها زر */
+a.btn{color:inherit;text-decoration:none}
+a.btn:visited{color:inherit}
