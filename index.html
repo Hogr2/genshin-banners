@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>صانع بنرات قنشن</title>
 <meta name="claude:search" content="محرر لصنع بنرات بناء الشخصيات في لعبة Genshin Impact بالعربي، يشتغل على الجوال والكمبيوتر. تضغط على خانات البنر لرفع الصور وتحركها وتكبرها، وتعبّي الأسلحة والآرتيفاكت والستاتس والفرق، وتختار القالب والخط والتأثيرات مثل البتلات والزهور، ثم تصدّر البنر PNG أو JPG أو WebP.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#120e0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@700;900&display=swap" rel="stylesheet">
@@ -17,6 +23,7 @@
   <span class="sp"></span>
   <div class="sharebox" id="shareBox" hidden><span id="shareState" class="note" role="status"></span><button class="btn pri sm" id="btnShare">حفظ للكل</button></div>
   <a class="btn sm" id="btnLib" href="admin.html?v=__V__" hidden>مكتبة الصور</a>
+  <button class="btn sm fsbtn" id="btnFull" hidden aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="chip" id="userChip" hidden title="تغيير الاسم أو مفتاح الحفظ"></button>
 </header>
 
@@ -131,5 +138,6 @@
 <script src="js/app/sync.js?v=__V__"></script>
 <script src="js/app/home.js?v=__V__"></script>
 <script src="js/app/main.js?v=__V__"></script>
+<script src="js/app/fullscreen.js?v=__V__"></script>
 </body>
 </html>
