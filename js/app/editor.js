@@ -58,7 +58,7 @@
     + SEC(`الفرق (${b.teams.length})`, b.teams.map((tm, r) => `<div class="card"><div class="fxh"><h4>${esc(tm.title || 'الفريق ' + (r + 1))}</h4><span class="mv">${MV('teams', r, b.teams.length)}${b.teams.length > 1 ? `<button class="btn sm del" data-delteam="${r}">حذف</button>` : ''}</span></div>${F('اسم الفريق', `teams.${r}.title`)}
         ${tm.m.map((m, i) => `<div class="sub">${IMG('الشخصية ' + (i + 1), `teams.${r}.m.${i}.img`)}${F('الاسم', `teams.${r}.m.${i}.name`)}</div>`).join('')}</div>`).join('')
       + (b.teams.length < 4 ? '<button class="btn" data-addteam style="margin-top:10px;width:100%">+ إضافة فريق</button>' : '<p class="note">وصلت للحد الأقصى (4 فرق).</p>'))
-    + SEC('أولوية التالنت', `<p class="note">الأول هو الأهم، ويطلع على اليمين.</p>` + b.talents.map((x, i) => `<div class="card"><div class="fxh"><h4>${i + 1}. ${esc(x.label || '')}</h4>${MV('talents', i, b.talents.length)}</div>${IMG('الأيقونة', `talents.${i}.img`)}${F('الاسم', `talents.${i}.label`)}</div>`).join(''));
+    + SEC('أولوية التالنت', `<p class="note">الأول هو الأهم، ويطلع على اليمين.</p>` + b.talents.map((x, i) => `<div class="card"><div class="fxh"><h4>${i + 1}. ${esc(x.label || '')}</h4>${MV('talents', i, b.talents.length)}</div>${IMG('الأيقونة', `talents.${i}.img`)}${F('الاسم', `talents.${i}.label`)}${C('ما يحتاج تطوير (علامة ✕ حمراء)', `talents.${i}.skip`)}</div>`).join(''));
   }
 
   function designPane(b) {

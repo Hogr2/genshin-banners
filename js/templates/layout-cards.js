@@ -143,7 +143,13 @@ BM.layouts.buildBody = function (A, skin) {
     c.beginPath(); c.arc(ix, cy, 30, 0, 7); c.fillStyle = t.bg2; c.fill(); c.strokeStyle = t.acc; c.lineWidth = 2.5; c.stroke();
     A.img(`talents.${i}.img`, { x: ix - 26, y: cy - 26, w: 52, h: 52, shape: 'circle', label: 'التالنت ' + (i + 1),
       ph: () => { c.fillStyle = t.light; A.font(700, 26); c.textBaseline = 'middle'; A.text(String(i + 1), ix, cy + 2); c.textBaseline = 'alphabetic'; } });
-    c.fillStyle = LIGHT; A.font(700, 23); c.textBaseline = 'middle'; A.text(tl.label || '', tx - 78, cy + 2, 'right');
+    if (tl.skip) { // ما يحتاج تطوير: نغمّق الأيقونة ونحط عليها X حمرا
+      c.save(); c.beginPath(); c.arc(ix, cy, 28.5, 0, 7); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill();
+      c.lineCap = 'round'; const d = 17;
+      [['rgba(0,0,0,.55)', 11], ['#e5383b', 6.5]].forEach(([col, w]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(ix - d, cy - d); c.lineTo(ix + d, cy + d); c.moveTo(ix + d, cy - d); c.lineTo(ix - d, cy + d); c.stroke(); });
+      c.restore();
+    }
+    c.fillStyle = tl.skip ? hexA(LIGHT, .55) : LIGHT; A.font(700, 23); c.textBaseline = 'middle'; A.text(tl.label || '', tx - 78, cy + 2, 'right');
     tx -= tw[i];
     if (i < b.talents.length - 1) { c.fillStyle = t.acc; A.font(700, 36); A.text('‹', tx - ag / 2, cy + 2); tx -= ag; }
     c.textBaseline = 'alphabetic';
