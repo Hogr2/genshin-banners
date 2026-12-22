@@ -296,3 +296,10 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(1
 html.fs header.top{padding-top:calc(10px + max(env(safe-area-inset-top), 34px))}
 @media(max-width:899px){html.fs nav.tabs{padding-bottom:calc(6px + max(env(safe-area-inset-bottom), 14px))}}
 html{background:var(--panel)}
+
+/* التبديل بين البنرات والتبليد */
+.kseg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.kseg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:22px;font-weight:700;padding:6px 18px;border-radius:10px;cursor:pointer;min-height:44px;transition:background-color .25s,color .25s}
+.kseg button[aria-selected=true]{background:var(--acc);color:var(--acc-ink)}
+@media(max-width:600px){.kseg{width:100%}.kseg button{flex:1;font-size:19px}}
+.bgrid.swap>*{animation:fadeUp .35s ease both}

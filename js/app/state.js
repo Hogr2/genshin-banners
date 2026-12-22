@@ -6,7 +6,12 @@
   BM.artOpt = type => ({ type, label: type === '22' ? '2 + 2' : '4 قطع', a: { img: I(), name: '' }, b: { img: I(), name: '' } });
   const fxDefaults = () => Object.fromEntries(Object.values(BM.effects).map(e => [e.id, Object.assign({}, e.defaults)]));
 
-  BM.blank = () => ({
+  /* مادة في التبليد: صورة + اسم + عدد + ندرة (للون الخلفية) */
+  BM.matItem = (o = {}) => ({ img: I(o.img), name: o.name || '', n: o.n == null ? '' : String(o.n), rarity: +o.rarity || 1, id: o.id || '' });
+  BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'المواهب 10/10/10', asc: [], tal: [] });
+  /* kind: build = بنر البيلد، mats = التبليد (مواد التطوير) */
+  BM.blank = (kind = 'build') => ({
+    kind, mats: BM.blankMats(),
     id: U.uid(), creator: '', createdAt: '', template: 'classic', font: 'times', element: 'geo', rarity: 5,
     nameAr: '', nameEn: '', role: '', weaponType: '',
     char: I(), bg: Object.assign(I(), { dim: .7 }),
@@ -40,6 +45,8 @@
     b.teams.forEach(tm => tm.m.forEach(m => m.img = I(m.img)));
     b.talents.forEach(x => x.img = I(x.img));
     const fd = fxDefaults(); b.fx = Object.assign(fd, b.fx); Object.keys(fd).forEach(k => b.fx[k] = Object.assign({}, BM.effects[k].defaults, b.fx[k]));
+    if (b.kind !== 'mats') b.kind = 'build';
+    b.mats = Object.assign(BM.blankMats(), b.mats); ['asc', 'tal'].forEach(k => b.mats[k] = (b.mats[k] || []).map(BM.matItem));
     if (!BM.templates[b.template]) b.template = 'classic';
     if (!BM.fonts[b.font]) b.font = 'times';
     if (!b.id) b.id = U.uid();

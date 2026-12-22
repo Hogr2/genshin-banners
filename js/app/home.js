@@ -78,6 +78,16 @@
   });
   $('hq').addEventListener('input', drawHome);
 
+  /* التبديل بين البنرات والتبليد. ينحفظ آخر اختيار */
+  try { BM.homeKind = localStorage.getItem('gi-home-kind') === 'mats' ? 'mats' : 'build'; } catch (e) { BM.homeKind = 'build'; }
+  const kindOf = it => (it && it.kind === 'mats') ? 'mats' : 'build';
+  document.querySelectorAll('[data-hk]').forEach(btn => btn.addEventListener('click', () => {
+    if (BM.homeKind === btn.dataset.hk) return;
+    BM.homeKind = btn.dataset.hk; try { localStorage.setItem('gi-home-kind', BM.homeKind); } catch (e) {}
+    const g = $('grid'); g.classList.remove('swap'); void g.offsetWidth; g.classList.add('swap');
+    drawHome();
+  }));
+
   const acc = el => (BM.elements[el] || BM.elements.geo).acc;
   function card(it, local, i = 0) {
     const src = BM.thumbCache[it.id] || (it.thumb ? `${it.thumb}?v=${encodeURIComponent(it.updatedAt || '')}` : '');
@@ -92,11 +102,12 @@
   }
   const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة', 'lib-names': 'أضاف أسماء عربية لـ' };
   function drawHome() {
-    const q = $('hq').value.trim().toLowerCase(), m = it => !q || (it.nameAr || '').toLowerCase().includes(q) || (it.nameEn || '').toLowerCase().includes(q) || (it.creator || '').toLowerCase().includes(q);
+    document.querySelectorAll('[data-hk]').forEach(x => x.setAttribute('aria-selected', x.dataset.hk === BM.homeKind));
+    const K = BM.homeKind, q = $('hq').value.trim().toLowerCase(), m = it => kindOf(it) === K && (!q || (it.nameAr || '').toLowerCase().includes(q) || (it.nameEn || '').toLowerCase().includes(q) || (it.creator || '').toLowerCase().includes(q));
     const shared = BM.sync.index.filter(m).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     const ids = new Set(BM.sync.index.map(x => x.id));
     const drafts = BM.sync.loaded ? Object.values(BM.store.banners).filter(b => !ids.has(b.id) && !b.shared && m(b)) : [];
-    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>بنر جديد</b></button>` + shared.map((it, i) => card(it, false, i + 1)).join('');
+    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>${K === 'mats' ? 'تبليد جديد' : 'بنر جديد'}</b></button>` + shared.map((it, i) => card(it, false, i + 1)).join('');
     $('drafts').hidden = !drafts.length;
     $('dgrid').innerHTML = drafts.map((b, i) => card(b, true, i)).join('');
     $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';
@@ -105,7 +116,7 @@
     const miss = (BM.library || []).filter(x => !x.ar && x.type !== 'talent' && x.type !== 'other' && !x.pending).length;
     $('btnLib').dataset.n = miss || ''; $('btnLib').title = miss ? `${miss} صورة بدون اسم عربي` : '';
     BM.refreshNamesBadge && BM.refreshNamesBadge();
-    const tr = BM.sync.trash;
+    const tr = BM.sync.trash.filter(it => kindOf(it) === K);
     $('trash').hidden = !BM.sync.loaded; $('trashN').textContent = tr.length;
     $('tgrid').innerHTML = tr.map((it, i) => `<div class="bcard trashed" style="--i:${i}">
       <div class="bth" style="--c:${acc(it.element)}">${BM.thumbCache[it.id] || it.thumb ? `<img src="${esc(BM.thumbCache[it.id] || `${it.thumb}?v=${encodeURIComponent(it.updatedAt || '')}`)}" alt="" loading="lazy">` : ''}</div>
@@ -116,7 +127,7 @@
 
   document.addEventListener('click', async e => {
     if (e.target.closest('#addNew')) {
-      const b = BM.blank(); Object.assign(b, { creator: BM.user, designer: BM.user, createdAt: new Date().toISOString() });
+      const b = BM.blank(BM.homeKind); Object.assign(b, { creator: BM.user, designer: BM.user, createdAt: new Date().toISOString() });
       BM.store.banners[b.id] = b; BM.store.cur = b.id; BM.save(); BM.openEditor({ kind: 'reveal' }); return;
     }
     const del = e.target.closest('[data-del]');

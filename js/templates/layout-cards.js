@@ -1,8 +1,13 @@
 /* تخطيط "البطاقات": نفس ترتيب الأقسام، والشكل يتغير حسب الـ skin اللي يمرره القالب */
 BM.layouts.cards = function (A, skin) {
-  const { c, b, t, hexA } = A, W = A.W;
-  const LIGHT = '#fff3e2';
+  if (A.b.kind === 'mats') return BM.layouts.mats(A, skin);
+  BM.layouts.head(A, skin);
+  BM.layouts.buildBody(A, skin);
+};
 
+/* الجزء العلوي المشترك بين البيلد والتبليد: الخلفية، صورة الشخصية، الاسم، النجوم، الشارات، شعار العنصر */
+BM.layouts.head = function (A, skin) {
+  const { c, b, t, hexA } = A;
   A.background(skin.bg);
   A.effects('back');
 
@@ -23,7 +28,7 @@ BM.layouts.cards = function (A, skin) {
   c.restore();
   const n = +b.rarity || 5, sg = 46; for (let i = 0; i < n; i++) A.star(cx - (n - 1) * sg / 2 + i * sg, 264, 19, '#ffd257');
 
-  const pills = [b.role, b.weaponType].filter(Boolean);
+  const pills = (b.kind === 'mats' ? [(b.mats || {}).lv, (b.mats || {}).tl] : [b.role, b.weaponType]).filter(Boolean);
   A.font(700, 24); const pw = pills.map((p, i) => c.measureText(p).width + (i ? 44 : 84)); const gap = 14;
   let px = cx + (pw.reduce((a, v) => a + v, 0) + gap * (pills.length - 1)) / 2;
   pills.forEach((p, i) => {
@@ -39,7 +44,10 @@ BM.layouts.cards = function (A, skin) {
   c.strokeStyle = t.acc; c.lineWidth = 3; c.stroke(); A.rr(-27, -27, 54, 54, 6); c.strokeStyle = hexA(t.acc, .45); c.lineWidth = 1.5; c.stroke(); c.restore();
   A.glyph(1012, 124, 24, t.light);
   [[1012, 62], [1012, 186], [950, 124], [1074, 124]].forEach(([x, y]) => A.spark(x, y, 7, t.acc));
+};
 
+BM.layouts.buildBody = function (A, skin) {
+  const { c, b, t, hexA } = A, LIGHT = '#fff3e2'; let g;
   /* الأسلحة */
   const G = BM.layouts.weaponGeom(b), dy = G.dy, colW = 235, S = G.S;
   skin.panel(A, 40, 390, 1000, G.panelH, 'الأسلحة', 'Weapons');
@@ -139,8 +147,13 @@ BM.layouts.cards = function (A, skin) {
 
   c.restore();
   A.effects('front');
-  c.save(); c.translate(0, dy + BM.layouts.teamsExtra(b));
+  BM.layouts.footer(A, dy + BM.layouts.teamsExtra(b));
+};
 
+/* الفوتر: اسم القناة والمصمم. off = كم ينزل عن مكانه الأصلي (1311) */
+BM.layouts.footer = function (A, off) {
+  const { c, b, t, hexA } = A, LIGHT = '#fff3e2';
+  c.save(); c.translate(0, off);
   /* الفوتر */
   A.font(700, 20); const ft = b.channel || '', dt = b.designer ? 'تصميم: ' + b.designer : '';
   const fw = c.measureText(ft).width + (dt ? c.measureText(dt).width + 36 : 0) + 80, fx = 540 - fw / 2;
@@ -167,7 +180,39 @@ BM.layouts.weaponGeom = b => {
   return { S, rowH, rows, panelH, dy: panelH - 250, extra };
 };
 BM.layouts.teamsExtra = b => Math.max(0, (b.teams || []).length - 2) * 88;
-BM.layouts.cardsHeight = b => 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
+BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
+
+/* ---------- التبليد: مواد الصعود + مواد المواهب ---------- */
+BM.layouts.MATS_COLS = 6;
+BM.layouts.matsGeom = b => {
+  const m = b.mats || {}, S = 104, rowH = S + 62, cols = BM.layouts.MATS_COLS;
+  const ph = n => 54 + 26 + Math.max(1, Math.ceil(n / cols)) * rowH;
+  const y1 = 390, h1 = ph((m.asc || []).length), y2 = y1 + h1 + 20, h2 = ph((m.tal || []).length), end = y2 + h2;
+  return { S, rowH, cols, y1, h1, y2, h2, H: end + 100, footOff: end + 61 - 1311 };
+};
+BM.layouts.mats = function (A, skin) {
+  const { c, b, t, hexA } = A, LIGHT = '#fff3e2', m = b.mats || { asc: [], tal: [] }, G = BM.layouts.matsGeom(b);
+  BM.layouts.head(A, skin);
+  const RANK = Object.assign({ 1: ['#5b5f66', '#8d929a'], 2: ['#3f6b4e', '#6aa27a'] }, skin.rarity);
+  const sec = (key, y, h, ar, en) => {
+    skin.panel(A, 40, y, 1000, h, ar, en);
+    const list = m[key] || [], cols = G.cols, colW = 960 / cols, S = G.S;
+    if (!list.length) { c.fillStyle = hexA(t.light, .5); A.font(700, 22); A.text('ما فيه مواد. اختار الشخصية من تبويب البيانات', 540, y + 54 + 26 + G.rowH / 2); return; }
+    list.forEach((it, i) => {
+      const row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, list.length - row * cols);
+      const cx = 1020 - colW / 2 - col * colW - (cols - inRow) * colW / 2, x = cx - S / 2, yy = y + 54 + 26 + row * G.rowH;
+      const rc = RANK[it.rarity] || RANK[1];
+      A.rr(x, yy, S, S, 16); const g = c.createLinearGradient(x, yy, x, yy + S); g.addColorStop(0, rc[0]); g.addColorStop(1, rc[1]); c.fillStyle = g; c.fill();
+      A.img(`mats.${key}.${i}.img`, { x: x + 6, y: yy + 6, w: S - 12, h: S - 12, label: it.name || 'مادة ' + (i + 1), ph: () => A.glyph(cx, yy + S / 2, S * .16, 'rgba(255,255,255,.3)') });
+      A.rr(x, yy, S, S, 16); c.strokeStyle = hexA(t.light, .35); c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = LIGHT; const NL = A.layout(it.n || '—', colW - 8, 26, 14, 700, 1); A.lines(NL, cx, yy + S + 38, 'center', colW - 6);
+    });
+  };
+  sec('asc', G.y1, G.h1, 'مواد الصعود', 'Ascension');
+  sec('tal', G.y2, G.h2, 'مواد المواهب', 'Talents');
+  A.effects('front');
+  BM.layouts.footer(A, G.footOff);
+};
 
 /* أيقونات الساعة والكأس والتاج */
 BM.layouts.statIcon = function (c, kind, x, y, col) {

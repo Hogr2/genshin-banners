@@ -18,7 +18,23 @@
   const MV = (list, i, n) => `<span class="mv"><button class="btn sm ico" data-mv="${list}" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="تقديم" title="تقديم">▲</button><button class="btn sm ico" data-mv="${list}" data-i="${i}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="تأخير" title="تأخير">▼</button></span>`;
   const SEC = (title, body, open) => `<details ${open ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
 
+  /* التبليد: الشخصية + قائمتين مواد */
+  function matsPane(b) {
+    const list = (key, title) => SEC(`${title} (${b.mats[key].length})`, (b.mats[key].length ? '' : '<p class="note">فاضية. اختار الشخصية فوق واضغط "عبّي"، أو أضف مادة بنفسك.</p>')
+      + b.mats[key].map((it, i) => `<div class="card"><div class="fxh"><h4>${esc(it.name || 'مادة ' + (i + 1))}</h4><span class="mv">${MV('mats.' + key, i, b.mats[key].length)}<button class="btn sm del" data-delmat="${key}" data-i="${i}">حذف</button></span></div>
+        ${IMG('الصورة', `mats.${key}.${i}.img`)}
+        <div class="g3">${F('العدد', `mats.${key}.${i}.n`)}${F('الاسم', `mats.${key}.${i}.name`)}${S('الندرة', `mats.${key}.${i}.rarity`, [[1, '1★'], [2, '2★'], [3, '3★'], [4, '4★'], [5, '5★']])}</div></div>`).join('')
+      + `<button class="btn" data-addmat="${key}" style="margin-top:10px;width:100%">+ إضافة مادة</button>`, true);
+    return SEC('الشخصية', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
+      <div class="g2">${F('الاسم بالعربي', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
+      <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
+      <div class="card">${IMG('صورة الشخصية', 'char')}</div>`, true)
+      + SEC('الشارات تحت الاسم', `<div class="g2">${F('الأولى', 'mats.lv', 'المستوى 90')}${F('الثانية', 'mats.tl', 'المواهب 10/10/10')}</div>`)
+      + list('asc', 'مواد الصعود') + list('tal', 'مواد المواهب');
+  }
+
   function dataPane(b) {
+    if (b.kind === 'mats') return matsPane(b);
     return SEC('الشخصية', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
       <div class="g2">${F('الاسم بالعربي', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
       <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
@@ -48,7 +64,7 @@
   function designPane(b) {
     const fx = Object.values(BM.effects).sort((p, q) => (p.layer > q.layer ? 1 : p.layer < q.layer ? -1 : (p.order || 0) - (q.order || 0)));
     return SEC('القالب', `<div class="tpls">${Object.values(BM.templates).map(tp => `<button class="tpl ${b.template === tp.id ? 'on' : ''}" data-set="template" data-val="${esc(tp.id)}"><b>${esc(tp.name)}</b><small>${esc(tp.desc || '')}</small></button>`).join('')}</div>`, true)
-    + SEC('الأسلحة', `${R('حجم صور الأسلحة', 'wSize', .7, 1.3, .02)}${C('خلفية الندرة ورا السلاح (طفّها إذا الصور فيها خلفية جاهزة)', 'wBg')}`, true)
+    + (b.kind === 'mats' ? '' : SEC('الأسلحة', `${R('حجم صور الأسلحة', 'wSize', .7, 1.3, .02)}${C('خلفية الندرة ورا السلاح (طفّها إذا الصور فيها خلفية جاهزة)', 'wBg')}`, true))
     + SEC('الخط', S('خط البنر', 'font', Object.values(BM.fonts).map(f => [f.id, f.name])), true)
     + SEC('الخلفية', `<div class="card">${IMG('صورة خلفية (اختياري)', 'bg')}${R('تعتيم الخلفية', 'bg.dim', 0, .95, .01)}</div>`)
     + SEC('التأثيرات', fx.map(e => `<div class="card fx"><div class="fxh">${C(esc(e.name), `fx.${e.id}.on`)}<small>${e.layer === 'front' ? 'فوق الأقسام' : 'ورا الأقسام'}</small></div>
@@ -103,7 +119,9 @@
     else if (d.adjust) BM.adjust(d.adjust);
     else if (d.album) BM.openPicker(d.album);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
-    else if (d.mv) { const L = b[d.mv], i = +d.i, j = i + +d.d; if (L && L[j]) { [L[i], L[j]] = [L[j], L[i]]; BM.select(null); BM.changed(true); } }
+    else if (d.addmat) { b.mats[d.addmat].push(BM.matItem({ rarity: 2 })); BM.select(null); BM.changed(true); }
+    else if (d.delmat) { b.mats[d.delmat].splice(+d.i, 1); BM.select(null); BM.changed(true); }
+    else if (d.mv) { const L = U.getP(b, d.mv), i = +d.i, j = i + +d.d; if (L && L[j]) { [L[i], L[j]] = [L[j], L[i]]; BM.select(null); BM.changed(true); } }
     else if (d.addteam !== undefined && b.teams.length < 4) { b.teams.push({ title: 'الفريق ' + (b.teams.length + 1), m: [0, 1, 2, 3].map(() => ({ img: { src: '', s: 1, x: 0, y: 0 }, name: '' })) }); BM.select(null); BM.changed(true); }
     else if (d.delteam !== undefined && b.teams.length > 1) { b.teams.splice(+d.delteam, 1); BM.select(null); BM.changed(true); }
     else if (d.addart && b.art.opts.length < 3) { b.art.opts.push(BM.artOpt(d.addart)); BM.select(null); BM.changed(true); }

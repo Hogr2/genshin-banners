@@ -174,6 +174,54 @@ BM.yatta = (() => {
     return out;
   }
 
-  return { list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  /* ---------- مواد التطوير (التبليد): من 1 إلى 90 والمواهب الثلاث 10/10/10 ---------- */
+  const EXP_TO_90 = 8362650, WIT_EXP = 20000; // مجموع الخبرة من مستوى 1 إلى 90، وكتاب Hero's Wit = 20000
+  const ids = x => !x ? [] : Array.isArray(x) ? x.map(o => [String(o.id ?? o.itemId), +(o.count ?? o.num ?? 0)]) : Object.entries(x).map(([k, v]) => [String(k), +(typeof v === 'object' ? (v.count ?? v.num) : v) || 0]);
+  const add = (m, list) => list.forEach(([id, n]) => { if (id && id !== 'undefined' && n) m[id] = (m[id] || 0) + n; });
+  const coin = o => +(o.coinCost ?? o.cost ?? o.mora ?? 0) || 0;
+  async function itemMeta(id, d) {
+    const local = d && d.items && d.items[id];
+    if (local && local.icon) return { name: local.name, rank: +local.rank || 1, icon: local.icon };
+    try { const m = await getJSON(`/material/${id}`, 24 * 7); return { name: m.name, rank: +m.rank || 1, icon: m.icon || `UI_ItemIcon_${id}` }; }
+    catch (e) { return { name: '', rank: 1, icon: `UI_ItemIcon_${id}` }; }
+  }
+  /* ترتيب المواد: الصعود = أحجار، بوس، محلية، عادية، كتب الخبرة، مورا. المواهب = كتب، عادية، بوس أسبوعي، تاج، مورا */
+  const grpAsc = id => id.startsWith('1041') ? 0 : id.startsWith('113') ? 1 : id.startsWith('112') ? 3 : 2;
+  const grpTal = id => id === '104319' ? 3 : id.startsWith('112') ? 1 : id.startsWith('113') ? 2 : 0;
+  async function materials(it) {
+    const d = await avatarDetail(it.id);
+    const asc = {}; let ascMora = 0;
+    const promo = (d.upgrade && d.upgrade.promote) || d.promote || [];
+    (Array.isArray(promo) ? promo : Object.values(promo)).forEach(p => { if (!p) return; add(asc, ids(p.costItems)); ascMora += coin(p); });
+    const tal = {}; let talMora = 0;
+    const t = d.talent || {}, burstKey = Object.keys(t).find(k => t[k] && t[k].type === 1) || '3';
+    ['0', '1', burstKey].forEach(k => {
+      const pr = t[k] && t[k].promote; if (!pr) return;
+      (Array.isArray(pr) ? pr : Object.values(pr)).forEach(p => { if (!p || +p.level < 2 || +p.level > 10) return; add(tal, ids(p.costItems)); talMora += coin(p); });
+    });
+    if (!Object.keys(asc).length && !Object.keys(tal).length) throw new Error('ما لقيت مواد لهالشخصية في قاعدة البيانات');
+    const wit = Math.ceil(EXP_TO_90 / WIT_EXP);
+    ascMora += EXP_TO_90 / 5; // كل 5 خبرة تكلف 1 مورا
+    const build = async (m, grp, extra) => {
+      const rows = await Promise.all(Object.entries(m).map(async ([id, n]) => Object.assign({ id, n }, await itemMeta(id, d))));
+      rows.sort((a, b) => grp(a.id) - grp(b.id) || a.rank - b.rank || a.id.localeCompare(b.id));
+      for (const [id, n] of extra) rows.push(Object.assign({ id, n }, await itemMeta(id, d)));
+      return rows;
+    };
+    return {
+      asc: await build(asc, grpAsc, [['104003', wit], ['202', ascMora]]),
+      tal: await build(tal, grpTal, talMora ? [['202', talMora]] : [])
+    };
+  }
+  /* أيقونة مادة: شفافة، 192 بكسل عشان حجم البنر يبقى خفيف */
+  async function itemImage(icon) {
+    const im = await getImage(`${UI}/${icon}.png`); if (!im) return '';
+    const N = 192, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    const s = Math.min(N / im.width, N / im.height), w = im.width * s, h = im.height * s; g.drawImage(im, (N - w) / 2, (N - h) / 2, w, h);
+    let out = c.toDataURL('image/webp', .9); if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+    return out;
+  }
+
+  return { materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();
