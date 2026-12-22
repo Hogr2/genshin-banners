@@ -108,7 +108,7 @@
     let chars; try { chars = await BM.yatta.list('character'); } catch (e) { $('hcount').hidden = true; return; }
     if (K !== BM.homeKind) return;
     // الترافلر يتحسب شخصية وحدة
-    const all = new Map(); chars.filter(c => !c.beta).forEach(c => { const k = TRAV.has(normEn(c.en)) ? 'traveler' : normEn(c.en); if (k && !all.has(k)) all.set(k, c); });
+    const all = new Map(); chars.filter(c => !c.beta && !/manekin/i.test(c.en)).forEach(c => { /* مانيكن ومانيكينا شخصيات ميلياسترا، ما نسوي لها بنرات */ const k = TRAV.has(normEn(c.en)) ? 'traveler' : normEn(c.en); if (k && !all.has(k)) all.set(k, c); });
     const done = new Set(BM.sync.index.filter(it => kindOf(it) === K).map(it => TRAV.has(normEn(it.nameEn)) ? 'traveler' : normEn(it.nameEn)).filter(k => all.has(k)));
     const word = K === 'mats' ? 'تبليد' : K === 'syn' ? 'ش' : 'بنر';
     const beta = chars.filter(c => c.beta).length;
