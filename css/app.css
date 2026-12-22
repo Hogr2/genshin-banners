@@ -295,3 +295,4 @@ a.btn:visited{color:inherit}
 header.top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
 html.fs header.top{padding-top:calc(10px + max(env(safe-area-inset-top), 34px))}
 @media(max-width:899px){html.fs nav.tabs{padding-bottom:calc(6px + max(env(safe-area-inset-bottom), 14px))}}
+html{background:var(--panel)}
