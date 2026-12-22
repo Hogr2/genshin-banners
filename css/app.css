@@ -303,3 +303,4 @@ html{background:var(--panel)}
 .kseg button[aria-selected=true]{background:var(--acc);color:var(--acc-ink)}
 @media(max-width:600px){.kseg{width:100%}.kseg button{flex:1;font-size:19px}}
 .bgrid.swap>*{animation:fadeUp .35s ease both}
+.libhd .stk{margin-inline-start:auto;margin-inline-end:8px}.libhd .stk.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
