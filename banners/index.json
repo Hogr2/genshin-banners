@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "r5f89mr",
+   "kind": "build",
+   "nameAr": "سيتلالي",
+   "nameEn": "Citlali",
+   "element": "cryo",
+   "template": "classic",
+   "creator": "grand duke",
+   "createdAt": "2026-12-22T12:19:24.642Z",
+   "updatedBy": "grand duke",
+   "updatedAt": "2026-12-22T12:26:24.363Z",
+   "thumb": "banners/thumbs/r5f89mr.webp"
+  },
+  {
    "id": "tvfw5i7",
    "kind": "build",
    "nameAr": "تشاسكا",
