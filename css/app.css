@@ -290,3 +290,8 @@ a.btn:visited{color:inherit}
 /* تكبير المعاينة بإصبعين */
 .zoomer{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .vzreset{position:absolute;top:10px;left:10px;z-index:3;background:#000b;color:#fff;border-color:#fff4;backdrop-filter:blur(6px)}
+
+/* حدود الأمان: في ملء الشاشة أو كتطبيق، شريط الساعة والكاميرا يطلع فوق الصفحة، فنخلي مسافة فوق وتحت */
+header.top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
+html.fs header.top{padding-top:calc(10px + max(env(safe-area-inset-top), 34px))}
+@media(max-width:899px){html.fs nav.tabs{padding-bottom:calc(6px + max(env(safe-area-inset-bottom), 14px))}}

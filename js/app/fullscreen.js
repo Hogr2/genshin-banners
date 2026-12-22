@@ -8,6 +8,10 @@
   const enter = () => { const el = d.documentElement; const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); };
   const exit = () => { const p = (d.exitFullscreen || d.webkitExitFullscreen).call(d); if (p && p.catch) p.catch(() => {}); };
 
+  // نعلّم الصفحة لما تكون ملء الشاشة عشان نضيف مسافة تحت شريط الساعة
+  const mark = () => d.documentElement.classList.toggle('fs', isFull() || standalone);
+  mark(); d.addEventListener('fullscreenchange', mark); d.addEventListener('webkitfullscreenchange', mark);
+
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   if (!can || standalone) return;
 
