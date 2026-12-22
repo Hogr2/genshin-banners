@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "muqboqp",
+   "kind": "build",
+   "nameAr": "مافويكا",
+   "nameEn": "Mavuika",
+   "element": "pyro",
+   "template": "classic",
+   "creator": "grand duke",
+   "createdAt": "2026-12-22T11:09:22.862Z",
+   "updatedBy": "grand duke",
+   "updatedAt": "2026-12-22T11:23:24.630Z",
+   "thumb": "banners/thumbs/muqboqp.webp"
+  },
+  {
    "id": "tdgjjq6",
    "kind": "build",
    "nameAr": "كيرارا",
