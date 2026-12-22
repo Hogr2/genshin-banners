@@ -18,10 +18,32 @@
 
   /* ---------- ستيكرات تشيبي الرسمية (Paimon's Paintings) محفوظة داخل الموقع في مجلد stickers ---------- */
   let stkIndex = null;
+  /* مقارنة بالنطق: نحوّل العربي لحروف إنجليزية ونقارن الحروف الساكنة بس (فاريسا ≈ Varesa) */
+  const AR = { 'ا': '', 'أ': '', 'إ': '', 'آ': '', 'ء': '', 'ئ': '', 'ؤ': '', 'ب': 'b', 'پ': 'b', 'ت': 't', 'ث': 's', 'ج': 'j', 'چ': 'j', 'ح': 'h', 'خ': 'k', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'S', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': '', 'غ': 'g', 'ف': 'f', 'ڤ': 'f', 'ق': 'k', 'ك': 'k', 'گ': 'g', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ة': '', 'و': '', 'ي': '', 'ى': '', ' ': ' ' };
+  const skelAr = t => [...t.trim().replace(/تش/g, 'ش')].map(ch => AR[ch] ?? '').join('').replace(/\s+/g, ' ');
+  const skelEn = t => t.toLowerCase().replace(/sh/g, 'S').replace(/ch/g, 'S').replace(/kh/g, 'k').replace(/th/g, 't').replace(/ph/g, 'f').replace(/[^a-zS ]/g, '')
+    .replace(/[aeiouyw]/g, '').replace(/v/g, 'f').replace(/p/g, 'b').replace(/[cq]/g, 'k').replace(/x/g, 'ks').replace(/(.)\1+/g, '$1');
+  const lev = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
+  const ALIAS = { Tartaglia: ['Childe'], Wanderer: ['Scaramouche'], Aether: ['Traveler'], Lumine: ['Traveler'], 'Raiden Shogun': ['Ei'] };
+  function soundMatch(term, keys) {
+    const sk = skelAr(term).replace(/(.)\1+/g, '$1').replace(/ /g, ''); if (sk.length < 2) return [];
+    const scored = keys.map(k => {
+      const parts = [k, ...k.split(' '), ...(ALIAS[k] || [])].map(x => skelEn(x).replace(/ /g, ''));
+      let best = 0;
+      parts.forEach(e => { if (!e) return; if (e === sk) best = Math.max(best, 3); else if (e.startsWith(sk)) best = Math.max(best, 2); else if (1 - lev(e, sk) / Math.max(e.length, sk.length) >= .7) best = Math.max(best, 1); });
+      return { k, best };
+    }).filter(x => x.best);
+    const top = Math.max(0, ...scored.map(x => x.best));
+    return scored.filter(x => x.best === top).map(x => x.k).slice(0, 6);
+  }
   async function stickers(term) {
     if (!stkIndex) { const r = await fetch('stickers/index.json?v=' + (BM.V || '')); if (!r.ok) throw new Error('فهرس الستيكرات ' + r.status); stkIndex = await r.json(); }
-    let names = [term];
-    if (/[\u0600-\u06FF]/.test(term)) { const r = await Y().search('character', term).catch(() => []); names = r.slice(0, 3).map(x => x.en); if (!names.length) return []; }
+    let names = [term], extra = [];
+    if (/[\u0600-\u06FF]/.test(term)) {
+      const r = await Y().search('character', term).catch(() => []); names = r.slice(0, 3).map(x => x.en);
+      extra = soundMatch(term, Object.keys(stkIndex)); // لو الاسم العربي مو مسجّل، نقارن بالنطق
+      if (!names.length && !extra.length) return [];
+    }
     const k = x => x.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
     const keys = Object.keys(stkIndex), hit = new Set();
     names.forEach(n => {
@@ -34,6 +56,7 @@
       if (nn === 'childe') hit.add('Tartaglia');
       if (/scaramouche|kunikuzushi/.test(nn)) hit.add('Wanderer');
     });
+    extra.forEach(x => hit.add(x));
     return [...hit].flatMap(key => stkIndex[key].map(f => ({ thumb: 'stickers/' + f, name: key })));
   }
   async function drawStickers() {
