@@ -16,23 +16,25 @@
   const listKind = t => t === 'weapon' ? 'weapon' : t === 'artifact' ? 'artifact' : 'character';
   const TITLE = { weapon: 'اختر سلاح', artifact: 'اختر آرتيفاكت', character: 'اختر شخصية', talent: 'اختر شخصية لمهاراتها', splash: 'اختر صورة الشخصية' };
 
-  /* ---------- ستيكرات تشيبي الرسمية (Paimon's Paintings) من ويكي قنشن على Fandom ---------- */
-  const WIKI = 'https://genshin-impact.fandom.com/api.php';
-  const stkCache = {};
+  /* ---------- ستيكرات تشيبي الرسمية (Paimon's Paintings) محفوظة داخل الموقع في مجلد stickers ---------- */
+  let stkIndex = null;
   async function stickers(term) {
-    let en = term;
-    if (/[\u0600-\u06FF]/.test(term)) { const r = await Y().search('character', term).catch(() => []); if (!r.length) return []; en = r[0].en; }
-    const key = en.toLowerCase(); if (stkCache[key]) return stkCache[key];
-    const words = en.toLowerCase().split(/\s+/).filter(w => w.length > 2);
-    const url = `${WIKI}?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=60&gsrsearch=${encodeURIComponent(`Paimon's Paintings ${en}`)}&prop=imageinfo&iiprop=url&iiurlwidth=360`;
-    const r = await fetch(url); if (!r.ok) throw new Error('الويكي ردّ ' + r.status);
-    const pages = Object.values(((await r.json()).query || {}).pages || {})
-      .map(p => ({ title: p.title || '', thumb: (p.imageinfo || [])[0] && (p.imageinfo[0].thumburl || p.imageinfo[0].url), idx: p.index || 0 }))
-      .filter(p => p.thumb && /\.(png|webp|gif)$/i.test(p.title));
-    let out = pages.filter(p => /paint|emoji|sticker/i.test(p.title) && words.some(w => p.title.toLowerCase().includes(w)));
-    if (!out.length) out = pages.filter(p => words.some(w => p.title.toLowerCase().includes(w)));
-    out.sort((a, b) => a.title.localeCompare(b.title, 'en', { numeric: true }));
-    return (stkCache[key] = out);
+    if (!stkIndex) { const r = await fetch('stickers/index.json?v=' + (BM.V || '')); if (!r.ok) throw new Error('فهرس الستيكرات ' + r.status); stkIndex = await r.json(); }
+    let names = [term];
+    if (/[\u0600-\u06FF]/.test(term)) { const r = await Y().search('character', term).catch(() => []); names = r.slice(0, 3).map(x => x.en); if (!names.length) return []; }
+    const k = x => x.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+    const keys = Object.keys(stkIndex), hit = new Set();
+    names.forEach(n => {
+      const nn = k(n); if (!nn) return;
+      if (/traveler|aether|lumine/.test(nn)) { hit.add('Aether'); hit.add('Lumine'); }
+      keys.forEach(key => {
+        const kk = k(key);
+        if (kk === nn || kk.includes(nn) || (nn.length > 3 && nn.split(' ').some(w => w.length > 3 && kk.split(' ').includes(w)))) hit.add(key);
+      });
+      if (nn === 'childe') hit.add('Tartaglia');
+      if (/scaramouche|kunikuzushi/.test(nn)) hit.add('Wanderer');
+    });
+    return [...hit].flatMap(key => stkIndex[key].map(f => ({ thumb: 'stickers/' + f, name: key })));
   }
   async function drawStickers() {
     chips.innerHTML = '<button class="chipf" data-nostk>→ رجوع لصور الشخصيات</button>';
@@ -42,13 +44,13 @@
     try {
       const list = await stickers(term); if (my !== token) return;
       grid._stk = list;
-      grid.innerHTML = list.map((s, i) => `<button class="libit pick" data-s="${i}"><img src="${esc(s.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('') || '<p class="libempty">ما لقيت ستيكرات لهالشخصية. الشخصيات الجديدة مرة أحياناً ما لها ستيكرات للحين.</p>';
+      grid.innerHTML = list.map((s, i) => `<button class="libit pick" data-s="${i}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><small>${esc(s.name)}</small></button>`).join('') || '<p class="libempty">ما لقيت ستيكرات لهالشخصية. المجموعة فيها الستيكرات الرسمية لين ناتلان، والشخصيات الأحدث لسا ما انضافت.</p>';
       grid.scrollTop = 0;
-    } catch (e) { if (my === token) grid.innerHTML = `<p class="libempty">ما قدرت أوصل لموقع الستيكرات (${esc(e.message)}).</p>`; }
+    } catch (e) { if (my === token) grid.innerHTML = `<p class="libempty">ما قدرت أحمّل الستيكرات (${esc(e.message)}).</p>`; }
   }
   /* نحمّل الستيكر ونحوله لصورة داخل البنر (أقصى 600 بكسل) */
   async function stickerData(url) {
-    const r = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(String(r.status));
+    const r = await fetch(url); if (!r.ok) throw new Error(String(r.status));
     const im = await createImageBitmap(await r.blob()), s = Math.min(1, 600 / Math.max(im.width, im.height));
     const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
