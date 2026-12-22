@@ -37,7 +37,7 @@
     return scored.filter(x => x.best === top).map(x => x.k).slice(0, 6);
   }
   async function stickers(term) {
-    if (!stkIndex) { const r = await fetch('stickers/index.json?v=' + (BM.V || '')); if (!r.ok) throw new Error('فهرس الستيكرات ' + r.status); stkIndex = await r.json(); }
+    if (!stkIndex) { const r = await fetch('stickers/index.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('فهرس الستيكرات ' + r.status); stkIndex = await r.json(); }
     let names = [term], extra = [];
     if (/[\u0600-\u06FF]/.test(term)) {
       const r = await Y().search('character', term).catch(() => []); names = r.slice(0, 3).map(x => x.en);
