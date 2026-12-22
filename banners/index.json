@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "tvfw5i7",
+   "kind": "build",
+   "nameAr": "تشاسكا",
+   "nameEn": "Chasca",
+   "element": "anemo",
+   "template": "classic",
+   "creator": "grand duke",
+   "createdAt": "2026-12-22T12:08:43.389Z",
+   "updatedBy": "grand duke",
+   "updatedAt": "2026-12-22T12:18:17.806Z",
+   "thumb": "banners/thumbs/tvfw5i7.webp"
+  },
+  {
    "id": "8tpyzt5",
    "kind": "build",
    "nameAr": "شيلونين",
