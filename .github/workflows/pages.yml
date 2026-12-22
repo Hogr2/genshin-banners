@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # الحفظ اللي يسويه تحديث الستيكرات ما يشغّل النشر لحاله، فننشر بعده
+  workflow_run:
+    workflows: ["تحديث الستيكرات"]
+    types: [completed]
 permissions:
   contents: read
   pages: write

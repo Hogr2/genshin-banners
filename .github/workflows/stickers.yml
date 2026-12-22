@@ -1,0 +1,33 @@
+# كل أسبوع يدوّر على ستيكرات تشيبي جديدة ويضيفها للموقع لحاله
+name: تحديث الستيكرات
+on:
+  schedule:
+    - cron: '17 3 * * 2'   # كل ثلاثاء 6:17 الصبح بتوقيت بغداد
+  workflow_dispatch:       # وتقدر تشغله يدوياً من تبويب Actions
+permissions:
+  contents: write
+concurrency:
+  group: stickers
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - id: up
+        run: python tools/update_stickers.py
+      - name: حفظ الستيكرات الجديدة
+        if: steps.up.outputs.added != '0'
+        run: |
+          git config user.name "Hogr2"
+          git config user.email "Hogr2@users.noreply.github.com"
+          git add stickers
+          git diff --cached --quiet && exit 0
+          git commit -m "ستيكرات جديدة (${{ steps.up.outputs.added }}) تلقائياً"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
