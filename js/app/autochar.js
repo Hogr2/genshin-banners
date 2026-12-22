@@ -10,7 +10,7 @@
     <div id="acopt" hidden>
       <label class="chk"><input type="checkbox" id="acMeta" checked> الاسم والعنصر والندرة ونوع السلاح</label>
       <label class="chk"><input type="checkbox" id="acSplash" checked> صورة الشخصية الكبيرة</label>
-      ${BM.cur() && BM.cur().kind === 'mats' ? '<label class="chk"><input type="checkbox" id="acMats" checked> مواد التطوير (90 والمواهب 10/10/10)</label>' : '<label class="chk"><input type="checkbox" id="acTal" checked> أيقونات المهارات</label>'}
+      ${BM.cur() && BM.cur().kind === 'mats' ? '<label class="chk"><input type="checkbox" id="acMats" checked> موارد التطوير (90 والمواهب 10/10/10)</label>' : '<label class="chk"><input type="checkbox" id="acTal" checked> أيقونات المهارات</label>'}
       <button class="btn pri" id="acGo">عبّي</button> <span class="note" id="acState" role="status"></span>
     </div></div>`;
 
@@ -44,11 +44,11 @@
         if (s) { cur.char = { src: s, s: 1, x: 0, y: 0 }; done.push('الصورة'); } else st.textContent = 'صورة الشخصية مو موجودة';
       }
       if ($('acMats') && $('acMats').checked) {
-        st.textContent = 'جاري حساب المواد…';
+        st.textContent = 'جاري حساب الموارد…';
         const r = await Y.materials(it); let n = 0;
-        const conv = async list => { const out = []; for (const x of list) { st.textContent = `جاري جلب صور المواد… ${++n}`; out.push(BM.matItem({ id: x.id, name: x.name, rarity: x.rank, n: Math.round(x.n).toLocaleString('en-US'), img: { src: await Y.itemImage(x.icon).catch(() => '') } })); } return out; };
+        const conv = async list => { const out = []; for (const x of list) { st.textContent = `جاري جلب صور الموارد… ${++n}`; out.push(BM.matItem({ id: x.id, name: x.name, rarity: x.rank, n: Math.round(x.n).toLocaleString('en-US'), img: { src: await Y.itemImage(x.icon).catch(() => '') } })); } return out; };
         cur.mats.asc = await conv(r.asc); cur.mats.tal = await conv(r.tal);
-        done.push('المواد');
+        done.push('الموارد');
       }
       if ($('acTal') && $('acTal').checked) {
         st.textContent = 'جاري جلب المهارات…';

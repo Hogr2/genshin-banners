@@ -182,7 +182,7 @@ BM.layouts.weaponGeom = b => {
 BM.layouts.teamsExtra = b => Math.max(0, (b.teams || []).length - 2) * 88;
 BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
 
-/* ---------- التبليد: مواد الصعود + مواد المواهب ---------- */
+/* ---------- التبليد: موارد التلفيل + موارد المواهب ---------- */
 BM.layouts.MATS_COLS = 6;
 BM.layouts.matsGeom = b => {
   const m = b.mats || {}, S = 104, rowH = S + 62, cols = BM.layouts.MATS_COLS;
@@ -197,7 +197,7 @@ BM.layouts.mats = function (A, skin) {
   const sec = (key, y, h, ar, en) => {
     skin.panel(A, 40, y, 1000, h, ar, en);
     const list = m[key] || [], cols = G.cols, colW = 960 / cols, S = G.S;
-    if (!list.length) { c.fillStyle = hexA(t.light, .5); A.font(700, 22); A.text('ما فيه مواد. اختار الشخصية من تبويب البيانات', 540, y + 54 + 26 + G.rowH / 2); return; }
+    if (!list.length) { c.fillStyle = hexA(t.light, .5); A.font(700, 22); A.text('ما فيه موارد. اختار الشخصية من تبويب البيانات', 540, y + 54 + 26 + G.rowH / 2); return; }
     list.forEach((it, i) => {
       const row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, list.length - row * cols);
       const cx = 1020 - colW / 2 - col * colW - (cols - inRow) * colW / 2, x = cx - S / 2, yy = y + 54 + 26 + row * G.rowH;
@@ -208,8 +208,8 @@ BM.layouts.mats = function (A, skin) {
       c.fillStyle = LIGHT; const NL = A.layout(it.n || '—', colW - 8, 26, 14, 700, 1); A.lines(NL, cx, yy + S + 38, 'center', colW - 6);
     });
   };
-  sec('asc', G.y1, G.h1, 'مواد الصعود', 'Ascension');
-  sec('tal', G.y2, G.h2, 'مواد المواهب', 'Talents');
+  sec('asc', G.y1, G.h1, 'موارد التلفيل', 'Leveling');
+  sec('tal', G.y2, G.h2, 'موارد المواهب', 'Talents');
   A.effects('front');
   BM.layouts.footer(A, G.footOff);
 };
