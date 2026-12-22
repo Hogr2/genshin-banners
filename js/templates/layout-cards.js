@@ -46,7 +46,7 @@ BM.layouts.head = function (A, skin) {
   c.shadowColor = 'transparent';
   g = c.createRadialGradient(0, 0, 4, 0, 0, 46); g.addColorStop(0, hexA(t.acc, .22)); g.addColorStop(1, hexA(t.acc, 0)); c.fillStyle = g; c.fill();
   c.strokeStyle = t.acc; c.lineWidth = 3; c.stroke(); A.rr(-27, -27, 54, 54, 6); c.strokeStyle = hexA(t.acc, .45); c.lineWidth = 1.5; c.stroke(); c.restore();
-  c.save(); c.shadowColor = t.acc; c.shadowBlur = 10; A.glyph(1012, 124, 24, '#ffffff'); c.restore();
+  c.save(); c.shadowColor = hexA(t.acc, .7); c.shadowBlur = 14; A.glyph(1012, 124, 21, '#ffffff'); c.restore();
   [[1012, 62], [1012, 186], [950, 124], [1074, 124]].forEach(([x, y]) => A.spark(x, y, 7, t.acc));
 };
 

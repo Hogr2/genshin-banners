@@ -7,8 +7,20 @@ BM.addElement('dendro',  { ar: 'دندرو',  acc: '#9be15d', light: '#e5f7cc', 
 BM.addElement('cryo',    { ar: 'كرايو',  acc: '#8fe6ff', light: '#e0f8ff', bg: '#0a1219', bg2: '#142c40', petal: '#e6f9ff' });
 BM.addElement('geo',     { ar: 'جيو',    acc: '#f0b94a', light: '#f8e6bd', bg: '#140e08', bg2: '#33220f', petal: '#ffc2d1' });
 
-/* رموز العناصر: رسم خطوط بستايل واحد (مثل ندفة الجليد)، مو أيقونات اللعبة */
+/* أيقونات العناصر الأصلية من اللعبة (assets/elements). لو ما تحمّلت، نرسم رمز بسيط بداله */
+BM.elemImg = {};
+Object.keys(BM.elements).forEach(k => {
+  const im = new Image(); im.onload = () => { BM.render && BM.render(); }; im.src = `assets/elements/${k}.png`; BM.elemImg[k] = im;
+});
 BM.glyph = function (c, el, x, y, s, col) {
+  const im = BM.elemImg[el] || BM.elemImg.cryo;
+  if (im && im.complete && im.naturalWidth) {
+    const a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(col || ''), d = s * 2.2;
+    c.save(); if (a) c.globalAlpha *= +a[1]; c.drawImage(im, x - d / 2, y - d / 2, d, d); c.restore(); return;
+  }
+  BM.glyphLine(c, el, x, y, s, col);
+};
+BM.glyphLine = function (c, el, x, y, s, col) {
   c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(1.2, s * .14);
   const L = (pts) => { c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(x + a * s, y + b * s) : c.moveTo(x + a * s, y + b * s)); };
   const dot = (a, b, r) => { c.beginPath(); c.arc(x + a * s, y + b * s, r * s, 0, 7); c.fill(); };
