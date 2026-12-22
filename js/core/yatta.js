@@ -52,7 +52,7 @@ BM.yatta = (() => {
     const seen = new Set();
     return vals(await getJSON('/avatar', 6)).map(a => ({
       kind: 'character', id: String(a.id), en: a.name, rarity: +a.rank || 0, element: ELEMENT[a.element] || null,
-      region: REGION[a.region] || '', wtype: WTYPE[a.weaponType] || '', icon: a.icon
+      region: REGION[a.region] || '', wtype: WTYPE[a.weaponType] || '', icon: a.icon, beta: !!a.beta
     })).filter(a => { if (!a.element) return false; const k = a.icon || (a.en + a.element); if (seen.has(k)) return false; seen.add(k); return true; });
   }
   async function weapons() {

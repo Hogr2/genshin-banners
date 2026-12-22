@@ -101,6 +101,25 @@
     </div>`;
   }
   const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة', 'lib-names': 'أضاف أسماء عربية لـ' };
+  /* العدّاد: كم شخصية سوينا لها من كل الشخصيات اللي باللعبة (من قائمة Project Amber) */
+  const normEn = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  const TRAV = new Set(['aether', 'lumine', 'traveler', 'traveller']);
+  async function drawCount(K) {
+    let chars; try { chars = await BM.yatta.list('character'); } catch (e) { $('hcount').hidden = true; return; }
+    if (K !== BM.homeKind) return;
+    // الترافلر يتحسب شخصية وحدة
+    const all = new Map(); chars.filter(c => !c.beta).forEach(c => { const k = TRAV.has(normEn(c.en)) ? 'traveler' : normEn(c.en); if (k && !all.has(k)) all.set(k, c); });
+    const done = new Set(BM.sync.index.filter(it => kindOf(it) === K).map(it => TRAV.has(normEn(it.nameEn)) ? 'traveler' : normEn(it.nameEn)).filter(k => all.has(k)));
+    const word = K === 'mats' ? 'تبليد' : K === 'syn' ? 'ش' : 'بنر';
+    const beta = chars.filter(c => c.beta).length;
+    $('hcount').title = beta ? `ما حسبنا ${beta} شخصية لسا ما نزلت (بيتا)` : '';
+    $('hcTxt').innerHTML = `سوينا <b>${done.size}</b> ${word} من أصل <b>${all.size}</b> شخصية`;
+    $('hcBar').style.width = (all.size ? done.size / all.size * 100 : 0).toFixed(1) + '%';
+    const names = await BM.yatta.names().catch(() => ({})), miss = [...all].filter(([k]) => !done.has(k)).map(([, c]) => c);
+    miss.sort((a, b) => (b.rarity || 0) - (a.rarity || 0) || a.en.localeCompare(b.en));
+    $('hcMiss').innerHTML = miss.length ? `<p class="note">الباقي (${miss.length}):</p>` + miss.map(c => `<span class="chipf">${esc(TRAV.has(normEn(c.en)) ? 'الترافلر' : names[c.en] || c.en)}</span>`).join('') : '<p class="note">خلصنا كل الشخصيات 🎉</p>';
+    $('hcount').hidden = false;
+  }
   function drawHome() {
     document.querySelectorAll('[data-hk]').forEach(x => x.setAttribute('aria-selected', x.dataset.hk === BM.homeKind));
     const K = BM.homeKind, q = $('hq').value.trim().toLowerCase(), m = it => kindOf(it) === K && (!q || (it.nameAr || '').toLowerCase().includes(q) || (it.nameEn || '').toLowerCase().includes(q) || (it.creator || '').toLowerCase().includes(q));
@@ -112,6 +131,7 @@
     $('dgrid').innerHTML = drafts.map((b, i) => card(b, true, i)).join('');
     $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';
     $('noKey').hidden = !!BM.gh.token;
+    drawCount(K);
     // تنبيه على زر المكتبة إذا فيه صور بدون اسم عربي
     const miss = (BM.library || []).filter(x => !x.ar && x.type !== 'talent' && x.type !== 'other' && !x.pending).length;
     $('btnLib').dataset.n = miss || ''; $('btnLib').title = miss ? `${miss} صورة بدون اسم عربي` : '';

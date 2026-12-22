@@ -304,3 +304,14 @@ html{background:var(--panel)}
 @media(max-width:600px){.kseg{width:100%}.kseg button{flex:1;font-size:19px}}
 .bgrid.swap>*{animation:fadeUp .35s ease both}
 .libhd .stk{margin-inline-start:auto;margin-inline-end:8px}.libhd .stk.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+
+/* عدّاد الشخصيات */
+.hcount{margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.hcount summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;font-size:17px}
+.hcount summary::-webkit-details-marker{display:none}
+.hcount summary b{color:var(--acc);font-size:20px}
+.hbar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden;min-width:80px}
+.hbar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .6s ease}
+.hcmiss{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hcmiss .note{width:100%;margin:0}
+.hcmiss .chipf{font-size:14px;padding:4px 10px}
