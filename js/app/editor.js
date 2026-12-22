@@ -29,8 +29,8 @@
       <div class="g2">${F('الاسم بالعربي', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
       <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
       <div class="card">${IMG('صورة الشخصية', 'char')}</div>`, true)
-      + SEC('الشارات تحت الاسم', `<div class="g2">${F('الأولى', 'mats.lv', 'المستوى 90')}${F('الثانية', 'mats.tl', 'المواهب 10/10/10')}</div>`)
-      + list('asc', 'موارد التلفيل') + list('tal', 'موارد المواهب');
+      + SEC('الشارات تحت الاسم', `<div class="g2">${F('الأولى', 'mats.lv', 'المستوى 90')}${F('الثانية', 'mats.tl', 'التالينت 10/10/10')}</div>`)
+      + list('asc', 'موارد التلفيل') + list('tal', 'موارد التالينت');
   }
 
   function dataPane(b) {

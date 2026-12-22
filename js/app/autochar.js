@@ -10,7 +10,7 @@
     <div id="acopt" hidden>
       <label class="chk"><input type="checkbox" id="acMeta" checked> الاسم والعنصر والندرة ونوع السلاح</label>
       <label class="chk"><input type="checkbox" id="acSplash" checked> صورة الشخصية الكبيرة</label>
-      ${BM.cur() && BM.cur().kind === 'mats' ? '<label class="chk"><input type="checkbox" id="acMats" checked> موارد التطوير (90 والمواهب 10/10/10)</label>' : '<label class="chk"><input type="checkbox" id="acTal" checked> أيقونات المهارات</label>'}
+      ${BM.cur() && BM.cur().kind === 'mats' ? '<label class="chk"><input type="checkbox" id="acMats" checked> موارد التطوير (90 والتالينت 10/10/10)</label>' : '<label class="chk"><input type="checkbox" id="acTal" checked> أيقونات المهارات</label>'}
       <button class="btn pri" id="acGo">عبّي</button> <span class="note" id="acState" role="status"></span>
     </div></div>`;
 

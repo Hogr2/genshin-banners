@@ -8,7 +8,7 @@
 
   /* مادة في التبليد: صورة + اسم + عدد + ندرة (للون الخلفية) */
   BM.matItem = (o = {}) => ({ img: I(o.img), name: o.name || '', n: o.n == null ? '' : String(o.n), rarity: +o.rarity || 1, id: o.id || '' });
-  BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'المواهب 10/10/10', asc: [], tal: [] });
+  BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'التالينت 10/10/10', asc: [], tal: [] });
   /* kind: build = بنر البيلد، mats = التبليد (مواد التطوير) */
   BM.blank = (kind = 'build') => ({
     kind, mats: BM.blankMats(),

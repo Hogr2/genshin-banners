@@ -182,7 +182,7 @@ BM.layouts.weaponGeom = b => {
 BM.layouts.teamsExtra = b => Math.max(0, (b.teams || []).length - 2) * 88;
 BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
 
-/* ---------- التبليد: موارد التلفيل + موارد المواهب ---------- */
+/* ---------- التبليد: موارد التلفيل + موارد التالينت ---------- */
 BM.layouts.MATS_COLS = 6;
 BM.layouts.matsGeom = b => {
   const m = b.mats || {}, S = 104, rowH = S + 62, cols = BM.layouts.MATS_COLS;
@@ -209,7 +209,7 @@ BM.layouts.mats = function (A, skin) {
     });
   };
   sec('asc', G.y1, G.h1, 'موارد التلفيل', 'Leveling');
-  sec('tal', G.y2, G.h2, 'موارد المواهب', 'Talents');
+  sec('tal', G.y2, G.h2, 'موارد التالينت', 'Talents');
   A.effects('front');
   BM.layouts.footer(A, G.footOff);
 };
