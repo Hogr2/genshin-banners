@@ -21,6 +21,6 @@ BM.loadLibrary = async function () {
 };
 
 /* نوع الخانة حسب مكانها في البنر */
-BM.slotType = path => path.startsWith('weapons.') ? 'weapon' : path.startsWith('art.') ? 'artifact' : path.startsWith('teams.') ? 'character' : path.startsWith('talents.') ? 'talent' : null;
+BM.slotType = path => path.startsWith('weapons.') ? 'weapon' : path.startsWith('art.') ? 'artifact' : (path.startsWith('teams.') || path.startsWith('syn.')) ? 'character' : path.startsWith('talents.') ? 'talent' : null;
 /* مصدر الصورة: النسخة المحلية للعناصر اللي لسا ما انتشرت */
 BM.libSrc = it => it.pending && it.data ? it.data : it.file;

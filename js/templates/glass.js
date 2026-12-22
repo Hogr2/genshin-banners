@@ -15,7 +15,7 @@ BM.addTemplate({
         const lg = c.createLinearGradient(x + 30, 0, x + w - 30, 0); lg.addColorStop(0, hexA(t.acc, 0)); lg.addColorStop(.5, hexA(t.acc, .9)); lg.addColorStop(1, hexA(t.acc, 0));
         c.fillStyle = lg; c.fillRect(x + 30, y + 52, w - 60, 2);
         A.font(700, 28); const aw = c.measureText(ar).width; A.font(400, 19); const ew = c.measureText(en).width;
-        const sx = x + w / 2 + (aw + ew + 24) / 2;
+        const sx = x + w / 2 + (aw + (en ? ew + 24 : 0)) / 2;
         c.textBaseline = 'middle'; c.shadowColor = hexA(t.acc, .7); c.shadowBlur = 14;
         c.fillStyle = '#fff'; A.font(700, 28); A.text(ar, sx, y + 28, 'right');
         c.shadowBlur = 0; c.fillStyle = t.acc; A.font(400, 19); A.text(en, sx - aw - 24, y + 30, 'right');

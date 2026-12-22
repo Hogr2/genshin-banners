@@ -1,6 +1,7 @@
 /* تخطيط "البطاقات": نفس ترتيب الأقسام، والشكل يتغير حسب الـ skin اللي يمرره القالب */
 BM.layouts.cards = function (A, skin) {
   if (A.b.kind === 'mats') return BM.layouts.mats(A, skin);
+  if (A.b.kind === 'syn') return BM.layouts.syn(A, skin);
   BM.layouts.head(A, skin);
   BM.layouts.buildBody(A, skin);
 };
@@ -190,7 +191,7 @@ BM.layouts.weaponGeom = b => {
   return { S, rowH, rows, panelH, dy: panelH - 250, extra };
 };
 BM.layouts.teamsExtra = b => Math.max(0, (b.teams || []).length - 2) * 88;
-BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
+BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : b.kind === 'syn' ? BM.layouts.synGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
 
 /* ---------- التبليد: موارد التلفيل + موارد التالينت ---------- */
 BM.layouts.MATS_COLS = 6;
@@ -231,4 +232,38 @@ BM.layouts.statIcon = function (c, kind, x, y, col) {
   else if (kind === 'goblet') { c.moveTo(x - 16, y - 20); c.lineTo(x + 16, y - 20); c.quadraticCurveTo(x + 15, y + 2, x, y + 4); c.quadraticCurveTo(x - 15, y + 2, x - 16, y - 20); c.moveTo(x, y + 4); c.lineTo(x, y + 18); c.moveTo(x - 10, y + 20); c.lineTo(x + 10, y + 20); c.stroke(); }
   else { c.moveTo(x - 20, y + 14); c.lineTo(x - 20, y - 12); c.lineTo(x - 9, y - 1); c.lineTo(x, y - 18); c.lineTo(x + 9, y - 1); c.lineTo(x + 20, y - 12); c.lineTo(x + 20, y + 14); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(x - 20, y + 20); c.lineTo(x + 20, y + 20); c.stroke(); }
   c.restore();
+};
+
+
+/* ---------- ش: الشخصيات المناسبة، أقسام حسب الدور ---------- */
+BM.layouts.synGeom = b => {
+  const S = 132, rowH = S + 74, cols = 5, groups = ((b.syn || {}).groups || []);
+  let y = 390; const ys = groups.map(g => { const h = 54 + 24 + Math.max(1, Math.ceil(g.items.length / cols)) * rowH; const r = { y, h }; y += h + 18; return r; });
+  const end = groups.length ? y - 18 : 390 + 120;
+  return { S, rowH, cols, ys, H: end + 100, footOff: end + 61 - 1311 };
+};
+BM.layouts.TAG_COL = { S: ['#f6c552', '#2a1a00'], A: ['#b98cf0', '#1d0f33'], B: ['#5aa9e6', '#06192b'], 'الأفضل': ['#f6c552', '#2a1a00'], F2P: ['#6cc070', '#0b2210'], 'بديل': ['#9aa1ab', '#15181c'] };
+BM.layouts.syn = function (A, skin) {
+  const { c, b, t, hexA } = A, LIGHT = '#fff3e2', G = BM.layouts.synGeom(b), groups = (b.syn || {}).groups || [];
+  BM.layouts.head(A, skin);
+  if (!groups.length) { c.fillStyle = hexA(t.light, .6); A.font(700, 26); A.text('ضيف قسم من تبويب البيانات', 540, 460); }
+  groups.forEach((g, gi) => {
+    const { y, h } = G.ys[gi], colW = 960 / G.cols, S = G.S;
+    skin.panel(A, 40, y, 1000, h, g.title || 'قسم ' + (gi + 1), g.en || '');
+    g.items.forEach((it, i) => {
+      const row = Math.floor(i / G.cols), col = i % G.cols, inRow = Math.min(G.cols, g.items.length - row * G.cols);
+      const cx = 1020 - colW / 2 - col * colW - (G.cols - inRow) * colW / 2, x = cx - S / 2, yy = y + 54 + 24 + row * G.rowH;
+      A.rr(x, yy, S, S, 18); c.fillStyle = hexA(t.bg2, .9); c.fill();
+      A.img(`syn.groups.${gi}.items.${i}.img`, { x, y: yy, w: S, h: S, fit: 'cover', r: 18, label: it.name || 'شخصية ' + (i + 1), ph: () => A.glyph(cx, yy + S / 2, S * .16, 'rgba(255,255,255,.3)') });
+      A.rr(x, yy, S, S, 18); c.strokeStyle = hexA(t.acc, .75); c.lineWidth = 2.5; c.stroke();
+      if (it.tag) { // شارة التقييم فوق البطاقة
+        const [bg, fg] = BM.layouts.TAG_COL[it.tag] || [t.acc, '#111']; A.font(800, 22); const tw = Math.max(40, c.measureText(it.tag).width + 22);
+        A.rr(x + S - tw + 8, yy - 10, tw, 34, 17); c.fillStyle = bg; c.fill(); c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2; c.stroke();
+        c.fillStyle = fg; c.textBaseline = 'middle'; A.text(it.tag, x + S - tw / 2 + 8, yy + 8); c.textBaseline = 'alphabetic';
+      }
+      c.fillStyle = LIGHT; const NL = A.layout(it.name || '', colW - 10, 24, 15, 700, 2); A.lines(NL, cx, yy + S + 32, 'center', colW - 8);
+    });
+  });
+  A.effects('front');
+  BM.layouts.footer(A, G.footOff);
 };

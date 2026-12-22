@@ -16,11 +16,11 @@ BM.addTemplate({
         c.restore();
         A.rr(x, y, w, h, 22); c.strokeStyle = hexA(t.acc, .6); c.lineWidth = 2; c.stroke();
         A.font(700, 28); const aw = c.measureText(ar).width; A.font(400, 20); const ew = c.measureText(en).width;
-        const sx = x + w / 2 + (aw + ew + 70) / 2;
+        const sx = x + w / 2 + (aw + (en ? ew + 70 : 30)) / 2;
         A.spark(sx - 11, y + 28, 11, t.bg);
         c.fillStyle = t.bg; c.textBaseline = 'middle';
         A.font(700, 28); A.text(ar, sx - 30, y + 30, 'right');
-        c.fillStyle = hexA(t.bg, .45); c.fillRect(sx - 30 - aw - 15, y + 16, 2, 24);
+        if (en) { c.fillStyle = hexA(t.bg, .45); c.fillRect(sx - 30 - aw - 15, y + 16, 2, 24); }
         c.fillStyle = t.bg; A.font(400, 20); A.text(en, sx - 30 - aw - 30, y + 29, 'right');
         c.textBaseline = 'alphabetic'; c.restore();
       },

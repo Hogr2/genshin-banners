@@ -10,7 +10,7 @@
   const IMG = (label, path) => {
     const src = (val(path) || {}).src || '', ok = U.okSrc(src);
     return `<div class="imgf"><div class="thumb" style="${ok ? `background-image:url('${esc(src)}')` : ''}"></div><span class="grow">${label}</span>
-      ${/^(char|weapons\.|art\.|teams\.|talents\.)/.test(path) ? `<button class="btn sm" data-album="${path}">الألبوم</button>` : ''}
+      ${/^(char|weapons\.|art\.|teams\.|talents\.|syn\.)/.test(path) ? `<button class="btn sm" data-album="${path}">الألبوم</button>` : ''}
       <label class="btn sm">${ok ? 'من الجهاز' : 'من الجهاز'}<input type="file" accept="image/*" data-img="${path}" hidden></label>
       ${ok ? `<button class="btn sm" data-adjust="${path}">ضبط</button><button class="btn sm del" data-clear="${path}" aria-label="حذف ${esc(label)}">✕</button>` : ''}</div>`;
   };
@@ -33,8 +33,27 @@
       + list('asc', 'موارد التلفيل') + list('tal', 'موارد التالينت');
   }
 
+  /* ش: الشخصية + أقسام الشخصيات المناسبة */
+  function synPane(b) {
+    const G = b.syn.groups, TAGS = ['', 'S', 'A', 'B', 'الأفضل', 'F2P', 'بديل'];
+    return SEC('الشخصية', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
+      <div class="g2">${F('الاسم بالعربي', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
+      <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
+      <div class="g2">${F('الدور (DPS، سبورت…)', 'role')}${F('نوع السلاح', 'weaponType')}</div>
+      <div class="card">${IMG('صورة الشخصية', 'char')}</div>`, true)
+      + G.map((g, gi) => SEC(`${esc(g.title || 'قسم ' + (gi + 1))} (${g.items.length})`, `
+        <div class="fxh"><span class="note">ترتيب القسم</span><span class="mv">${MV('syn.groups', gi, G.length)}<button class="btn sm del" data-delgrp="${gi}">حذف القسم</button></span></div>
+        <div class="g2">${F('عنوان القسم', `syn.groups.${gi}.title`)}${F('بالإنجليزي', `syn.groups.${gi}.en`)}</div>`
+        + g.items.map((it, i) => `<div class="card"><div class="fxh"><h4>${esc(it.name || 'شخصية ' + (i + 1))}</h4><span class="mv">${MV(`syn.groups.${gi}.items`, i, g.items.length)}<button class="btn sm del" data-delsyn="${gi}" data-i="${i}">حذف</button></span></div>
+          ${IMG('الصورة', `syn.groups.${gi}.items.${i}.img`)}
+          <div class="g2">${F('الاسم', `syn.groups.${gi}.items.${i}.name`)}${S('الشارة', `syn.groups.${gi}.items.${i}.tag`, TAGS.map(t => [t, t || 'بدون']))}</div></div>`).join('')
+        + `<button class="btn" data-addsyn="${gi}" style="margin-top:10px;width:100%">+ إضافة شخصية</button>`, gi === 0)).join('')
+      + `<button class="btn" data-addgrp style="margin-top:12px;width:100%">+ إضافة قسم</button>`;
+  }
+
   function dataPane(b) {
     if (b.kind === 'mats') return matsPane(b);
+    if (b.kind === 'syn') return synPane(b);
     return SEC('الشخصية', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
       <div class="g2">${F('الاسم بالعربي', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
       <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
@@ -64,7 +83,7 @@
   function designPane(b) {
     const fx = Object.values(BM.effects).sort((p, q) => (p.layer > q.layer ? 1 : p.layer < q.layer ? -1 : (p.order || 0) - (q.order || 0)));
     return SEC('القالب', `<div class="tpls">${Object.values(BM.templates).map(tp => `<button class="tpl ${b.template === tp.id ? 'on' : ''}" data-set="template" data-val="${esc(tp.id)}"><b>${esc(tp.name)}</b><small>${esc(tp.desc || '')}</small></button>`).join('')}</div>`, true)
-    + (b.kind === 'mats' ? '' : SEC('الأسلحة', `${R('حجم صور الأسلحة', 'wSize', .7, 1.3, .02)}${C('خلفية الندرة ورا السلاح (طفّها إذا الصور فيها خلفية جاهزة)', 'wBg')}`, true))
+    + (b.kind !== 'build' ? '' : SEC('الأسلحة', `${R('حجم صور الأسلحة', 'wSize', .7, 1.3, .02)}${C('خلفية الندرة ورا السلاح (طفّها إذا الصور فيها خلفية جاهزة)', 'wBg')}`, true))
     + SEC('الخط', S('خط البنر', 'font', Object.values(BM.fonts).map(f => [f.id, f.name])), true)
     + SEC('الخلفية', `<div class="card">${IMG('صورة خلفية (اختياري)', 'bg')}${R('تعتيم الخلفية', 'bg.dim', 0, .95, .01)}</div>`)
     + SEC('التأثيرات', fx.map(e => `<div class="card fx"><div class="fxh">${C(esc(e.name), `fx.${e.id}.on`)}<small>${e.layer === 'front' ? 'فوق الأقسام' : 'ورا الأقسام'}</small></div>
@@ -119,6 +138,10 @@
     else if (d.adjust) BM.adjust(d.adjust);
     else if (d.album) BM.openPicker(d.album);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
+    else if (d.addsyn !== undefined) { b.syn.groups[+d.addsyn].items.push(BM.synItem()); BM.select(null); BM.changed(true); }
+    else if (d.delsyn !== undefined) { b.syn.groups[+d.delsyn].items.splice(+d.i, 1); BM.select(null); BM.changed(true); }
+    else if (d.addgrp !== undefined) { if (b.syn.groups.length >= 6) return BM.toast('أقصى شي 6 أقسام'); b.syn.groups.push(BM.synGroup({ title: 'قسم جديد', items: [{}] })); BM.select(null); BM.changed(true); }
+    else if (d.delgrp !== undefined) { BM.confirm('تحذف هالقسم بكل شخصياته؟', 'احذف').then(ok => { if (!ok) return; b.syn.groups.splice(+d.delgrp, 1); BM.select(null); BM.changed(true); }); }
     else if (d.addmat) { b.mats[d.addmat].push(BM.matItem({ rarity: 2 })); BM.select(null); BM.changed(true); }
     else if (d.delmat) { b.mats[d.delmat].splice(+d.i, 1); BM.select(null); BM.changed(true); }
     else if (d.mv) { const L = U.getP(b, d.mv), i = +d.i, j = i + +d.d; if (L && L[j]) { [L[i], L[j]] = [L[j], L[i]]; BM.select(null); BM.changed(true); } }

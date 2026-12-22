@@ -79,8 +79,8 @@
   $('hq').addEventListener('input', drawHome);
 
   /* التبديل بين البنرات والتبليد. ينحفظ آخر اختيار */
-  try { BM.homeKind = localStorage.getItem('gi-home-kind') === 'mats' ? 'mats' : 'build'; } catch (e) { BM.homeKind = 'build'; }
-  const kindOf = it => (it && it.kind === 'mats') ? 'mats' : 'build';
+  try { const hk = localStorage.getItem('gi-home-kind'); BM.homeKind = ['mats', 'syn'].includes(hk) ? hk : 'build'; } catch (e) { BM.homeKind = 'build'; }
+  const kindOf = it => (it && ['mats', 'syn'].includes(it.kind)) ? it.kind : 'build';
   document.querySelectorAll('[data-hk]').forEach(btn => btn.addEventListener('click', () => {
     if (BM.homeKind === btn.dataset.hk) return;
     BM.homeKind = btn.dataset.hk; try { localStorage.setItem('gi-home-kind', BM.homeKind); } catch (e) {}
@@ -107,7 +107,7 @@
     const shared = BM.sync.index.filter(m).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     const ids = new Set(BM.sync.index.map(x => x.id));
     const drafts = BM.sync.loaded ? Object.values(BM.store.banners).filter(b => !ids.has(b.id) && !b.shared && m(b)) : [];
-    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>${K === 'mats' ? 'تبليد جديد' : 'بنر جديد'}</b></button>` + shared.map((it, i) => card(it, false, i + 1)).join('');
+    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>${K === 'mats' ? 'تبليد جديد' : K === 'syn' ? 'ش جديد' : 'بنر جديد'}</b></button>` + shared.map((it, i) => card(it, false, i + 1)).join('');
     $('drafts').hidden = !drafts.length;
     $('dgrid').innerHTML = drafts.map((b, i) => card(b, true, i)).join('');
     $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';

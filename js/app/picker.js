@@ -157,7 +157,7 @@
     const holder = U.getP(b, path.replace(/\.img$/, ''));
     if (holder && nm && path !== 'char') {
       if (path.startsWith('weapons.')) { holder.name = nm; if (rarity) holder.rarity = +rarity; }
-      else if (path.startsWith('art.') || path.startsWith('teams.')) holder.name = nm;
+      else if (path.startsWith('art.') || path.startsWith('teams.') || path.startsWith('syn.')) holder.name = nm;
     }
     close(); BM.select(null); BM.changed(true); BM.adjust(path, true);
   }
