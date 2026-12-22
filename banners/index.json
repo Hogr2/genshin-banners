@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "ext9g6x",
+   "nameAr": "رايدن",
+   "nameEn": "Raiden Shogun",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-21T16:03:40.178Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-22T06:50:45.280Z",
+   "thumb": "banners/thumbs/ext9g6x.webp"
+  },
+  {
    "id": "m8i21j7",
    "kind": "build",
    "nameAr": "لوهين",
@@ -85,18 +97,6 @@
    "updatedBy": "Tulip",
    "updatedAt": "2026-12-21T19:23:08.087Z",
    "thumb": "banners/thumbs/j0en5n7.webp"
-  },
-  {
-   "id": "ext9g6x",
-   "nameAr": "رايدن",
-   "nameEn": "Raiden Shogun",
-   "element": "electro",
-   "template": "classic",
-   "creator": "Moka",
-   "createdAt": "2026-12-21T16:03:40.178Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-21T16:56:33.931Z",
-   "thumb": "banners/thumbs/ext9g6x.webp"
   }
  ],
  "trash": []
