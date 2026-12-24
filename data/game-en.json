@@ -1687,6 +1687,11 @@
  "cons": {
   "10000002": {
    "name": "Kamisato Ayaka",
+   "tal": {
+    "normal": "Kamisato Art: Kabuki",
+    "skill": "Kamisato Art: Hyouka",
+    "burst": "Kamisato Art: Soumetsu"
+   },
    "c": [
     {
      "name": "Snowswept Sakura",
@@ -1716,6 +1721,11 @@
   },
   "10000003": {
    "name": "Jean",
+   "tal": {
+    "normal": "Favonius Bladework",
+    "skill": "Gale Blade",
+    "burst": "Dandelion Breeze"
+   },
    "c": [
     {
      "name": "Spiraling Tempest",
@@ -1745,6 +1755,11 @@
   },
   "10000006": {
    "name": "Lisa",
+   "tal": {
+    "normal": "Lightning Touch",
+    "skill": "Violet Arc",
+    "burst": "Lightning Rose"
+   },
    "c": [
     {
      "name": "Infinite Circuit",
@@ -1774,6 +1789,11 @@
   },
   "10000014": {
    "name": "Barbara",
+   "tal": {
+    "normal": "Whisper of Water",
+    "skill": "Let the Show Begin♪",
+    "burst": "Shining Miracle♪"
+   },
    "c": [
     {
      "name": "Gleeful Songs",
@@ -1803,6 +1823,11 @@
   },
   "10000015": {
    "name": "Kaeya",
+   "tal": {
+    "normal": "Ceremonial Bladework",
+    "skill": "Frostgnaw",
+    "burst": "Glacial Waltz"
+   },
    "c": [
     {
      "name": "Excellent Blood",
@@ -1832,6 +1857,11 @@
   },
   "10000016": {
    "name": "Diluc",
+   "tal": {
+    "normal": "Tempered Sword",
+    "skill": "Searing Onslaught",
+    "burst": "Dawn"
+   },
    "c": [
     {
      "name": "Conviction",
@@ -1861,6 +1891,11 @@
   },
   "10000020": {
    "name": "Razor",
+   "tal": {
+    "normal": "Steel Fang",
+    "skill": "Claw and Thunder",
+    "burst": "Lightning Fang"
+   },
    "c": [
     {
      "name": "Wolf's Instinct",
@@ -1890,6 +1925,11 @@
   },
   "10000021": {
    "name": "Amber",
+   "tal": {
+    "normal": "Sharpshooter",
+    "skill": "Explosive Puppet",
+    "burst": "Fiery Rain"
+   },
    "c": [
     {
      "name": "One Arrow to Rule Them All",
@@ -1919,6 +1959,11 @@
   },
   "10000022": {
    "name": "Venti",
+   "tal": {
+    "normal": "Divine Marksmanship",
+    "skill": "Skyward Sonnet",
+    "burst": "Wind's Grand Ode"
+   },
    "c": [
     {
      "name": "Splitting Gales",
@@ -1948,6 +1993,11 @@
   },
   "10000023": {
    "name": "Xiangling",
+   "tal": {
+    "normal": "Dough-Fu",
+    "skill": "Guoba Attack",
+    "burst": "Pyronado"
+   },
    "c": [
     {
      "name": "Crispy Outside, Tender Inside",
@@ -1977,6 +2027,11 @@
   },
   "10000024": {
    "name": "Beidou",
+   "tal": {
+    "normal": "Oceanborne",
+    "skill": "Tidecaller",
+    "burst": "Stormbreaker"
+   },
    "c": [
     {
      "name": "Sea Beast's Scourge",
@@ -2006,6 +2061,11 @@
   },
   "10000025": {
    "name": "Xingqiu",
+   "tal": {
+    "normal": "Guhua Style",
+    "skill": "Guhua Sword: Fatal Rainscreen",
+    "burst": "Guhua Sword: Raincutter"
+   },
    "c": [
     {
      "name": "The Scent Remained",
@@ -2035,6 +2095,11 @@
   },
   "10000026": {
    "name": "Xiao",
+   "tal": {
+    "normal": "Whirlwind Thrust",
+    "skill": "Lemniscatic Wind Cycling",
+    "burst": "Bane of All Evil"
+   },
    "c": [
     {
      "name": "Dissolution Eon: Destroyer of Worlds",
@@ -2064,6 +2129,11 @@
   },
   "10000027": {
    "name": "Ningguang",
+   "tal": {
+    "normal": "Sparkling Scatter",
+    "skill": "Jade Screen",
+    "burst": "Starshatter"
+   },
    "c": [
     {
      "name": "Piercing Fragments",
@@ -2093,6 +2163,11 @@
   },
   "10000029": {
    "name": "Klee",
+   "tal": {
+    "normal": "Kaboom!",
+    "skill": "Jumpy Dumpty",
+    "burst": "Sparks 'n' Splash"
+   },
    "c": [
     {
      "name": "Chained Reactions",
@@ -2122,6 +2197,11 @@
   },
   "10000030": {
    "name": "Zhongli",
+   "tal": {
+    "normal": "Rain of Stone",
+    "skill": "Dominus Lapidis",
+    "burst": "Planet Befall"
+   },
    "c": [
     {
      "name": "Rock, the Backbone of Earth",
@@ -2151,6 +2231,11 @@
   },
   "10000031": {
    "name": "Fischl",
+   "tal": {
+    "normal": "Bolts of Downfall",
+    "skill": "Nightrider",
+    "burst": "Midnight Phantasmagoria"
+   },
    "c": [
     {
      "name": "Gaze of the Deep",
@@ -2180,6 +2265,11 @@
   },
   "10000032": {
    "name": "Bennett",
+   "tal": {
+    "normal": "Strike of Fortune",
+    "skill": "Passion Overload",
+    "burst": "Fantastic Voyage"
+   },
    "c": [
     {
      "name": "Grand Expectation",
@@ -2209,6 +2299,11 @@
   },
   "10000033": {
    "name": "Tartaglia",
+   "tal": {
+    "normal": "Cutting Torrent",
+    "skill": "Foul Legacy: Raging Tide",
+    "burst": "Havoc: Obliteration"
+   },
    "c": [
     {
      "name": "Foul Legacy: Tide Withholder",
@@ -2238,6 +2333,11 @@
   },
   "10000034": {
    "name": "Noelle",
+   "tal": {
+    "normal": "Favonius Bladework - Maid",
+    "skill": "Breastplate",
+    "burst": "Sweeping Time"
+   },
    "c": [
     {
      "name": "I Got Your Back",
@@ -2267,6 +2367,11 @@
   },
   "10000035": {
    "name": "Qiqi",
+   "tal": {
+    "normal": "Ancient Sword Art",
+    "skill": "Adeptus Art: Herald of Frost",
+    "burst": "Adeptus Art: Preserver of Fortune"
+   },
    "c": [
     {
      "name": "Ascetics of Frost",
@@ -2296,6 +2401,11 @@
   },
   "10000036": {
    "name": "Chongyun",
+   "tal": {
+    "normal": "Demonbane",
+    "skill": "Spirit Blade: Chonghua's Layered Frost",
+    "burst": "Spirit Blade: Cloud-Parting Star"
+   },
    "c": [
     {
      "name": "Ice Unleashed",
@@ -2325,6 +2435,11 @@
   },
   "10000037": {
    "name": "Ganyu",
+   "tal": {
+    "normal": "Liutian Archery",
+    "skill": "Trail of the Qilin",
+    "burst": "Celestial Shower"
+   },
    "c": [
     {
      "name": "Dew-Drinker",
@@ -2354,6 +2469,11 @@
   },
   "10000038": {
    "name": "Albedo",
+   "tal": {
+    "normal": "Favonius Bladework - Weiss",
+    "skill": "Abiogenesis: Solar Isotoma",
+    "burst": "Rite of Progeniture: Tectonic Tide"
+   },
    "c": [
     {
      "name": "Flower of Eden",
@@ -2383,6 +2503,11 @@
   },
   "10000039": {
    "name": "Diona",
+   "tal": {
+    "normal": "Kätzlein Style",
+    "skill": "Icy Paws",
+    "burst": "Signature Mix"
+   },
    "c": [
     {
      "name": "A Lingering Flavor",
@@ -2412,6 +2537,11 @@
   },
   "10000041": {
    "name": "Mona",
+   "tal": {
+    "normal": "Ripple of Fate",
+    "skill": "Mirror Reflection of Doom",
+    "burst": "Stellaris Phantasm"
+   },
    "c": [
     {
      "name": "Prophecy of Submersion",
@@ -2441,6 +2571,11 @@
   },
   "10000042": {
    "name": "Keqing",
+   "tal": {
+    "normal": "Yunlai Swordsmanship",
+    "skill": "Stellar Restoration",
+    "burst": "Starward Sword"
+   },
    "c": [
     {
      "name": "Thundering Might",
@@ -2470,6 +2605,11 @@
   },
   "10000043": {
    "name": "Sucrose",
+   "tal": {
+    "normal": "Wind Spirit Creation",
+    "skill": "Astable Anemohypostasis Creation - 6308",
+    "burst": "Forbidden Creation - Isomer 75 / Type II"
+   },
    "c": [
     {
      "name": "Clustered Vacuum Field",
@@ -2499,6 +2639,11 @@
   },
   "10000044": {
    "name": "Xinyan",
+   "tal": {
+    "normal": "Dance on Fire",
+    "skill": "Sweeping Fervor",
+    "burst": "Riff Revolution"
+   },
    "c": [
     {
      "name": "Fatal Acceleration",
@@ -2528,6 +2673,11 @@
   },
   "10000045": {
    "name": "Rosaria",
+   "tal": {
+    "normal": "Spear of the Church",
+    "skill": "Ravaging Confession",
+    "burst": "Rites of Termination"
+   },
    "c": [
     {
      "name": "Unholy Revelation",
@@ -2557,6 +2707,11 @@
   },
   "10000046": {
    "name": "Hu Tao",
+   "tal": {
+    "normal": "Secret Spear of Wangsheng",
+    "skill": "Guide to Afterlife",
+    "burst": "Spirit Soother"
+   },
    "c": [
     {
      "name": "Crimson Bouquet",
@@ -2586,6 +2741,11 @@
   },
   "10000047": {
    "name": "Kaedehara Kazuha",
+   "tal": {
+    "normal": "Garyuu Bladework",
+    "skill": "Chihayaburu",
+    "burst": "Kazuha Slash"
+   },
    "c": [
     {
      "name": "Scarlet Hills",
@@ -2615,6 +2775,11 @@
   },
   "10000048": {
    "name": "Yanfei",
+   "tal": {
+    "normal": "Seal of Approval",
+    "skill": "Signed Edict",
+    "burst": "Done Deal"
+   },
    "c": [
     {
      "name": "The Law Knows No Kindness",
@@ -2644,6 +2809,11 @@
   },
   "10000049": {
    "name": "Yoimiya",
+   "tal": {
+    "normal": "Firework Flare-Up",
+    "skill": "Niwabi Fire-Dance",
+    "burst": "Ryuukin Saxifrage"
+   },
    "c": [
     {
      "name": "Agate Ryuukin",
@@ -2673,6 +2843,11 @@
   },
   "10000050": {
    "name": "Thoma",
+   "tal": {
+    "normal": "Swiftshatter Spear",
+    "skill": "Blazing Blessing",
+    "burst": "Crimson Ooyoroi"
+   },
    "c": [
     {
      "name": "A Comrade's Duty",
@@ -2702,6 +2877,11 @@
   },
   "10000051": {
    "name": "Eula",
+   "tal": {
+    "normal": "Favonius Bladework - Edel",
+    "skill": "Icetide Vortex",
+    "burst": "Glacial Illumination"
+   },
    "c": [
     {
      "name": "Tidal Illusion",
@@ -2731,6 +2911,11 @@
   },
   "10000052": {
    "name": "Raiden Shogun",
+   "tal": {
+    "normal": "Origin",
+    "skill": "Transcendence: Baleful Omen",
+    "burst": "Secret Art: Musou Shinsetsu"
+   },
    "c": [
     {
      "name": "Ominous Inscription",
@@ -2760,6 +2945,11 @@
   },
   "10000053": {
    "name": "Sayu",
+   "tal": {
+    "normal": "Shuumatsuban Ninja Blade",
+    "skill": "Yoohoo Art: Fuuin Dash",
+    "burst": "Yoohoo Art: Mujina Flurry"
+   },
    "c": [
     {
      "name": "Multi-Task no Jutsu",
@@ -2789,6 +2979,11 @@
   },
   "10000054": {
    "name": "Sangonomiya Kokomi",
+   "tal": {
+    "normal": "The Shape of Water",
+    "skill": "Kurage's Oath",
+    "burst": "Nereid's Ascension"
+   },
    "c": [
     {
      "name": "At Water's Edge",
@@ -2818,6 +3013,11 @@
   },
   "10000055": {
    "name": "Gorou",
+   "tal": {
+    "normal": "Ripping Fang Fletching",
+    "skill": "Inuzaka All-Round Defense",
+    "burst": "Juuga: Forward Unto Victory"
+   },
    "c": [
     {
      "name": "Rushing Hound: Swift as the Wind",
@@ -2847,6 +3047,11 @@
   },
   "10000056": {
    "name": "Kujou Sara",
+   "tal": {
+    "normal": "Tengu Bowmanship",
+    "skill": "Tengu Stormcall",
+    "burst": "Subjugation: Koukou Sendou"
+   },
    "c": [
     {
      "name": "Crow's Eye",
@@ -2876,6 +3081,11 @@
   },
   "10000057": {
    "name": "Arataki Itto",
+   "tal": {
+    "normal": "Fight Club Legend",
+    "skill": "Masatsu Zetsugi: Akaushi Burst!",
+    "burst": "Royal Descent: Behold, Itto the Evil!"
+   },
    "c": [
     {
      "name": "Stay a While and Listen Up",
@@ -2905,6 +3115,11 @@
   },
   "10000058": {
    "name": "Yae Miko",
+   "tal": {
+    "normal": "Spiritfox Sin-Eater",
+    "skill": "Yakan Evocation: Sesshou Sakura",
+    "burst": "Great Secret Art: Tenko Kenshin"
+   },
    "c": [
     {
      "name": "Yakan Offering",
@@ -2934,6 +3149,11 @@
   },
   "10000059": {
    "name": "Shikanoin Heizou",
+   "tal": {
+    "normal": "Fudou Style Martial Arts",
+    "skill": "Heartstopper Strike",
+    "burst": "Windmuster Kick"
+   },
    "c": [
     {
      "name": "Named Juvenile Casebook",
@@ -2963,6 +3183,11 @@
   },
   "10000060": {
    "name": "Yelan",
+   "tal": {
+    "normal": "Stealthy Bowshot",
+    "skill": "Lingering Lifeline",
+    "burst": "Depth-Clarion Dice"
+   },
    "c": [
     {
      "name": "Enter the Plotters",
@@ -2992,6 +3217,11 @@
   },
   "10000061": {
    "name": "Kirara",
+   "tal": {
+    "normal": "Boxcutter",
+    "skill": "Meow-teor Kick",
+    "burst": "Secret Art: Surprise Dispatch"
+   },
    "c": [
     {
      "name": "Material Circulation",
@@ -3021,6 +3251,11 @@
   },
   "10000062": {
    "name": "Aloy",
+   "tal": {
+    "normal": "Rapid Fire",
+    "skill": "Frozen Wilds",
+    "burst": "Prophecies of Dawn"
+   },
    "c": [
     {
      "name": "Star of Another World",
@@ -3050,6 +3285,11 @@
   },
   "10000063": {
    "name": "Shenhe",
+   "tal": {
+    "normal": "Dawnstar Piercer",
+    "skill": "Spring Spirit Summoning",
+    "burst": "Divine Maiden's Deliverance"
+   },
    "c": [
     {
      "name": "Clarity of Heart",
@@ -3079,6 +3319,11 @@
   },
   "10000064": {
    "name": "Yun Jin",
+   "tal": {
+    "normal": "Cloud-Grazing Strike",
+    "skill": "Opening Flourish",
+    "burst": "Cliffbreaker's Banner"
+   },
    "c": [
     {
      "name": "Thespian Gallop",
@@ -3108,6 +3353,11 @@
   },
   "10000065": {
    "name": "Kuki Shinobu",
+   "tal": {
+    "normal": "Shinobu's Shadowsword",
+    "skill": "Sanctifying Ring",
+    "burst": "Gyoei Narukami Kariyama Rite"
+   },
    "c": [
     {
      "name": "To Cloister Compassion",
@@ -3137,6 +3387,11 @@
   },
   "10000066": {
    "name": "Kamisato Ayato",
+   "tal": {
+    "normal": "Kamisato Art: Marobashi",
+    "skill": "Kamisato Art: Kyouka",
+    "burst": "Kamisato Art: Suiyuu"
+   },
    "c": [
     {
      "name": "Kyouka Fuushi",
@@ -3166,6 +3421,11 @@
   },
   "10000067": {
    "name": "Collei",
+   "tal": {
+    "normal": "Supplicant's Bowmanship",
+    "skill": "Floral Brush",
+    "burst": "Trump-Card Kitty"
+   },
    "c": [
     {
      "name": "Deepwood Patrol",
@@ -3195,6 +3455,11 @@
   },
   "10000068": {
    "name": "Dori",
+   "tal": {
+    "normal": "Marvelous Sword-Dance (Modified)",
+    "skill": "Spirit-Warding Lamp: Troubleshooter Cannon",
+    "burst": "Alcazarzaray's Exactitude"
+   },
    "c": [
     {
      "name": "Additional Investment",
@@ -3224,6 +3489,11 @@
   },
   "10000069": {
    "name": "Tighnari",
+   "tal": {
+    "normal": "Khanda Barrier-Buster",
+    "skill": "Vijnana-Phala Mine",
+    "burst": "Fashioner's Tanglevine Shaft"
+   },
    "c": [
     {
      "name": "Beginnings Determined at the Roots",
@@ -3253,6 +3523,11 @@
   },
   "10000070": {
    "name": "Nilou",
+   "tal": {
+    "normal": "Dance of Samser",
+    "skill": "Dance of Haftkarsvar",
+    "burst": "Dance of Abzendegi: Distant Dreams, Listening Spring"
+   },
    "c": [
     {
      "name": "Dance of the Waning Moon",
@@ -3282,6 +3557,11 @@
   },
   "10000071": {
    "name": "Cyno",
+   "tal": {
+    "normal": "Invoker's Spear",
+    "skill": "Secret Rite: Chasmic Soulfarer",
+    "burst": "Sacred Rite: Wolf's Swiftness"
+   },
    "c": [
     {
      "name": "Ordinance: Unceasing Vigil",
@@ -3311,6 +3591,11 @@
   },
   "10000072": {
    "name": "Candace",
+   "tal": {
+    "normal": "Gleaming Spear - Guardian Stance",
+    "skill": "Sacred Rite: Heron's Sanctum",
+    "burst": "Sacred Rite: Wagtail's Tide"
+   },
    "c": [
     {
      "name": "Returning Heiress of the Scarlet Sands",
@@ -3340,6 +3625,11 @@
   },
   "10000073": {
    "name": "Nahida",
+   "tal": {
+    "normal": "Akara",
+    "skill": "All Schemes to Know",
+    "burst": "Illusory Heart"
+   },
    "c": [
     {
      "name": "The Seed of Stored Knowledge",
@@ -3369,6 +3659,11 @@
   },
   "10000074": {
    "name": "Layla",
+   "tal": {
+    "normal": "Sword of the Radiant Path",
+    "skill": "Nights of Formal Focus",
+    "burst": "Dream of the Star-Stream Shaker"
+   },
    "c": [
     {
      "name": "Fortress of Fantasy",
@@ -3398,6 +3693,11 @@
   },
   "10000075": {
    "name": "Wanderer",
+   "tal": {
+    "normal": "Yuuban Meigen",
+    "skill": "Hanega: Song of the Wind",
+    "burst": "Kyougen: Five Ceremonial Plays"
+   },
    "c": [
     {
      "name": "Shoban: Ostentatious Plumage",
@@ -3427,6 +3727,11 @@
   },
   "10000076": {
    "name": "Faruzan",
+   "tal": {
+    "normal": "Parthian Shot",
+    "skill": "Wind Realm of Nasamjnin",
+    "burst": "The Wind's Secret Ways"
+   },
    "c": [
     {
      "name": "Truth by Any Means",
@@ -3456,6 +3761,11 @@
   },
   "10000077": {
    "name": "Yaoyao",
+   "tal": {
+    "normal": "Toss 'N' Turn Spear",
+    "skill": "Raphanus Sky Cluster",
+    "burst": "Moonjade Descent"
+   },
    "c": [
     {
      "name": "Adeptus' Tutelage",
@@ -3485,6 +3795,11 @@
   },
   "10000078": {
    "name": "Alhaitham",
+   "tal": {
+    "normal": "Abductive Reasoning",
+    "skill": "Universality: An Elaboration on Form",
+    "burst": "Particular Field: Fetters of Phenomena"
+   },
    "c": [
     {
      "name": "Intuition",
@@ -3514,6 +3829,11 @@
   },
   "10000079": {
    "name": "Dehya",
+   "tal": {
+    "normal": "Sandstorm Assault",
+    "skill": "Molten Inferno",
+    "burst": "Leonine Bite"
+   },
    "c": [
     {
      "name": "The Flame Incandescent",
@@ -3543,6 +3863,11 @@
   },
   "10000080": {
    "name": "Mika",
+   "tal": {
+    "normal": "Spear of Favonius - Arrow's Passage",
+    "skill": "Starfrost Swirl",
+    "burst": "Skyfeather Song"
+   },
    "c": [
     {
      "name": "Factor Confluence",
@@ -3572,6 +3897,11 @@
   },
   "10000081": {
    "name": "Kaveh",
+   "tal": {
+    "normal": "Schematic Setup",
+    "skill": "Artistic Ingenuity",
+    "burst": "Painted Dome"
+   },
    "c": [
     {
      "name": "Sublime Salutations",
@@ -3601,6 +3931,11 @@
   },
   "10000082": {
    "name": "Baizhu",
+   "tal": {
+    "normal": "The Classics of Acupuncture",
+    "skill": "Universal Diagnosis",
+    "burst": "Holistic Revivification"
+   },
    "c": [
     {
      "name": "Attentive Observation",
@@ -3630,6 +3965,11 @@
   },
   "10000083": {
    "name": "Lynette",
+   "tal": {
+    "normal": "Rapid Ritesword",
+    "skill": "Enigmatic Feint",
+    "burst": "Magic Trick: Astonishing Shift"
+   },
    "c": [
     {
      "name": "A Cold Blade Like a Shadow",
@@ -3659,6 +3999,11 @@
   },
   "10000084": {
    "name": "Lyney",
+   "tal": {
+    "normal": "Card Force Translocation",
+    "skill": "Bewildering Lights",
+    "burst": "Wondrous Trick: Miracle Parade"
+   },
    "c": [
     {
      "name": "Whimsical Wonders",
@@ -3688,6 +4033,11 @@
   },
   "10000085": {
    "name": "Freminet",
+   "tal": {
+    "normal": "Flowing Eddies",
+    "skill": "Pressurized Floe",
+    "burst": "Shadowhunter's Ambush"
+   },
    "c": [
     {
      "name": "Dreams of the Foamy Deep",
@@ -3717,6 +4067,11 @@
   },
   "10000086": {
    "name": "Wriothesley",
+   "tal": {
+    "normal": "Forceful Fists of Frost",
+    "skill": "Icefang Rush",
+    "burst": "Darkgold Wolfbite"
+   },
    "c": [
     {
      "name": "Terror for the Evildoers",
@@ -3746,6 +4101,11 @@
   },
   "10000087": {
    "name": "Neuvillette",
+   "tal": {
+    "normal": "As Water Seeks Equilibrium",
+    "skill": "O Tears, I Shall Repay",
+    "burst": "O Tides, I Have Returned"
+   },
    "c": [
     {
      "name": "Venerable Institution",
@@ -3775,6 +4135,11 @@
   },
   "10000088": {
    "name": "Charlotte",
+   "tal": {
+    "normal": "Cool-Color Capture",
+    "skill": "Framing: Freezing Point Composition",
+    "burst": "Still Photo: Comprehensive Confirmation"
+   },
    "c": [
     {
      "name": "A Need to Verify Facts",
@@ -3804,6 +4169,11 @@
   },
   "10000089": {
    "name": "Furina",
+   "tal": {
+    "normal": "Soloist's Solicitation",
+    "skill": "Salon Solitaire",
+    "burst": "Let the People Rejoice"
+   },
    "c": [
     {
      "name": "\"Love Is a Rebellious Bird That None Can Tame\"",
@@ -3833,6 +4203,11 @@
   },
   "10000090": {
    "name": "Chevreuse",
+   "tal": {
+    "normal": "Line Bayonet Thrust EX",
+    "skill": "Short-Range Rapid Interdiction Fire",
+    "burst": "Ring of Bursting Grenades"
+   },
    "c": [
     {
      "name": "Stable Front Line's Resolve",
@@ -3862,6 +4237,11 @@
   },
   "10000091": {
    "name": "Navia",
+   "tal": {
+    "normal": "Blunt Refusal",
+    "skill": "Ceremonial Crystalshot",
+    "burst": "As the Sunlit Sky's Singing Salute"
+   },
    "c": [
     {
      "name": "A Lady's Rules for Keeping a Courteous Distance",
@@ -3891,6 +4271,11 @@
   },
   "10000092": {
    "name": "Gaming",
+   "tal": {
+    "normal": "Stellar Rend",
+    "skill": "Bestial Ascent",
+    "burst": "Suanni's Gilded Dance"
+   },
    "c": [
     {
      "name": "Bringer of Blessing",
@@ -3920,6 +4305,11 @@
   },
   "10000093": {
    "name": "Xianyun",
+   "tal": {
+    "normal": "Word of Wind and Flower",
+    "skill": "White Clouds at Dawn",
+    "burst": "Stars Gather at Dusk"
+   },
    "c": [
     {
      "name": "Purifying Wind",
@@ -3949,6 +4339,11 @@
   },
   "10000094": {
    "name": "Chiori",
+   "tal": {
+    "normal": "Weaving Blade",
+    "skill": "Fluttering Hasode",
+    "burst": "Hiyoku: Twin Blades"
+   },
    "c": [
     {
      "name": "Six Paths of Sage Silkcraft",
@@ -3978,6 +4373,11 @@
   },
   "10000095": {
    "name": "Sigewinne",
+   "tal": {
+    "normal": "Targeted Treatment",
+    "skill": "Rebound Hydrotherapy",
+    "burst": "Super Saturated Syringing"
+   },
    "c": [
     {
      "name": "\"Can the Happiest of Spirits Understand Anxiety?\"",
@@ -4007,6 +4407,11 @@
   },
   "10000096": {
    "name": "Arlecchino",
+   "tal": {
+    "normal": "Invitation to a Beheading",
+    "skill": "All Is Ash",
+    "burst": "Balemoon Rising"
+   },
    "c": [
     {
      "name": "\"All Reprisals and Arrears, Mine to Bear...\"",
@@ -4036,6 +4441,11 @@
   },
   "10000097": {
    "name": "Sethos",
+   "tal": {
+    "normal": "Royal Reed Archery",
+    "skill": "Ancient Rite: The Thundering Sands",
+    "burst": "Secret Rite: Twilight Shadowpiercer"
+   },
    "c": [
     {
      "name": "Sealed Shrine's Spiritsong",
@@ -4065,6 +4475,11 @@
   },
   "10000098": {
    "name": "Clorinde",
+   "tal": {
+    "normal": "Oath of Hunting Shadows",
+    "skill": "Hunter's Vigil",
+    "burst": "Last Lightfall"
+   },
    "c": [
     {
      "name": "\"From This Day, I Pass the Candle's Shadow-Veil\"",
@@ -4094,6 +4509,11 @@
   },
   "10000099": {
    "name": "Emilie",
+   "tal": {
+    "normal": "Shadow-Hunting Spear (Custom)",
+    "skill": "Fragrance Extraction",
+    "burst": "Aromatic Explication"
+   },
    "c": [
     {
      "name": "Light Fragrance Leaching",
@@ -4123,6 +4543,11 @@
   },
   "10000100": {
    "name": "Kachina",
+   "tal": {
+    "normal": "Cragbiter",
+    "skill": "Go, Go Turbo Twirly!",
+    "burst": "Time to Get Serious!"
+   },
    "c": [
     {
      "name": "Shards Are Gems Too",
@@ -4152,6 +4577,11 @@
   },
   "10000101": {
    "name": "Kinich",
+   "tal": {
+    "normal": "Nightsun Style",
+    "skill": "Canopy Hunter: Riding High",
+    "burst": "Hail to the Almighty Dragonlord"
+   },
    "c": [
     {
      "name": "Parrot's Beak",
@@ -4181,6 +4611,11 @@
   },
   "10000102": {
    "name": "Mualani",
+   "tal": {
+    "normal": "Cooling Treatment",
+    "skill": "Surfshark Wavebreaker",
+    "burst": "Boomsharka-laka"
+   },
    "c": [
     {
      "name": "The Leisurely \"Meztli\"...",
@@ -4210,6 +4645,11 @@
   },
   "10000103": {
    "name": "Xilonen",
+   "tal": {
+    "normal": "Ehecatl's Roar",
+    "skill": "Yohual's Scratch",
+    "burst": "Ocelotlicue Point!"
+   },
    "c": [
     {
      "name": "Sabbatical Phrase",
@@ -4239,6 +4679,11 @@
   },
   "10000104": {
    "name": "Chasca",
+   "tal": {
+    "normal": "Phantom Feather Flurry",
+    "skill": "Spirit Reins, Shadow Hunt",
+    "burst": "Soul Reaper's Fatal Round"
+   },
    "c": [
     {
      "name": "Cylinder, the Restless Roulette",
@@ -4268,6 +4713,11 @@
   },
   "10000105": {
    "name": "Ororon",
+   "tal": {
+    "normal": "Spiritvessel Snapshot",
+    "skill": "Night's Sling",
+    "burst": "Dark Voices Echo"
+   },
    "c": [
     {
      "name": "Trails Amidst the Forest Fog",
@@ -4297,6 +4747,11 @@
   },
   "10000106": {
    "name": "Mavuika",
+   "tal": {
+    "normal": "Flames Weave Life",
+    "skill": "The Named Moment",
+    "burst": "Hour of Burning Skies"
+   },
    "c": [
     {
      "name": "The Night-Lord's Explication",
@@ -4326,6 +4781,11 @@
   },
   "10000107": {
    "name": "Citlali",
+   "tal": {
+    "normal": "Shadow-Stealing Spirit Vessel",
+    "skill": "Dawnfrost Darkstar",
+    "burst": "Edict of Entwined Splendor"
+   },
    "c": [
     {
      "name": "Radiant Blades of Centzon Mimixcoah",
@@ -4355,6 +4815,11 @@
   },
   "10000108": {
    "name": "Lan Yan",
+   "tal": {
+    "normal": "Black Pheasant Strides on Water",
+    "skill": "Swallow-Wisp Pinion Dance",
+    "burst": "Lustrous Moonrise"
+   },
    "c": [
     {
      "name": "\"As One Might Stride Betwixt the Clouds\"",
@@ -4384,6 +4849,11 @@
   },
   "10000109": {
    "name": "Yumemizuki Mizuki",
+   "tal": {
+    "normal": "Pure Heart, Pure Dreams",
+    "skill": "Aisa Utamakura Pilgrimage",
+    "burst": "Anraku Secret Spring Therapy"
+   },
    "c": [
     {
      "name": "In Mist-Like Waters",
@@ -4413,6 +4883,11 @@
   },
   "10000110": {
    "name": "Iansan",
+   "tal": {
+    "normal": "Weighted Spike",
+    "skill": "Thunderbolt Rush",
+    "burst": "The Three Principles of Power"
+   },
    "c": [
     {
      "name": "Starting's Never Easy",
@@ -4442,6 +4917,11 @@
   },
   "10000111": {
    "name": "Varesa",
+   "tal": {
+    "normal": "By the Horns",
+    "skill": "Riding the Night-Rainbow",
+    "burst": "Guardian Vent!"
+   },
    "c": [
     {
      "name": "Undying Passion",
@@ -4471,6 +4951,11 @@
   },
   "10000112": {
    "name": "Escoffier",
+   "tal": {
+    "normal": "Kitchen Skills",
+    "skill": "Low-Temperature Cooking",
+    "burst": "Scoring Cuts"
+   },
    "c": [
     {
      "name": "Pre-Dinner Dance for Your Taste Buds",
@@ -4500,6 +4985,11 @@
   },
   "10000113": {
    "name": "Ifa",
+   "tal": {
+    "normal": "Rite of Dispelling Winds",
+    "skill": "Airborne Disease Prevention",
+    "burst": "Compound Sedation Field"
+   },
    "c": [
     {
      "name": "Vitiferous Elixir's Concoction",
@@ -4529,6 +5019,11 @@
   },
   "10000114": {
    "name": "Skirk",
+   "tal": {
+    "normal": "Havoc: Sunder",
+    "skill": "Havoc: Warp",
+    "burst": "Havoc: Ruin"
+   },
    "c": [
     {
      "name": "Far to Fall",
@@ -4558,6 +5053,11 @@
   },
   "10000115": {
    "name": "Dahlia",
+   "tal": {
+    "normal": "Favonius Bladework - Ritual",
+    "skill": "Immersive Ordinance",
+    "burst": "Radiant Psalter"
+   },
    "c": [
     {
      "name": "Infallible Procession",
@@ -4587,6 +5087,11 @@
   },
   "10000116": {
    "name": "Ineffa",
+   "tal": {
+    "normal": "Cyclonic Duster",
+    "skill": "Cleaning Mode: Carrier Frequency",
+    "burst": "Supreme Instruction: Cyclonic Exterminator"
+   },
    "c": [
     {
      "name": "Rectifying Processor",
@@ -4616,6 +5121,11 @@
   },
   "10000119": {
    "name": "Lauma",
+   "tal": {
+    "normal": "Peregrination of Linnunrata",
+    "skill": "Runo: Dawnless Rest of Karsikko",
+    "burst": "Runo: All Hearts Become the Beating Moon"
+   },
    "c": [
     {
      "name": "\"O Lips, Weave Me Songs and Psalms\"",
@@ -4645,6 +5155,11 @@
   },
   "10000120": {
    "name": "Flins",
+   "tal": {
+    "normal": "Pocztowy Demonspear",
+    "skill": "Ancient Rite: Arcane Light",
+    "burst": "Ancient Ritual: Cometh the Night"
+   },
    "c": [
     {
      "name": "Part the Veil of Snow",
@@ -4674,6 +5189,11 @@
   },
   "10000121": {
    "name": "Aino",
+   "tal": {
+    "normal": "Bish-Bash-Bosh Repair",
+    "skill": "Musecatcher",
+    "burst": "Precision Hydronic Cooler"
+   },
    "c": [
     {
      "name": "The Theory of Ash—Field Equilibrium",
@@ -4703,6 +5223,11 @@
   },
   "10000122": {
    "name": "Nefer",
+   "tal": {
+    "normal": "Striking Serpent",
+    "skill": "Senet Strategy: Dance of a Thousand Nights",
+    "burst": "Sacred Vow: True Eye's Phantasm"
+   },
    "c": [
     {
      "name": "Planning Breeds Success",
@@ -4732,6 +5257,11 @@
   },
   "10000123": {
    "name": "Durin",
+   "tal": {
+    "normal": "Radiant Wingslash",
+    "skill": "Binary Form: Convergence and Division",
+    "burst": "Principle of Purity: As the Light Shifts"
+   },
    "c": [
     {
      "name": "Adamah's Redemption",
@@ -4761,6 +5291,11 @@
   },
   "10000124": {
    "name": "Jahoda",
+   "tal": {
+    "normal": "Strike While the Arrow's Hot",
+    "skill": "Savvy Strategy: Splitting the Spoils",
+    "burst": "Hidden Aces: Seven Tools of the Hunter"
+   },
    "c": [
     {
      "name": "One More Flask!",
@@ -4790,6 +5325,11 @@
   },
   "10000125": {
    "name": "Columbina",
+   "tal": {
+    "normal": "Moondew Cascade",
+    "skill": "Eternal Tides",
+    "burst": "Moonlit Melancholy"
+   },
    "c": [
     {
      "name": "Radiance Over Blossoms and Peaks",
@@ -4819,6 +5359,11 @@
   },
   "10000126": {
    "name": "Zibai",
+   "tal": {
+    "normal": "Golden Blade's Petaled Touch",
+    "skill": "Heaven and Earth Made Manifest",
+    "burst": "Tri-Sphere Eminence"
+   },
    "c": [
     {
      "name": "Burst Forth With Vigor, But Enter in Silence",
@@ -4848,6 +5393,11 @@
   },
   "10000127": {
    "name": "Illuga",
+   "tal": {
+    "normal": "Oathkeeper's Spear",
+    "skill": "Dawnbearing Songbird",
+    "burst": "Shadowless Reflection"
+   },
    "c": [
     {
      "name": "Vigilant Sentinel",
@@ -4877,6 +5427,11 @@
   },
   "10000128": {
    "name": "Varka",
+   "tal": {
+    "normal": "Favonius Bladework: Dancing Radiance",
+    "skill": "Windbound Execution",
+    "burst": "Northwind Avatar"
+   },
    "c": [
     {
      "name": "\"Come, Friend, Let Us Dance Beneath the Moon's Soft Glow\"",
@@ -4906,6 +5461,11 @@
   },
   "10000129": {
    "name": "Lohen",
+   "tal": {
+    "normal": "Spear of Favonius — Broken Oath",
+    "skill": "Unforeseen Strike",
+    "burst": "Manifest Judgment"
+   },
    "c": [
     {
      "name": "O Breezes, That So Oft Bear Sorrowful Lament",
@@ -4935,6 +5495,11 @@
   },
   "10000130": {
    "name": "Linnea",
+   "tal": {
+    "normal": "Capture Protocol",
+    "skill": "Countermeasure: Lumi's Battle Cry!",
+    "burst": "Memo: Survival Guide in Extreme Conditions"
+   },
    "c": [
     {
      "name": "Provisional Classification",
@@ -4964,6 +5529,11 @@
   },
   "10000131": {
    "name": "Nicole",
+   "tal": {
+    "normal": "Allegoria",
+    "skill": "Revelation: Uncreated Light",
+    "burst": "Revelation: Ladder of Divine Ascent"
+   },
    "c": [
     {
      "name": "\"Do Not Be Afraid, Child Who Is Loved\"",
@@ -4993,6 +5563,11 @@
   },
   "10000132": {
    "name": "Prune",
+   "tal": {
+    "normal": "Badaboom! Hexbuster Hammer",
+    "skill": "Ring-A-Ding-Ding! Hexhunter Chime",
+    "burst": "The Bell Tolls! The Hunt Is On!"
+   },
    "c": [
     {
      "name": "With a Vow to Rescue, the Journey Begins",
@@ -5022,6 +5597,11 @@
   },
   "10000133": {
    "name": "Sandrone",
+   "tal": {
+    "normal": "Formule Phenomenale: Self-Evident Proposition",
+    "skill": "Formule Phenomenale: Differential Analysis",
+    "burst": "Formule Phenomenale: Q.E.D."
+   },
    "c": [
     {
      "name": "Morrow After the Golden Dusk",
@@ -5051,6 +5631,11 @@
   },
   "10000136": {
    "name": "Mitya",
+   "tal": {
+    "normal": "Chain Reaction",
+    "skill": "Principle: Variable Detection",
+    "burst": "Analysis: Gradient Theory"
+   },
    "c": [
     {
      "name": "The Observer Seeking What Is Missing",
@@ -5080,6 +5665,11 @@
   },
   "10000137": {
    "name": "Valeriy",
+   "tal": {
+    "normal": "Guard Tactics: Sword and Shield",
+    "skill": "Active Defense: Bastion Charge",
+    "burst": "Focused Fire: Lightning Salvo"
+   },
    "c": [
     {
      "name": "The Cadence of Suppressive Fire",
@@ -5109,6 +5699,11 @@
   },
   "10000140": {
    "name": "Vodyanitsa",
+   "tal": {
+    "normal": "Psyshkhwe Arietta",
+    "skill": "Rechitativ: Sonorous Dawn",
+    "burst": "Koda: Sink With Thee"
+   },
    "c": [
     {
      "name": "Waters in Full Splendor",
@@ -5138,6 +5733,11 @@
   },
   "10000143": {
    "name": "Vesna",
+   "tal": {
+    "normal": "Vila Blade Dance",
+    "skill": "The Art of Victory",
+    "burst": "For the Tsaritsa!"
+   },
    "c": [
     {
      "name": "Winter's Farewell Feast",
@@ -5167,6 +5767,11 @@
   },
   "10000147": {
    "name": "Danica",
+   "tal": {
+    "normal": "Canon of Cleanliness",
+    "skill": "Scouring Anchor",
+    "burst": "Rite to Cleanse the World"
+   },
    "c": [
     {
      "name": "Service in the Frozen Palace",
@@ -5196,6 +5801,11 @@
   },
   "10000148": {
    "name": "Alyosha",
+   "tal": {
+    "normal": "Skirmishing Spear",
+    "skill": "Thunderbolt Strike",
+    "burst": "Hunter's Advance"
+   },
    "c": [
     {
      "name": "Frostvale Thunderclap",
@@ -5225,6 +5835,11 @@
   },
   "10000150": {
    "name": "Odette",
+   "tal": {
+    "normal": "Snow Swan Variation",
+    "skill": "Adagio: Phantom Night Dancers",
+    "burst": "Presto: Bluebird Finale"
+   },
    "c": [
     {
      "name": "\"On This Danceless Morn, She Gazes at Her Reflection\"",
@@ -5254,6 +5869,11 @@
   },
   "10000005-pyro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Blaze",
+    "skill": "Flowfire Blade",
+    "burst": "Plains Scorcher"
+   },
    "c": [
     {
      "name": "Starfire's Flowing Light",
@@ -5283,6 +5903,11 @@
   },
   "10000005-hydro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Stream",
+    "skill": "Aquacrest Saber",
+    "burst": "Rising Waters"
+   },
    "c": [
     {
      "name": "Swelling Lake",
@@ -5312,6 +5937,11 @@
   },
   "10000005-anemo": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Ironwind",
+    "skill": "Palm Vortex",
+    "burst": "Gust Surge"
+   },
    "c": [
     {
      "name": "Raging Vortex",
@@ -5341,6 +5971,11 @@
   },
   "10000005-cryo": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Frostglint",
+    "skill": "Ice Fog Piercer",
+    "burst": "Frostbound Javelin"
+   },
    "c": [
     {
      "name": "Somber Freeze",
@@ -5370,6 +6005,11 @@
   },
   "10000005-geo": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Rockblade",
+    "skill": "Starfell Sword",
+    "burst": "Wake of Earth"
+   },
    "c": [
     {
      "name": "Invincible Stonewall",
@@ -5399,6 +6039,11 @@
   },
   "10000005-electro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Thundershock",
+    "skill": "Lightning Blade",
+    "burst": "Bellowing Thunder"
+   },
    "c": [
     {
      "name": "Spring Thunder of Fertility",
@@ -5428,6 +6073,11 @@
   },
   "10000005-dendro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Fieldcleaver",
+    "skill": "Razorgrass Blade",
+    "burst": "Surgent Manifestation"
+   },
    "c": [
     {
      "name": "Symbiotic Creeper",
@@ -5457,6 +6107,11 @@
   },
   "10000007-pyro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Blaze",
+    "skill": "Flowfire Blade",
+    "burst": "Plains Scorcher"
+   },
    "c": [
     {
      "name": "Starfire's Flowing Light",
@@ -5486,6 +6141,11 @@
   },
   "10000007-hydro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Stream",
+    "skill": "Aquacrest Saber",
+    "burst": "Rising Waters"
+   },
    "c": [
     {
      "name": "Swelling Lake",
@@ -5515,6 +6175,11 @@
   },
   "10000007-anemo": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Ironwind",
+    "skill": "Palm Vortex",
+    "burst": "Gust Surge"
+   },
    "c": [
     {
      "name": "Raging Vortex",
@@ -5544,6 +6209,11 @@
   },
   "10000007-cryo": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Frostglint",
+    "skill": "Ice Fog Piercer",
+    "burst": "Frostbound Javelin"
+   },
    "c": [
     {
      "name": "Somber Freeze",
@@ -5573,6 +6243,11 @@
   },
   "10000007-geo": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Rockblade",
+    "skill": "Starfell Sword",
+    "burst": "Wake of Earth"
+   },
    "c": [
     {
      "name": "Invincible Stonewall",
@@ -5602,6 +6277,11 @@
   },
   "10000007-electro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Thundershock",
+    "skill": "Lightning Blade",
+    "burst": "Bellowing Thunder"
+   },
    "c": [
     {
      "name": "Spring Thunder of Fertility",
@@ -5631,6 +6311,11 @@
   },
   "10000007-dendro": {
    "name": "Traveler",
+   "tal": {
+    "normal": "Foreign Fieldcleaver",
+    "skill": "Razorgrass Blade",
+    "burst": "Surgent Manifestation"
+   },
    "c": [
     {
      "name": "Symbiotic Creeper",
@@ -5655,6 +6340,40 @@
     {
      "name": "Withering Aggregation",
      "text": "The Dendro DMG Bonus of the character under the effect of Overflowing Lotuslight as created by the Lea Lotus Lamp is increased by 12%. If the Lamp has experienced a Lotuslight Transfiguration previously, the character will also gain 12% DMG Bonus for the corresponding element."
+    }
+   ]
+  },
+  "10000149": {
+   "name": "Anastasya",
+   "tal": {
+    "normal": "The Dawn Beyond the Everwinter",
+    "skill": "Polestar's Divine Judgment",
+    "burst": "To the New World"
+   },
+   "c": [
+    {
+     "name": "To Years Past, To Hearts Still Alight",
+     "text": "The Ascension Passive The Radiant Reign of Night is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.\nAdditionally, when a character is Sealed, the equal division of Accolades will not cause the sharing characters' Accolades to be dispelled. When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses."
+    },
+    {
+     "name": "To Winter, All Who Taste Its Bite",
+     "text": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by all nearby party members is increased by 50% for 30s;\n·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill Palestar Edict: Doom is increased to 130% of the original for 15s.\n\nAdditionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 5%."
+    },
+    {
+     "name": "To White Nights, Set Our Grief Afire",
+     "text": "Increases the Level of the Elemental Burst To the New World by 3.\nMaximum upgrade level is 15."
+    },
+    {
+     "name": "To Tyrants, Sing The Rebel's Choir",
+     "text": "Enhances Accolades, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values."
+    },
+    {
+     "name": "March On, Till Rot's Last Ember Dies",
+     "text": "Increases the Level of Polestar's Divine Judgment by 3.\nMaximum upgrade level is 15."
+    },
+    {
+     "name": "Look Up, a Dawn Unstained Shall Rise",
+     "text": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The next time another character is switched onto the field, an effect equivalent to Palestar Edict: Triumph will be triggered, dealing 200% of its original DMG. Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%;\n·Honor: The next time the Elemental Skill is tapped, an effect equivalent to the third attack of Palestar Edict: Doom will be triggered, dealing 250% of its original DMG. If the other party members are not Sealed, Anastasya is considered to possess the Accolades of all party members for this attack. The above effects are removed when other party members' Sealed status ends. Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is Elevated by 20%.\n\nThe above effects last for 30s and can be triggered once every 15s."
     }
    ]
   }
