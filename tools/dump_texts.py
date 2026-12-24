@@ -57,10 +57,12 @@ for a in vals(get('/reliquary')):
 
 for c in vals(get('/avatar')):
     cid = str(c['id'])
-    if c.get('beta') or cid in out['cons']: continue
+    if c.get('beta') or (cid in out['cons'] and 'tal' in out['cons'][cid]): continue
     try:
         d = get(f'/avatar/{cid}'); cs = ordered(d.get('constellation') or {})[:6]
-        if cs: out['cons'][cid] = {'name': d.get('name'), 'c': [{'name': x.get('name', ''), 'text': clean(x.get('description'))} for x in cs]}
+        t = d.get('talent') or {}; burst = next((k for k in t if (t[k] or {}).get('type') == 1), '3')
+        tal = {'normal': (t.get('0') or {}).get('name', ''), 'skill': (t.get('1') or {}).get('name', ''), 'burst': (t.get(burst) or {}).get('name', '')}
+        if cs: out['cons'][cid] = {'name': d.get('name'), 'tal': tal, 'c': [{'name': x.get('name', ''), 'text': clean(x.get('description'))} for x in cs]}
         time.sleep(.15)
     except Exception as e: print('avatar', cid, e)
 
