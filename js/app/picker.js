@@ -158,6 +158,7 @@
     if (holder && nm && path !== 'char') {
       if (path.startsWith('weapons.')) { holder.name = nm; if (rarity) holder.rarity = +rarity; }
       else if (path.startsWith('art.') || path.startsWith('teams.') || path.startsWith('syn.')) holder.name = nm;
+      else if (path === 'gear.img') { if (/[\u0600-\u06FF]/.test(nm)) b.nameAr = b.nameAr || nm; else b.nameEn = b.nameEn || nm; if (rarity) b.gear.rarity = +rarity; }
     }
     close(); BM.select(null); BM.changed(true); BM.adjust(path, true);
   }

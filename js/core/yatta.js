@@ -222,6 +222,45 @@ BM.yatta = (() => {
     return out;
   }
 
-  return { materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  /* ---------- نصوص اللعبة: نشيل رموز التلوين والروابط ---------- */
+  const clean = t => String(t || '').replace(/\\n/g, '\n').replace(/<\/?[a-z][^>]*>/gi, '').replace(/\{LINK#[^}]*\}|\{\/LINK\}/g, '')
+    .replace(/\{[A-Z_]+#([^}]*)\}/g, '$1').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  /* الكونستليشن: الست بأسمائها وشرحها الإنجليزي وأيقوناتها */
+  async function constellations(it) {
+    const d = await avatarDetail(it.id), cs = d.constellation || d.constellations || {};
+    const list = (Array.isArray(cs) ? cs : Object.keys(cs).sort().map(k => cs[k])).filter(Boolean).slice(0, 6);
+    if (!list.length) throw new Error('ما لقيت كونستليشن لهالشخصية');
+    return Promise.all(list.map(async x => {
+      let img = ''; try { const im = x.icon && await getImage(talentUrl(x.icon)); if (im) img = render(im, 'talent', { element: it.element }); } catch (e) {}
+      return { name: x.name || '', text: clean(x.description), img };
+    }));
+  }
+  const PROP = { FIGHT_PROP_CRITICAL_HURT: 'CRIT DMG', FIGHT_PROP_CRITICAL: 'CRIT Rate', FIGHT_PROP_ATTACK_PERCENT: 'ATK%', FIGHT_PROP_HP_PERCENT: 'HP%',
+    FIGHT_PROP_DEFENSE_PERCENT: 'DEF%', FIGHT_PROP_CHARGE_EFFICIENCY: 'Energy Recharge', FIGHT_PROP_ELEMENT_MASTERY: 'Elemental Mastery', FIGHT_PROP_PHYSICAL_ADD_HURT: 'Physical DMG' };
+  /* السلاح: التأثير، الستات الثانوي، وموارد الصعود */
+  async function weaponInfo(it) {
+    const d = await getJSON(`/weapon/${it.id}`, 24);
+    const aff = d.affix ? Object.values(d.affix)[0] : null;
+    const up = aff && aff.upgrade ? (Array.isArray(aff.upgrade) ? aff.upgrade : Object.keys(aff.upgrade).sort().map(k => aff.upgrade[k])) : [];
+    const props = (d.upgrade && d.upgrade.prop) || [];
+    const sub = props.find(p => p && p.propType && p.propType !== 'FIGHT_PROP_BASE_ATTACK');
+    const m = {}; const promo = (d.upgrade && d.upgrade.promote) || [];
+    (Array.isArray(promo) ? promo : Object.values(promo)).forEach(p => p && add(m, ids(p.costItems)));
+    const rows = await Promise.all(Object.entries(m).map(async ([id, n]) => Object.assign({ id, n }, await itemMeta(id, d))));
+    // ترتيب: مواد السلاح، بعدها مواد الأعداء، كل وحدة من الأقل ندرة
+    rows.sort((a, b) => (a.id.startsWith('114') ? 0 : 1) - (b.id.startsWith('114') ? 0 : 1) || (+a.id) - (+b.id));
+    const img = await sourceImage(it);
+    return { name: d.name || it.en, rarity: +d.rank || it.rarity, passive: aff ? aff.name || '' : '', text: clean(up[0] || ''), sub: sub ? (PROP[sub.propType] || sub.propType.replace('FIGHT_PROP_', '')) : '',
+      img: img ? render(img, 'transparent') : '', mats: rows };
+  }
+  /* سيت الآرتيفاكت: بونص القطعتين والأربع */
+  async function artifactInfo(it) {
+    const d = await getJSON(`/reliquary/${it.id}`, 24);
+    const af = d.affixList ? (Array.isArray(d.affixList) ? d.affixList : Object.keys(d.affixList).sort().map(k => d.affixList[k])) : [];
+    const img = await sourceImage(it);
+    return { name: d.name || it.en, rarity: Math.max(...(d.levelList || [it.rarity || 5])), p2: clean(af[0] || ''), p4: clean(af[1] || ''), one: af.length === 1, img: img ? render(img, 'transparent') : '' };
+  }
+
+  return { constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();

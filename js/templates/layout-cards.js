@@ -2,6 +2,8 @@
 BM.layouts.cards = function (A, skin) {
   if (A.b.kind === 'mats') return BM.layouts.mats(A, skin);
   if (A.b.kind === 'syn') return BM.layouts.syn(A, skin);
+  if (A.b.kind === 'cons') return BM.layouts.cons(A, skin);
+  if (A.b.kind === 'weapon' || A.b.kind === 'arti') return BM.layouts.gear(A, skin);
   BM.layouts.head(A, skin);
   BM.layouts.buildBody(A, skin);
 };
@@ -191,7 +193,7 @@ BM.layouts.weaponGeom = b => {
   return { S, rowH, rows, panelH, dy: panelH - 250, extra };
 };
 BM.layouts.teamsExtra = b => Math.max(0, (b.teams || []).length - 2) * 88;
-BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : b.kind === 'syn' ? BM.layouts.synGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
+BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : b.kind === 'syn' ? BM.layouts.synGeom(b).H : b.kind === 'cons' ? BM.layouts.consGeom(b).H : (b.kind === 'weapon' || b.kind === 'arti') ? BM.layouts.gearGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
 
 /* ---------- التبليد: موارد التلفيل + موارد التالينت ---------- */
 BM.layouts.MATS_COLS = 6;
@@ -264,6 +266,142 @@ BM.layouts.syn = function (A, skin) {
       c.fillStyle = LIGHT; const NL = A.layout(it.name || '', colW - 10, 24, 15, 700, 2); A.lines(NL, cx, yy + S + 32, 'center', colW - 8);
     });
   });
+  A.effects('front');
+  BM.layouts.footer(A, G.footOff);
+};
+
+
+/* ---------- أدوات النصوص الطويلة (شرح الكونسات والأسلحة والآرتيفاكت) ---------- */
+BM.layouts._mc = null;
+/* يقسم الفقرة لأسطر حسب العرض. نستخدم كانفس مخفي عشان نحسب الطول قبل الرسم */
+BM.layouts.para = (b, text, maxW, size, weight = 400) => {
+  const F = BM.fonts[b.font] || BM.fonts.times, c = BM.layouts._mc || (BM.layouts._mc = document.createElement('canvas').getContext('2d'));
+  c.font = `${Math.min(weight, F.maxW || 900)} ${size}px ${F.body}`;
+  const out = [];
+  String(text || '').split('\n').forEach(par => {
+    const words = par.split(/\s+/).filter(Boolean); let line = '';
+    if (!words.length) { if (out.length) out.push(''); return; }
+    for (const w of words) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; }
+    if (line) out.push(line);
+  });
+  while (out.length && !out[out.length - 1]) out.pop();
+  return out;
+};
+/* يرسم الأسطر من اليمين (أو من اليسار لو النص إنجليزي) */
+BM.layouts.drawPara = (A, lines, xR, xL, y, size, lh, col, weight = 400) => {
+  const { c } = A; c.fillStyle = col; A.font(weight, size);
+  const ar = lines.some(l => BM.u.isAr(l));
+  lines.forEach((l, i) => A.text(l, ar ? xR : xL, y + i * lh, ar ? 'right' : 'left'));
+};
+
+/* ---------- الكونستليشن: الشخصية فوق، وتحت الست كونسات بشرحها ---------- */
+BM.layouts.CONS = { icon: 92, tw: 780, fs: 23, lh: 34 };
+BM.layouts.consGeom = b => {
+  const K = BM.layouts.CONS, items = ((b.cons || {}).items || []);
+  let y = 390 + 54 + 18;
+  const rows = items.map(it => {
+    const lines = BM.layouts.para(b, it.text || '', K.tw, K.fs);
+    const h = Math.max(K.icon + 36, 46 + Math.max(1, lines.length) * K.lh + 14); const r = { y, h, lines }; y += h; return r;
+  });
+  const end = y + 10;
+  return { rows, panelH: end - 390, H: end + 100, footOff: end + 61 - 1311 };
+};
+BM.layouts.cons = function (A, skin) {
+  const { c, b, t, hexA } = A, LIGHT = '#fff3e2', K = BM.layouts.CONS, G = BM.layouts.consGeom(b), items = (b.cons || {}).items || [];
+  BM.layouts.head(A, skin);
+  skin.panel(A, 40, 390, 1000, G.panelH, 'الكونستليشن', 'Constellations');
+  items.forEach((it, i) => {
+    const { y, h, lines } = G.rows[i], ix = 960, iy = y + 8 + K.icon / 2;
+    if (it.star) { A.rr(56, y + 2, 968, h - 4, 18); c.fillStyle = hexA(t.acc, .12); c.fill(); c.strokeStyle = hexA(t.acc, .5); c.lineWidth = 1.5; c.stroke(); }
+    else if (i) { c.fillStyle = hexA(t.light, .12); c.fillRect(80, y, 920, 1.5); }
+    // الأيقونة بدائرة، وتحتها رقم الكونس
+    c.save(); c.beginPath(); c.arc(ix, iy, K.icon / 2 + 4, 0, 7); c.fillStyle = hexA(t.bg, .9); c.fill(); c.strokeStyle = t.acc; c.lineWidth = 3; c.stroke(); c.restore();
+    A.img(`cons.items.${i}.img`, { x: ix - K.icon / 2, y: iy - K.icon / 2, w: K.icon, h: K.icon, fit: 'contain', shape: 'circle', label: 'C' + (i + 1), ph: () => A.glyph(ix, iy, 20, hexA(t.light, .35)) });
+    A.rr(ix - 30, iy + K.icon / 2 - 10, 60, 28, 14); c.fillStyle = t.acc; c.fill();
+    c.fillStyle = '#111'; A.font(800, 19); c.textBaseline = 'middle'; A.text('C' + (i + 1), ix, iy + K.icon / 2 + 4); c.textBaseline = 'alphabetic';
+    // الاسم + شارة "يستاهل"
+    const xR = ix - K.icon / 2 - 34;
+    c.fillStyle = it.star ? t.acc : LIGHT; A.font(800, 27); const nm = it.name || 'C' + (i + 1); A.text(nm, xR, y + 38, BM.u.isAr(nm) ? 'right' : 'right', 600);
+    if (it.star) { A.font(800, 26); const nw = Math.min(600, c.measureText(nm).width), bx = xR - nw - 16; A.font(800, 18); const bw = c.measureText('يستاهل ★').width + 24;
+      A.rr(bx - bw, y + 16, bw, 30, 15); c.fillStyle = t.acc; c.fill(); c.fillStyle = '#111'; c.textBaseline = 'middle'; A.text('يستاهل ★', bx - bw / 2, y + 32); c.textBaseline = 'alphabetic'; }
+    BM.layouts.drawPara(A, lines.length ? lines : ['—'], xR, xR - K.tw, y + 46 + K.lh - 8, K.fs, K.lh, hexA(LIGHT, .88));
+  });
+  A.effects('front');
+  BM.layouts.footer(A, G.footOff);
+};
+
+/* ---------- السلاح والآرتيفاكت: صورة كبيرة بالنص، الاسم، وتحت الشرح ---------- */
+BM.layouts.GEAR = { tw: 900, fs: 24, lh: 36 };
+BM.layouts.gearGeom = b => {
+  const K = BM.layouts.GEAR, g = b.gear || {}, W = b.kind === 'weapon';
+  const panels = [];
+  const txt = (title, en, text) => { const lines = BM.layouts.para(b, text || '', K.tw, K.fs); panels.push({ title, en, lines, h: 54 + 26 + Math.max(1, lines.length) * K.lh + 16 }); };
+  if (W) txt(g.passive || 'التأثير', 'Passive', g.text);
+  else if (g.one) txt('قطعة واحدة', '1-Piece', g.p2);
+  else { txt('عند وضع قطعتين', '2-Piece', g.p2); txt('عند وضع 4 قطع', '4-Piece', g.p4); }
+  let y = W ? (b.nameAr ? 840 : 790) : (b.nameAr ? 690 : 640);
+  panels.forEach(p => { p.y = y; y += p.h + 18; });
+  let mats = null;
+  if (W && (g.mats || []).length) { const rows = Math.ceil(g.mats.length / 6); mats = { y, h: 54 + 26 + rows * 166 }; y += mats.h + 18; }
+  const end = y - 18;
+  return { panels, mats, H: end + 100, footOff: end + 61 - 1311 };
+};
+BM.layouts.gear = function (A, skin) {
+  const { c, b, t, hexA } = A, LIGHT = '#fff3e2', g = b.gear || {}, W = b.kind === 'weapon', G = BM.layouts.gearGeom(b), K = BM.layouts.GEAR;
+  A.background(skin.bg); A.effects('back');
+  const RANK = Object.assign({ 1: ['#5b5f66', '#8d929a'], 2: ['#3f6b4e', '#6aa27a'] }, skin.rarity), rc = RANK[+g.rarity || 5] || RANK[5];
+  // إطار دائري كبير بلون الندرة
+  const cx = 540, cy = 250, R = 190;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30;
+  c.beginPath(); c.arc(cx, cy, R, 0, 7); let gr = c.createRadialGradient(cx, cy - 40, 20, cx, cy, R); gr.addColorStop(0, hexA(rc[1], .55)); gr.addColorStop(1, '#0a0b0d'); c.fillStyle = gr; c.fill(); c.restore();
+  c.beginPath(); c.arc(cx, cy, R, 0, 7); c.strokeStyle = t.acc; c.lineWidth = 4; c.stroke();
+  c.beginPath(); c.arc(cx, cy, R - 14, 0, 7); c.strokeStyle = hexA(t.acc, .4); c.lineWidth = 1.5; c.setLineDash([3, 9]); c.stroke(); c.setLineDash([]);
+  [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2 - Math.PI / 2; A.spark(cx + Math.cos(a) * (R + 22), cy + Math.sin(a) * (R + 22), 9, t.acc); });
+  A.img('gear.img', { x: cx - 150, y: cy - 150, w: 300, h: 300, fit: 'contain', shape: 'none', label: W ? 'صورة السلاح' : 'صورة الآرتيفاكت',
+    ph: () => { c.fillStyle = hexA(t.light, .55); A.font(700, 24); A.text('اضغط هنا للصورة', cx, cy + 8); } });
+  // الاسم
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 16;
+  const nAr = b.nameAr, nEn = b.nameEn || (W ? 'Weapon' : 'Artifact Set');
+  let ny = 512;
+  if (nAr) { c.fillStyle = '#fffaf0'; A.fit(nAr, 700, 58, 32, 960); A.text(nAr, 540, ny); ny += 50; }
+  c.fillStyle = nAr ? t.light : '#fffaf0'; A.fit(nEn, 700, nAr ? 38 : 56, 26, 960, true); A.text(nEn, 540, ny); c.restore();
+  const n = +g.rarity || 5, sg = 40; for (let i = 0; i < n; i++) A.star(540 - (n - 1) * sg / 2 + i * sg, ny + 40, 16, '#ffd257');
+  const pills = W ? [g.wtype, g.lv, g.ref].filter(Boolean) : [];
+  if (pills.length) {
+    A.font(700, 22); const pw = pills.map(p => c.measureText(p).width + 40), gap = 12, tot = pw.reduce((a, v) => a + v, 0) + gap * (pills.length - 1);
+    let px = 540 + tot / 2; pills.forEach((p, i) => { skin.pill(A, px - pw[i], ny + 66, pw[i], 42); c.fillStyle = '#fff6ea'; c.textBaseline = 'middle'; A.font(700, 22); A.text(p, px - pw[i] / 2, ny + 88); c.textBaseline = 'alphabetic'; px -= pw[i] + gap; });
+  }
+  // شريط الستات (السلاح)
+  if (W) {
+    const sy = b.nameAr ? 750 : 700; c.save(); c.translate(0, sy - 700);
+    A.rr(40, 700, 1000, 70, 16); c.fillStyle = hexA(t.bg, .8); c.fill(); c.strokeStyle = hexA(t.acc, .6); c.lineWidth = 2; c.stroke();
+    c.fillStyle = t.acc; c.fillRect(60, 700, 960, 3);
+    c.textBaseline = 'middle';
+    c.fillStyle = hexA(LIGHT, .7); A.font(700, 22); A.text('Base ATK', 1010, 736, 'right'); A.font(700, 22); const bw = c.measureText('Base ATK').width;
+    c.fillStyle = LIGHT; A.font(800, 34); A.text(g.atk || '—', 1010 - bw - 16, 737, 'right');
+    const sl = g.sub || 'Sub Stat'; c.fillStyle = hexA(LIGHT, .7); A.font(700, 22); A.text(sl, 70, 736, 'left'); const sw = c.measureText(sl).width;
+    c.fillStyle = LIGHT; A.font(800, 34); A.text(g.subVal || '—', 70 + sw + 16, 737, 'left');
+    c.textBaseline = 'alphabetic'; c.restore();
+  }
+  // الشرح
+  G.panels.forEach(p => {
+    skin.panel(A, 40, p.y, 1000, p.h, p.title, p.en);
+    BM.layouts.drawPara(A, p.lines.length ? p.lines : ['اكتب الشرح من تبويب البيانات'], 1000, 80, p.y + 54 + 26 + K.lh - 10, K.fs, K.lh, hexA(LIGHT, p.lines.length ? .92 : .5));
+  });
+  // موارد التطوير (السلاح)
+  if (G.mats) {
+    skin.panel(A, 40, G.mats.y, 1000, G.mats.h, 'الموارد المطلوبة لتطوير السلاح', 'Ascension');
+    const list = g.mats, cols = 6, colW = 160, S = 104;
+    list.forEach((it, i) => {
+      const row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, list.length - row * cols);
+      const mx = 1020 - colW / 2 - col * colW - (cols - inRow) * colW / 2, x = mx - S / 2, yy = G.mats.y + 54 + 26 + row * 166;
+      const r2 = RANK[it.rarity] || RANK[1];
+      A.rr(x, yy, S, S, 16); const g2 = c.createLinearGradient(x, yy, x, yy + S); g2.addColorStop(0, r2[0]); g2.addColorStop(1, r2[1]); c.fillStyle = g2; c.fill();
+      A.img(`gear.mats.${i}.img`, { x: x + 6, y: yy + 6, w: S - 12, h: S - 12, label: it.name || 'مادة', ph: () => A.glyph(mx, yy + S / 2, S * .16, 'rgba(255,255,255,.3)') });
+      A.rr(x, yy, S, S, 16); c.strokeStyle = hexA(t.light, .35); c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = LIGHT; A.font(700, 26); A.text(it.n || '—', mx, yy + S + 38, 'center', colW - 8);
+    });
+  }
   A.effects('front');
   BM.layouts.footer(A, G.footOff);
 };

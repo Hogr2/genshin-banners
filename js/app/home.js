@@ -79,14 +79,30 @@
   $('hq').addEventListener('input', drawHome);
 
   /* التبديل بين البنرات والتبليد. ينحفظ آخر اختيار */
-  try { const hk = localStorage.getItem('gi-home-kind'); BM.homeKind = ['mats', 'syn'].includes(hk) ? hk : 'build'; } catch (e) { BM.homeKind = 'build'; }
-  const kindOf = it => (it && ['mats', 'syn'].includes(it.kind)) ? it.kind : 'build';
-  document.querySelectorAll('[data-hk]').forEach(btn => btn.addEventListener('click', () => {
-    if (BM.homeKind === btn.dataset.hk) return;
-    BM.homeKind = btn.dataset.hk; try { localStorage.setItem('gi-home-kind', BM.homeKind); } catch (e) {}
+  try { const hk = localStorage.getItem('gi-home-kind'); BM.homeKind = BM.KINDS.includes(hk) ? hk : 'build'; } catch (e) { BM.homeKind = 'build'; }
+  const kindOf = it => (it && BM.KINDS.includes(it.kind)) ? it.kind : 'build';
+  /* زرّين: فوق الشخصيات/العتاد، وتحت الأقسام حسب الاختيار */
+  const GROUPS = { char: [['build', 'البنرات'], ['syn', 'ش'], ['mats', 'التبليد'], ['cons', 'الكونستليشن']], gear: [['weapon', 'الأسلحة'], ['arti', 'الآرتيفاكت']] };
+  const groupOf = k => GROUPS.gear.some(([x]) => x === k) ? 'gear' : 'char';
+  const NEWL = { build: 'بنر جديد', syn: 'ش جديد', mats: 'تبليد جديد', cons: 'كونستليشن جديد', weapon: 'سلاح جديد', arti: 'آرتيفاكت جديد' };
+  const lastIn = {}; try { Object.assign(lastIn, JSON.parse(localStorage.getItem('gi-home-last') || '{}')); } catch (e) {}
+  function drawSeg() {
+    const G = groupOf(BM.homeKind);
+    document.querySelectorAll('[data-hg]').forEach(x => x.setAttribute('aria-selected', x.dataset.hg === G));
+    $('ksub').innerHTML = GROUPS[G].map(([k, l]) => `<button role="tab" data-hk="${k}" aria-selected="${k === BM.homeKind}">${l}</button>`).join('');
+  }
+  function setKind(k) {
+    if (BM.homeKind === k) return;
+    BM.homeKind = k; lastIn[groupOf(k)] = k;
+    try { localStorage.setItem('gi-home-kind', k); localStorage.setItem('gi-home-last', JSON.stringify(lastIn)); } catch (e) {}
     const g = $('grid'); g.classList.remove('swap'); void g.offsetWidth; g.classList.add('swap');
     drawHome();
-  }));
+  }
+  document.querySelector('.kgrp').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.hg) setKind(lastIn[b.dataset.hg] || GROUPS[b.dataset.hg][0][0]);
+    else if (b.dataset.hk) setKind(b.dataset.hk);
+  });
 
   const acc = el => (BM.elements[el] || BM.elements.geo).acc;
   function card(it, local, i = 0) {
@@ -105,28 +121,30 @@
   const normEn = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
   const TRAV = new Set(['aether', 'lumine', 'traveler', 'traveller']);
   async function drawCount(K) {
-    let chars; try { chars = await BM.yatta.list('character'); } catch (e) { $('hcount').hidden = true; return; }
+    const LK = K === 'weapon' ? 'weapon' : K === 'arti' ? 'artifact' : 'character', isChar = LK === 'character';
+    let chars; try { chars = await BM.yatta.list(LK); } catch (e) { $('hcount').hidden = true; return; }
     if (K !== BM.homeKind) return;
+    if (LK === 'weapon') chars = chars.filter(w => (w.rarity || 0) >= 3); // أسلحة 1 و2 نجوم ما نحسبها
     // الترافلر يتحسب شخصية وحدة
     const all = new Map(); chars.filter(c => !c.beta && !/manekin/i.test(c.en)).forEach(c => { /* مانيكن ومانيكينا شخصيات ميلياسترا، ما نسوي لها بنرات */ const k = TRAV.has(normEn(c.en)) ? 'traveler' : normEn(c.en); if (k && !all.has(k)) all.set(k, c); });
     const done = new Set(BM.sync.index.filter(it => kindOf(it) === K).map(it => TRAV.has(normEn(it.nameEn)) ? 'traveler' : normEn(it.nameEn)).filter(k => all.has(k)));
-    const word = K === 'mats' ? 'تبليد' : K === 'syn' ? 'ش' : 'بنر';
+    const word = isChar ? ({ mats: 'تبليد', syn: 'ش', cons: 'كونستليشن' }[K] || 'بنر') + ' ' : '', of = isChar ? 'شخصية' : LK === 'weapon' ? 'سلاح' : 'سيت آرتيفاكت';
     const beta = chars.filter(c => c.beta).length;
     $('hcount').title = beta ? `ما حسبنا ${beta} شخصية لسا ما نزلت (بيتا)` : '';
-    $('hcTxt').innerHTML = `سوينا <b>${done.size}</b> ${word} من أصل <b>${all.size}</b> شخصية`;
+    $('hcTxt').innerHTML = `سوينا <b>${done.size}</b> ${word}من أصل <b>${all.size}</b> ${of}`;
     $('hcBar').style.width = (all.size ? done.size / all.size * 100 : 0).toFixed(1) + '%';
     const names = await BM.yatta.names().catch(() => ({})), miss = [...all].filter(([k]) => !done.has(k)).map(([, c]) => c);
     miss.sort((a, b) => (b.rarity || 0) - (a.rarity || 0) || a.en.localeCompare(b.en));
-    $('hcMiss').innerHTML = miss.length ? `<p class="note">الباقي (${miss.length}):</p>` + miss.map(c => `<span class="chipf">${esc(TRAV.has(normEn(c.en)) ? 'الترافلر' : names[c.en] || c.en)}</span>`).join('') : '<p class="note">خلصنا كل الشخصيات 🎉</p>';
+    $('hcMiss').innerHTML = miss.length ? `<p class="note">الباقي (${miss.length}):</p>` + miss.map(c => `<span class="chipf">${esc(TRAV.has(normEn(c.en)) ? 'الترافلر' : names[c.en] || c.en)}</span>`).join('') : `<p class="note">خلصنا ${isChar ? 'كل الشخصيات' : 'الكل'} 🎉</p>`;
     $('hcount').hidden = false;
   }
   function drawHome() {
-    document.querySelectorAll('[data-hk]').forEach(x => x.setAttribute('aria-selected', x.dataset.hk === BM.homeKind));
+    drawSeg();
     const K = BM.homeKind, q = $('hq').value.trim().toLowerCase(), m = it => kindOf(it) === K && (!q || (it.nameAr || '').toLowerCase().includes(q) || (it.nameEn || '').toLowerCase().includes(q) || (it.creator || '').toLowerCase().includes(q));
     const shared = BM.sync.index.filter(m).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     const ids = new Set(BM.sync.index.map(x => x.id));
     const drafts = BM.sync.loaded ? Object.values(BM.store.banners).filter(b => !ids.has(b.id) && !b.shared && m(b)) : [];
-    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>${K === 'mats' ? 'تبليد جديد' : K === 'syn' ? 'ش جديد' : 'بنر جديد'}</b></button>` + shared.map((it, i) => card(it, false, i + 1)).join('');
+    $('grid').innerHTML = `<button class="bcard add" id="addNew"><span>+</span><b>${NEWL[K] || 'بنر جديد'}</b></button>` + shared.map((it, i) => card(it, false, i + 1)).join('');
     $('drafts').hidden = !drafts.length;
     $('dgrid').innerHTML = drafts.map((b, i) => card(b, true, i)).join('');
     $('log').innerHTML = BM.sync.log.slice(0, 40).map((l, i) => `<li style="--i:${i}"><b>${esc(l.user || '؟')}</b> ${ACT[l.action] || esc(l.action)} <span>${esc(l.name || '')}</span> <small>${esc(BM.ago(l.at))}</small></li>`).join('') || '<li class="note">ما فيه حركات للحين.</li>';

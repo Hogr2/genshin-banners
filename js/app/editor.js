@@ -6,11 +6,12 @@
   const F = (label, k, ph = '') => `<label class="f"><span>${label}</span><input data-k="${k}" value="${esc(val(k))}" placeholder="${esc(ph)}"></label>`;
   const S = (label, k, opts) => `<label class="f"><span>${label}</span><select data-k="${k}">${opts.map(([v, tx]) => `<option value="${esc(v)}" ${String(val(k)) === String(v) ? 'selected' : ''}>${esc(tx)}</option>`).join('')}</select></label>`;
   const R = (label, k, min, max, step) => `<label class="f"><span>${label}</span><input type="range" data-k="${k}" data-num min="${min}" max="${max}" step="${step}" value="${esc(val(k))}"></label>`;
+  const T = (label, k, ph = '', rows = 4) => `<label class="f"><span>${label}</span><textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph)}" dir="auto">${esc(val(k))}</textarea></label>`;
   const C = (label, k) => `<label class="chk"><input type="checkbox" data-k="${k}" ${val(k) ? 'checked' : ''}> ${label}</label>`;
   const IMG = (label, path) => {
     const src = (val(path) || {}).src || '', ok = U.okSrc(src);
     return `<div class="imgf"><div class="thumb" style="${ok ? `background-image:url('${esc(src)}')` : ''}"></div><span class="grow">${label}</span>
-      ${/^(char|weapons\.|art\.|teams\.|talents\.|syn\.)/.test(path) ? `<button class="btn sm" data-album="${path}">الألبوم</button>` : ''}
+      ${/^(char|weapons\.|art\.|teams\.|talents\.|syn\.|gear\.img)/.test(path) ? `<button class="btn sm" data-album="${path}">الألبوم</button>` : ''}
       <label class="btn sm">${ok ? 'من الجهاز' : 'من الجهاز'}<input type="file" accept="image/*" data-img="${path}" hidden></label>
       ${ok ? `<button class="btn sm" data-adjust="${path}">ضبط</button><button class="btn sm del" data-clear="${path}" aria-label="حذف ${esc(label)}">✕</button>` : ''}</div>`;
   };
@@ -51,7 +52,39 @@
       + `<button class="btn" data-addgrp style="margin-top:12px;width:100%">+ إضافة قسم</button>`;
   }
 
+  const charSec = (b, extra = '') => SEC('الشخصية', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
+      <div class="g2">${F('الاسم بالعربي', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
+      <div class="g2">${S('العنصر', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}${S('الندرة', 'rarity', [[5, '5 نجوم'], [4, '4 نجوم']])}</div>
+      ${extra}<div class="card">${IMG('صورة الشخصية', 'char')}</div>`, true);
+  /* الكونستليشن */
+  function consPane(b) {
+    return charSec(b, `<div class="g2">${F('الدور', 'role')}${F('نوع السلاح', 'weaponType')}</div>`)
+      + SEC('الكونستليشن', '<p class="note">الشرح يجي بالإنجليزي من اللعبة، اكتب مكانه الشرح العربي. علّم "يستاهل" على الكونسات المهمة وتنحط لها شارة.</p>'
+        + b.cons.items.map((it, i) => `<div class="card"><div class="fxh"><h4>C${i + 1}${it.name ? ' · ' + esc(it.name) : ''}</h4></div>
+          ${IMG('الأيقونة', `cons.items.${i}.img`)}
+          ${F('الاسم', `cons.items.${i}.name`)}${T('الشرح', `cons.items.${i}.text`, 'اكتب شرح الكونس…', 4)}
+          ${C('يستاهل (شارة ★)', `cons.items.${i}.star`)}</div>`).join(''), true);
+  }
+  /* السلاح والآرتيفاكت */
+  function gearPane(b) {
+    const W = b.kind === 'weapon', g = b.gear;
+    let h = SEC(W ? 'السلاح' : 'سيت الآرتيفاكت', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
+      <div class="g2">${F('الاسم بالعربي (اختياري)', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
+      <div class="g2">${S('الندرة', 'gear.rarity', [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, '2 نجوم'], [1, '1 نجمة']])}${S('لون التصميم', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}</div>
+      <div class="card">${IMG(W ? 'صورة السلاح' : 'صورة السيت', 'gear.img')}</div>`, true);
+    if (W) h += SEC('الستات', `<div class="g3">${F('نوع السلاح', 'gear.wtype', 'قوس')}${F('المستوى', 'gear.lv', 'Lv.90')}${F('الريفاين', 'gear.ref', 'R1')}</div>
+        <div class="g3">${F('Base ATK', 'gear.atk', '542')}${F('الستات الثانوي', 'gear.sub', 'CRIT DMG')}${F('قيمته', 'gear.subVal', '88.2%')}</div>`, true)
+      + SEC('التأثير', `${F('اسم التأثير', 'gear.passive')}${T('الشرح', 'gear.text', 'اكتب شرح تأثير السلاح…', 5)}`, true)
+      + SEC(`موارد التطوير (${g.mats.length})`, g.mats.map((it, i) => `<div class="card"><div class="fxh"><h4>${esc(it.name || 'مادة ' + (i + 1))}</h4><span class="mv">${MV('gear.mats', i, g.mats.length)}<button class="btn sm del" data-delgm="${i}">حذف</button></span></div>
+          ${IMG('الصورة', `gear.mats.${i}.img`)}<div class="g2">${F('العدد', `gear.mats.${i}.n`)}${S('الندرة', `gear.mats.${i}.rarity`, [[1, '1★'], [2, '2★'], [3, '3★'], [4, '4★'], [5, '5★']])}</div></div>`).join('')
+        + '<button class="btn" data-addgm style="margin-top:10px;width:100%">+ إضافة مادة</button>');
+    else h += SEC('البونص', `${C('سيت قطعة وحدة بس', 'gear.one')}${T(g.one ? 'بونص القطعة' : 'بونص القطعتين', 'gear.p2', 'اكتب الشرح…', 3)}${g.one ? '' : T('بونص الأربع قطع', 'gear.p4', 'اكتب الشرح…', 5)}`, true);
+    return h;
+  }
+
   function dataPane(b) {
+    if (b.kind === 'cons') return consPane(b);
+    if (b.kind === 'weapon' || b.kind === 'arti') return gearPane(b);
     if (b.kind === 'mats') return matsPane(b);
     if (b.kind === 'syn') return synPane(b);
     return SEC('الشخصية', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
@@ -123,7 +156,7 @@
       const ak = k.replace(/color$/, 'auto'); U.setP(BM.cur(), ak, false);
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
-    if (k === 'element') return BM.changed(true);
+    if (k === 'element' || k === 'gear.one') return BM.changed(true);
     if (/^art\.opts\.\d+\.type$/.test(k)) { const op = U.getP(BM.cur(), k.replace(/\.type$/, '')); op.label = v === '22' ? '2 + 2' : '4 قطع'; return BM.changed(true); }
     BM.changed(false);
   });
@@ -138,6 +171,8 @@
     else if (d.adjust) BM.adjust(d.adjust);
     else if (d.album) BM.openPicker(d.album);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
+    else if (d.addgm !== undefined) { b.gear.mats.push(BM.matItem({ rarity: 2 })); BM.select(null); BM.changed(true); }
+    else if (d.delgm !== undefined) { b.gear.mats.splice(+d.delgm, 1); BM.select(null); BM.changed(true); }
     else if (d.addsyn !== undefined) { b.syn.groups[+d.addsyn].items.push(BM.synItem()); BM.select(null); BM.changed(true); }
     else if (d.delsyn !== undefined) { b.syn.groups[+d.delsyn].items.splice(+d.i, 1); BM.select(null); BM.changed(true); }
     else if (d.addgrp !== undefined) { if (b.syn.groups.length >= 6) return BM.toast('أقصى شي 6 أقسام'); b.syn.groups.push(BM.synGroup({ title: 'قسم جديد', items: [{}] })); BM.select(null); BM.changed(true); }

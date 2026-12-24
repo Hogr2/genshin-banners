@@ -4,13 +4,22 @@
   const U = BM.u, Y = BM.yatta, esc = U.esc, $ = id => document.getElementById(id);
   let results = [], picked = null;
 
-  BM.autoCharHTML = () => `<div class="card autoc"><h4>تعبئة تلقائية من بيانات اللعبة</h4>
+  const KIND = () => (BM.cur() || {}).kind, SK = () => KIND() === 'weapon' ? 'weapon' : KIND() === 'arti' ? 'artifact' : 'character';
+  BM.autoCharHTML = () => SK() !== 'character' ? `<div class="card autoc"><h4>تعبئة تلقائية من بيانات اللعبة</h4>
+    <label class="f"><span>${SK() === 'weapon' ? 'اسم السلاح' : 'اسم سيت الآرتيفاكت'} (بالإنجليزي)</span><input type="search" id="acq" placeholder="${SK() === 'weapon' ? 'Aqua Simulacra' : 'Noblesse Oblige'}" autocomplete="off"></label>
+    <div class="acres" id="acres"></div>
+    <div id="acopt" hidden>
+      <label class="chk"><input type="checkbox" id="acMeta" checked> الاسم والندرة والصورة${SK() === 'weapon' ? ' ونوع السلاح والستات الثانوي' : ''}</label>
+      <label class="chk"><input type="checkbox" id="acText" checked> الشرح (بالإنجليزي، تترجمه بعدين)</label>
+      ${SK() === 'weapon' ? '<label class="chk"><input type="checkbox" id="acWMats" checked> موارد تطوير السلاح</label>' : ''}
+      <button class="btn pri" id="acGo">عبّي</button> <span class="note" id="acState" role="status"></span>
+    </div></div>` : `<div class="card autoc"><h4>تعبئة تلقائية من بيانات اللعبة</h4>
     <label class="f"><span>اسم الشخصية (عربي أو إنجليزي)</span><input type="search" id="acq" placeholder="Nefer أو نيفير" autocomplete="off"></label>
     <div class="acres" id="acres"></div>
     <div id="acopt" hidden>
       <label class="chk"><input type="checkbox" id="acMeta" checked> الاسم والعنصر والندرة ونوع السلاح</label>
       <label class="chk"><input type="checkbox" id="acSplash" checked> صورة الشخصية الكبيرة</label>
-      ${BM.cur() && BM.cur().kind === 'mats' ? '<label class="chk"><input type="checkbox" id="acMats" checked> موارد التطوير (90 والتالينت 10/10/10)</label>' : '<label class="chk"><input type="checkbox" id="acTal" checked> أيقونات المهارات</label>'}
+      ${KIND() === 'cons' ? '<label class="chk"><input type="checkbox" id="acCons" checked> الكونستليشن (الأسماء والأيقونات، والشرح بالإنجليزي)</label>' : KIND() === 'syn' ? '' : BM.cur() && BM.cur().kind === 'mats' ? '<label class="chk"><input type="checkbox" id="acMats" checked> موارد التطوير (90 والتالينت 10/10/10)</label>' : '<label class="chk"><input type="checkbox" id="acTal" checked> أيقونات المهارات</label>'}
       <button class="btn pri" id="acGo">عبّي</button> <span class="note" id="acState" role="status"></span>
     </div></div>`;
 
@@ -22,8 +31,8 @@
       if (!q) { box.innerHTML = ''; return; }
       box.innerHTML = '<span class="note">جاري البحث…</span>';
       try {
-        results = await Y.search('character', q); const ar = await Y.names();
-        box.innerHTML = results.length ? results.map((it, i) => `<button class="acit" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt=""><span>${esc(ar[it.en] || it.en)}${/traveler/i.test(it.en) ? ' · ' + esc((BM.elements[it.element] || {}).ar || '') : ''}</span></button>`).join('') : '<span class="note">ما لقيت شخصية بهالاسم</span>';
+        results = await Y.search(SK(), q); const ar = await Y.names();
+        box.innerHTML = results.length ? results.map((it, i) => `<button class="acit" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt=""><span>${esc(ar[it.en] || it.en)}${/traveler/i.test(it.en) ? ' · ' + esc((BM.elements[it.element] || {}).ar || '') : ''}</span></button>`).join('') : `<span class="note">ما لقيت ${SK() === 'weapon' ? 'سلاح' : SK() === 'artifact' ? 'سيت' : 'شخصية'} بهالاسم</span>`;
       } catch (err) { box.innerHTML = `<span class="note err">ما قدرت أوصل لبيانات اللعبة: ${esc(err.message)}</span>`; }
     }, 300);
   });
@@ -34,6 +43,28 @@
     const go = e.target, st = $('acState'), cur = BM.cur(), it = picked; go.disabled = true;
     try {
       const ar = await Y.names(), done = [];
+      if (SK() !== 'character') {
+        st.textContent = 'جاري جلب البيانات…';
+        const W = SK() === 'weapon', info = W ? await Y.weaponInfo(it) : await Y.artifactInfo(it), g = cur.gear;
+        if ($('acMeta').checked) {
+          cur.nameEn = info.name || it.en; cur.nameAr = ar[it.en] || cur.nameAr; g.rarity = info.rarity || it.rarity || g.rarity;
+          if (info.img) g.img = { src: info.img, s: 1, x: 0, y: 0 };
+          if (W) { g.wtype = Y.WTYPE_AR[it.wtype] || g.wtype; if (info.sub) g.sub = info.sub; }
+          done.push('البيانات');
+        }
+        if ($('acText').checked) {
+          const keep = v => v && /[\u0600-\u06FF]/.test(v); // ما نمسح شرح عربي مكتوب
+          if (W) { if (!keep(g.text)) g.text = info.text; if (!keep(g.passive)) g.passive = info.passive; }
+          else { if (!keep(g.p2)) g.p2 = info.p2; if (!keep(g.p4)) g.p4 = info.p4; g.one = !!info.one; }
+          done.push('الشرح');
+        }
+        if ($('acWMats') && $('acWMats').checked) {
+          let n = 0; const out = [];
+          for (const x of info.mats) { st.textContent = `جاري جلب صور الموارد… ${++n}`; out.push(BM.matItem({ id: x.id, name: x.name, rarity: x.rank, n: Math.round(x.n).toLocaleString('en-US'), img: { src: await Y.itemImage(x.icon).catch(() => '') } })); }
+          g.mats = out; done.push('الموارد');
+        }
+        st.textContent = ''; BM.changed(true); BM.toast(done.length ? `تعبّى: ${done.join('، ')} ✓` : 'ما تعبّى شي'); go.disabled = false; return;
+      }
       if ($('acMeta').checked) {
         Object.assign(cur, { nameEn: it.en, nameAr: ar[it.en] || cur.nameAr, element: it.element || cur.element, rarity: it.rarity || cur.rarity, weaponType: Y.WTYPE_AR[it.wtype] || cur.weaponType, yid: it.id });
         done.push('البيانات');
@@ -42,6 +73,12 @@
         st.textContent = 'جاري جلب صورة الشخصية…';
         const s = await Y.splash(it);
         if (s) { cur.char = { src: s, s: 1, x: 0, y: 0 }; done.push('الصورة'); } else st.textContent = 'صورة الشخصية مو موجودة';
+      }
+      if ($('acCons') && $('acCons').checked) {
+        st.textContent = 'جاري جلب الكونستليشن…';
+        const cs = await Y.constellations(it), keep = v => v && /[\u0600-\u06FF]/.test(v);
+        cs.forEach((x, i) => { const o = cur.cons.items[i] || (cur.cons.items[i] = BM.consItem()); if (x.img) o.img = { src: x.img, s: 1, x: 0, y: 0 }; if (!keep(o.name)) o.name = x.name; if (!keep(o.text)) o.text = x.text; });
+        done.push('الكونستليشن');
       }
       if ($('acMats') && $('acMats').checked) {
         st.textContent = 'جاري حساب الموارد…';

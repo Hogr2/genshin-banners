@@ -58,7 +58,7 @@
       delete data._dirty; delete data.shared;
       (function strip(o) { if (o && typeof o === 'object') { delete o.orig; delete o.tol; Object.values(o).forEach(strip); } })(data);
       data.creator = (old && old.creator) || b.creator || user; data.createdAt = (old && old.createdAt) || b.createdAt || now;
-      const entry = { id: b.id, kind: ['mats', 'syn'].includes(b.kind) ? b.kind : 'build', nameAr: b.nameAr, nameEn: b.nameEn, element: b.element, template: b.template,
+      const entry = { id: b.id, kind: BM.KINDS.includes(b.kind) ? b.kind : 'build', nameAr: b.nameAr, nameEn: b.nameEn, element: b.element, template: b.template,
         creator: data.creator, createdAt: data.createdAt, updatedBy: user, updatedAt: now, thumb: `${C.bannersDir}/thumbs/${b.id}.${ext}` };
       const index = { items: [entry].concat(this.index.filter(x => x.id !== b.id)), trash: this.trash.filter(x => x.id !== b.id) };
       const files = [
