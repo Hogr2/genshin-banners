@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "xb2k1uq",
+   "kind": "mats",
+   "nameAr": "ديلوك",
+   "nameEn": "Diluc",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T20:45:37.381Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T20:46:35.343Z",
+   "thumb": "banners/thumbs/xb2k1uq.webp"
+  },
+  {
    "id": "9e6rmou",
    "kind": "mats",
    "nameAr": "جين",
