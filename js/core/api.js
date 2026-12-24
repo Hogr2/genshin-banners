@@ -4,7 +4,7 @@ BM.makeApi = function (c, b) {
   const U = BM.u, W = BM.W, H = BM.H; // H يتغير حسب القالب
   /* السلاح والآرتيفاكت ما لهم عنصر: اللون حسب الندرة (أو اللي يختاره المصمم)، والزخرفة نجوم بدل رموز العناصر */
   const GEAR = b.kind === 'weapon' || b.kind === 'arti';
-  const gearEl = GEAR ? ((b.gear || {}).color || ({ 5: 'geo', 4: 'electro', 3: 'hydro' }[+(b.gear || {}).rarity] || 'anemo')) : null;
+  const gearEl = GEAR ? BM.themeEl(b) : null;
   const t = BM.elements[GEAR ? gearEl : b.element] || BM.elements.geo;
   const F = BM.fonts[b.font] || BM.fonts.times;
   const A = { c, b, t, F, W, H, hits: [], hexA: U.hexA };

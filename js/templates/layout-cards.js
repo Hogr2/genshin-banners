@@ -350,22 +350,26 @@ BM.layouts.gear = function (A, skin) {
   const { c, b, t, hexA } = A, LIGHT = '#fff3e2', g = b.gear || {}, W = b.kind === 'weapon', G = BM.layouts.gearGeom(b), K = BM.layouts.GEAR;
   A.background(skin.bg); A.effects('back');
   const RANK = Object.assign({ 1: ['#5b5f66', '#8d929a'], 2: ['#3f6b4e', '#6aa27a'] }, skin.rarity), rc = RANK[+g.rarity || 5] || RANK[5];
-  // إطار دائري كبير بلون الندرة
+  // إطار دائري كبير: الخلفية نفس لون الثيم بس أغمق، وتوهج حول الصورة
   const cx = 540, cy = 250, R = 190;
   c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30;
-  c.beginPath(); c.arc(cx, cy, R, 0, 7); let gr = c.createRadialGradient(cx, cy - 40, 20, cx, cy, R); gr.addColorStop(0, hexA(rc[1], .55)); gr.addColorStop(1, '#0a0b0d'); c.fillStyle = gr; c.fill(); c.restore();
+  c.beginPath(); c.arc(cx, cy, R, 0, 7); let gr = c.createRadialGradient(cx, cy, 10, cx, cy, R); gr.addColorStop(0, t.bg2); gr.addColorStop(1, t.bg); c.fillStyle = gr; c.fill(); c.restore();
+  c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.clip();
+  gr = c.createRadialGradient(cx, cy, 0, cx, cy, R * .85); gr.addColorStop(0, hexA(t.acc, .7)); gr.addColorStop(.4, hexA(t.acc, .32)); gr.addColorStop(.8, hexA(t.acc, .08)); gr.addColorStop(1, hexA(t.acc, 0)); c.fillStyle = gr; c.fillRect(cx - R, cy - R, R * 2, R * 2); c.restore();
   c.beginPath(); c.arc(cx, cy, R, 0, 7); c.strokeStyle = t.acc; c.lineWidth = 4; c.stroke();
   c.beginPath(); c.arc(cx, cy, R - 14, 0, 7); c.strokeStyle = hexA(t.acc, .4); c.lineWidth = 1.5; c.setLineDash([3, 9]); c.stroke(); c.setLineDash([]);
-  [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2 - Math.PI / 2; A.spark(cx + Math.cos(a) * (R + 22), cy + Math.sin(a) * (R + 22), 9, t.acc); });
-  // الآرتيفاكت: الوردة بالدائرة الكبيرة، وباقي القطع الأربع: ثنتين يمين وثنتين يسار
+  [0, 2].forEach(k => { const a = k * Math.PI / 2 - Math.PI / 2; A.spark(cx + Math.cos(a) * (R + 22), cy + Math.sin(a) * (R + 22), 9, t.acc); });
+  // الآرتيفاكت: صف واحد من اليمين: قطعة صغيرة، قطعة أكبر شوي، الوردة بالنص (أكبر شي)، قطعة أكبر شوي، قطعة صغيرة
   const PC = !W && (g.pieces || []).some(p => p.img && p.img.src);
   if (PC) g.pieces.forEach((p, i) => {
-    const px = cx + (i < 2 ? 1 : -1) * 300, py = cy + (i % 2 ? 78 : -78), S = 104;
+    const side = i < 2 ? 1 : -1, outer = i === 0 || i === 3, S = outer ? 80 : 108, px = cx + side * (outer ? 425 : 282), py = cy;
     c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 14;
-    c.beginPath(); c.arc(px, py, S / 2 + 8, 0, 7); c.fillStyle = hexA(t.bg, .9); c.fill(); c.restore();
-    c.beginPath(); c.arc(px, py, S / 2 + 8, 0, 7); c.strokeStyle = hexA(t.acc, .8); c.lineWidth = 2.5; c.stroke();
+    c.beginPath(); c.arc(px, py, S / 2 + 8, 0, 7); gr = c.createRadialGradient(px, py, 4, px, py, S / 2 + 8); gr.addColorStop(0, t.bg2); gr.addColorStop(1, t.bg); c.fillStyle = gr; c.fill(); c.restore();
+    c.save(); c.beginPath(); c.arc(px, py, S / 2 + 8, 0, 7); c.clip(); gr = c.createRadialGradient(px, py, 0, px, py, S / 2 + 8); gr.addColorStop(0, hexA(t.acc, .55)); gr.addColorStop(1, hexA(t.acc, .05)); c.fillStyle = gr; c.fill(); c.restore();
+    c.beginPath(); c.arc(px, py, S / 2 + 8, 0, 7); c.strokeStyle = hexA(t.acc, .85); c.lineWidth = 2.5; c.stroke();
     A.img(`gear.pieces.${i}.img`, { x: px - S / 2, y: py - S / 2, w: S, h: S, fit: 'contain', shape: 'none', label: 'القطعة ' + (i + 2), ph: () => A.spark(px, py, 12, hexA(t.light, .3)) });
   });
+  if (!PC) [1, 3].forEach(k => { const a = k * Math.PI / 2 - Math.PI / 2; A.spark(cx + Math.cos(a) * (R + 22), cy + Math.sin(a) * (R + 22), 9, t.acc); });
   const MS = 300;
   A.img('gear.img', { x: cx - MS / 2, y: cy - MS / 2, w: MS, h: MS, fit: 'contain', shape: 'none', label: W ? 'صورة السلاح' : 'صورة الآرتيفاكت',
     ph: () => { c.fillStyle = hexA(t.light, .55); A.font(700, 24); A.text('اضغط هنا للصورة', cx, cy + 8); } });
