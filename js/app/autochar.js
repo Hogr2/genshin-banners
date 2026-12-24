@@ -55,8 +55,9 @@
         }
         if ($('acText').checked) {
           const keep = v => v && /[\u0600-\u06FF]/.test(v); // ما نمسح شرح عربي مكتوب
-          if (W) { if (!keep(g.text)) g.text = info.text; if (!keep(g.passive)) g.passive = info.passive; g.blue = (info.blue || []).join('، '); }
-          else { if (!keep(g.p2)) g.p2 = info.p2; if (!keep(g.p4)) g.p4 = info.p4; g.one = !!info.one; }
+          const T = await Y.tr(), ta = W ? (T.w || {})[it.id] : (T.a || {})[it.id];
+          if (W) { if (!keep(g.text)) g.text = ta || info.text; if (!keep(g.passive)) g.passive = info.passive; g.blue = (info.blue || []).join('، '); }
+          else { if (!keep(g.p2)) g.p2 = (ta && ta[0]) || info.p2; if (!keep(g.p4)) g.p4 = (ta && ta[1]) || info.p4; g.one = !!info.one; }
           done.push('الشرح');
         }
         if ($('acWMats') && $('acWMats').checked) {
@@ -77,8 +78,8 @@
       }
       if ($('acCons') && $('acCons').checked) {
         st.textContent = 'جاري جلب الكونستليشن…';
-        const cs = await Y.constellations(it), keep = v => v && /[\u0600-\u06FF]/.test(v);
-        cs.forEach((x, i) => { const o = cur.cons.items[i] || (cur.cons.items[i] = BM.consItem()); if (x.img) o.img = { src: x.img, s: 1, x: 0, y: 0 }; if (!keep(o.name)) o.name = x.name; if (!keep(o.text)) o.text = x.text; });
+        const cs = await Y.constellations(it), keep = v => v && /[\u0600-\u06FF]/.test(v), tc = ((await Y.tr()).c || {})[it.id] || [];
+        cs.forEach((x, i) => { const o = cur.cons.items[i] || (cur.cons.items[i] = BM.consItem()); if (x.img) o.img = { src: x.img, s: 1, x: 0, y: 0 }; if (!keep(o.name)) o.name = x.name; if (!keep(o.text)) o.text = tc[i] || x.text; });
         done.push('الكونستليشن');
       }
       if ($('acMats') && $('acMats').checked) {

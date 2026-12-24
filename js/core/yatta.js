@@ -296,6 +296,13 @@ BM.yatta = (() => {
 
   /* لو أيقونة الآرتيفاكت ما طلعت، نجرب قطعة التاج (سيتات القطعة الوحدة) */
   const altAttr = it => it.kind === 'artifact' ? ` onerror="this.onerror=null;this.src='${UI}/reliquary/UI_RelicIcon_${it.id}_3.png'"` : '';
-  return { altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  /* الترجمة العربية الجاهزة (data/tr-ar.json): w = أسلحة، a = آرتيفاكت، c = كونسات */
+  let trAr = null;
+  async function tr() {
+    if (trAr) return trAr;
+    try { const r = await fetch('data/tr-ar.json', { cache: 'no-cache' }); trAr = r.ok ? await r.json() : {}; } catch (e) { trAr = {}; }
+    return trAr;
+  }
+  return { tr, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();
