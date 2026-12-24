@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "j1j6d2u",
+   "kind": "build",
+   "nameAr": "ايسكوفي",
+   "nameEn": "Escoffier",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T20:08:21.728Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T20:16:56.132Z",
+   "thumb": "banners/thumbs/j1j6d2u.webp"
+  },
+  {
    "id": "r5f89mr",
    "kind": "build",
    "nameAr": "سيتلالي",
