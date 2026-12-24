@@ -70,7 +70,7 @@
     const W = b.kind === 'weapon', g = b.gear;
     let h = SEC(W ? 'السلاح' : 'سيت الآرتيفاكت', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
       <div class="g2">${F('الاسم بالعربي (اختياري)', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
-      <div class="g2">${S('الندرة', 'gear.rarity', [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, '2 نجوم'], [1, '1 نجمة']])}${S('لون التصميم', 'element', Object.entries(BM.elements).map(([k, v]) => [k, v.ar]))}</div>
+      <div class="g2">${S('الندرة', 'gear.rarity', [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, '2 نجوم'], [1, '1 نجمة']])}${S('لون التصميم', 'gear.color', [['', 'تلقائي حسب الندرة'], ...Object.entries(BM.elements).map(([k, v]) => [k, 'لون ' + v.ar])])}</div>
       <div class="card">${IMG(W ? 'صورة السلاح' : 'صورة السيت', 'gear.img')}</div>`, true);
     if (W) h += SEC('الستات', `<div class="g3">${F('نوع السلاح', 'gear.wtype', 'قوس')}${F('المستوى', 'gear.lv', 'Lv.90')}${F('الريفاين', 'gear.ref', 'R1')}</div>
         <div class="g3">${F('Base ATK', 'gear.atk', '542')}${F('الستات الثانوي', 'gear.sub', 'CRIT DMG')}${F('قيمته', 'gear.subVal', '88.2%')}</div>`, true)
@@ -156,7 +156,7 @@
       const ak = k.replace(/color$/, 'auto'); U.setP(BM.cur(), ak, false);
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
-    if (k === 'element' || k === 'gear.one') return BM.changed(true);
+    if (k === 'element' || k === 'gear.one' || k === 'gear.color' || k === 'gear.rarity') return BM.changed(true);
     if (/^art\.opts\.\d+\.type$/.test(k)) { const op = U.getP(BM.cur(), k.replace(/\.type$/, '')); op.label = v === '22' ? '2 + 2' : '4 قطع'; return BM.changed(true); }
     BM.changed(false);
   });

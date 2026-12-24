@@ -2,7 +2,10 @@
    A.img() يرسم أي صورة مع التكبير والتحريك، ويسجّلها كخانة تنضغط في المعاينة */
 BM.makeApi = function (c, b) {
   const U = BM.u, W = BM.W, H = BM.H; // H يتغير حسب القالب
-  const t = BM.elements[b.element] || BM.elements.geo;
+  /* السلاح والآرتيفاكت ما لهم عنصر: اللون حسب الندرة (أو اللي يختاره المصمم)، والزخرفة نجوم بدل رموز العناصر */
+  const GEAR = b.kind === 'weapon' || b.kind === 'arti';
+  const gearEl = GEAR ? ((b.gear || {}).color || ({ 5: 'geo', 4: 'electro', 3: 'hydro' }[+(b.gear || {}).rarity] || 'anemo')) : null;
+  const t = BM.elements[GEAR ? gearEl : b.element] || BM.elements.geo;
   const F = BM.fonts[b.font] || BM.fonts.times;
   const A = { c, b, t, F, W, H, hits: [], hexA: U.hexA };
 
@@ -43,7 +46,12 @@ BM.makeApi = function (c, b) {
     return out;
   };
   A.rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
-  A.glyph = (x, y, s, col, el) => BM.glyph(c, el || b.element, x, y, s, col);
+  A.glyph = (x, y, s, col, el) => {
+    if (GEAR && !el) { // نجمة رباعية بدل رمز العنصر
+      c.save(); const a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(col || ''); if (a) c.globalAlpha *= +a[1]; A.spark(x, y, s * 1.1, a ? '#ffffff' : col); c.globalAlpha *= .6; A.spark(x, y, s * .45, a ? '#ffffff' : col); c.restore(); return;
+    }
+    BM.glyph(c, el || b.element, x, y, s, col);
+  };
   A.star = (x, y, r, col) => { c.save(); c.fillStyle = col; c.shadowColor = U.hexA('#ffcf4a', .6); c.shadowBlur = 12; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.restore(); };
   A.spark = (x, y, s, col) => { c.save(); c.fillStyle = col; c.beginPath(); c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s); c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s); c.fill(); c.restore(); };
   A.plane = (x, y, s, col) => { c.save(); c.fillStyle = col; c.beginPath(); c.moveTo(x - s, y - s * .1); c.lineTo(x + s, y - s * .8); c.lineTo(x + s * .55, y + s * .8); c.lineTo(x + s * .05, y + s * .25); c.closePath(); c.fill(); c.restore(); };

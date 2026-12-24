@@ -16,7 +16,7 @@
   BM.consItem = (o = {}) => ({ img: I(o.img), name: o.name || '', text: o.text || '', star: !!o.star });
   BM.blankCons = () => ({ items: [0, 1, 2, 3, 4, 5].map(() => BM.consItem()) });
   /* السلاح والآرتيفاكت يتشاركون نفس الخانات */
-  BM.blankGear = () => ({ img: I(), rarity: 5, wtype: '', lv: 'Lv.90', ref: 'R1', atk: '', sub: '', subVal: '', passive: '', text: '', p2: '', p4: '', one: false, mats: [] });
+  BM.blankGear = () => ({ img: I(), rarity: 5, wtype: '', lv: 'Lv.90', ref: 'R1', atk: '', sub: '', subVal: '', passive: '', text: '', p2: '', p4: '', one: false, color: '', mats: [] });
   BM.KINDS = ['build', 'syn', 'mats', 'cons', 'weapon', 'arti'];
   BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'التالينت 10/10/10', asc: [], tal: [] });
   /* kind: build = بنر البيلد، mats = التبليد (مواد التطوير)، syn = ش (الشخصيات المناسبة) */
