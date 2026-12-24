@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "gri145k",
+   "kind": "weapon",
+   "nameAr": "",
+   "nameEn": "Azurelight",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2026-12-24T02:10:28.945Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2026-12-24T02:25:06.498Z",
+   "thumb": "banners/thumbs/gri145k.webp"
+  },
+  {
    "id": "iomkmh4",
    "kind": "build",
    "nameAr": "اوديت",
