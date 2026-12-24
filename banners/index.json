@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "k2ju14g",
+   "kind": "build",
+   "nameAr": "كازوها",
+   "nameEn": "Kaedehara Kazuha",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T06:59:08.622Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T07:08:29.120Z",
+   "thumb": "banners/thumbs/k2ju14g.webp"
+  },
+  {
    "id": "1v6l84t",
    "kind": "build",
    "nameAr": "سايو",
