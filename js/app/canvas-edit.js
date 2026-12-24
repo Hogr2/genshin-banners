@@ -93,6 +93,8 @@
     let h = sel && sel.path === 'bg' ? sel : hitAt(p);
     if (sel && sel.path !== 'bg' && inside((BM.hits || []).find(x => x.path === sel.path) || sel, p)) h = sel;
     drag = { p, h, moved: false, ox: 0, oy: 0 };
+    /* لمس بالإصبع برا المربع المحدد = تنزيل الصفحة أو ضغطة اختيار بس، ما يحرك أي صورة (عشان ما تتحرك صورة وأنت تنزّل) */
+    if (e.pointerType === 'touch' && e.currentTarget === ov && !(sel && sel.path === 'bg')) { drag.tapOnly = true; return; }
     if (h && has(h.path)) {
       if (!sel || sel.path !== h.path) BM.select(h);
       const o = obj(h.path); drag.ox = +o.x || 0; drag.oy = +o.y || 0; drag.on = true;
@@ -117,11 +119,12 @@
     if (!drag) return;
     const d = drag; drag = null;
     if (d.pan) { if (d.moved) return; if (d.h && has(d.h.path)) return BM.select(d.h); }
-    else if (d.moved) { BM.save(); return; }
+    else if (d.moved) { if (!d.tapOnly) BM.save(); return; }
+    if (d.tapOnly && d.h && has(d.h.path)) return BM.select(d.h);
     if (d.h && !has(d.h.path)) BM.openPicker(d.h.path);
     else if (!d.h) BM.select(null);
   };
-  const cancel = e => { pointers.delete(e.pointerId); drag = null; pinch = null; if (!pointers.size) multi = false; };
+  const cancel = e => { pointers.delete(e.pointerId); if (drag && drag.on && drag.moved && sel) { const o = obj(sel.path); o.x = drag.ox; o.y = drag.oy; redraw(); } drag = null; pinch = null; if (!pointers.size) multi = false; };
   for (const el of [ov, grab]) {
     el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', cancel);
