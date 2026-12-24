@@ -31,7 +31,7 @@ BM.layouts.head = function (A, skin) {
   c.restore();
   const n = +b.rarity || 5, sg = 46; for (let i = 0; i < n; i++) A.star(cx - (n - 1) * sg / 2 + i * sg, 264, 19, '#ffd257');
 
-  const pills = (b.kind === 'mats' ? [(b.mats || {}).lv, (b.mats || {}).tl] : [b.role, b.weaponType]).filter(Boolean);
+  const pills = (b.kind === 'mats' ? [(b.mats || {}).lv, (b.mats || {}).tl] : b.kind === 'cons' ? ['شرح الكونستليشن'] : [b.role, b.weaponType]).filter(Boolean);
   A.font(700, 24); const pw = pills.map((p, i) => c.measureText(p).width + (i ? 44 : 84)); const gap = 14;
   let px = cx + (pw.reduce((a, v) => a + v, 0) + gap * (pills.length - 1)) / 2;
   pills.forEach((p, i) => {
@@ -330,12 +330,26 @@ BM.layouts.drawPara = (A, lines, xR, xL, y, size, lh, col, weight = 400) => {
 
 /* ---------- الكونستليشن: الشخصية فوق، وتحت الست كونسات بشرحها ---------- */
 BM.layouts.CONS = { icon: 92, tw: 780, fs: 23, lh: 34 };
+/* C3 وC5 غالباً بس "يزيد مستوى المهارة 3"، فينضمون بصف واحد صغير (إلا إذا اخترت تفصلهم) */
+BM.layouts.consLvl = t => { const m = /^\s*يزيد مستوى (.+?) بمقدار 3/.exec(t || ''); return m ? m[1].trim() : null; };
+BM.layouts.consRows = b => {
+  const items = ((b.cons || {}).items || []), L = BM.layouts.consLvl;
+  const merge = items.length === 6 && !(b.cons || {}).split && L(items[2].text) && L(items[4].text);
+  return merge ? [[0], [1], [2, 4], [3], [5]] : items.map((_, i) => [i]);
+};
+BM.layouts.consText = (b, ids) => {
+  const it = (b.cons || {}).items || [];
+  if (ids.length === 1) return it[ids[0]].text || '';
+  const L = BM.layouts.consLvl, a = L(it[2].text), c = L(it[4].text);
+  return `يزيد مستوى ${a} (C3) و${c} (C5) بمقدار 3.\nأقصى مستوى 15.`;
+};
 BM.layouts.consGeom = b => {
-  const K = BM.layouts.CONS, items = ((b.cons || {}).items || []);
+  const K = BM.layouts.CONS;
   let y = 390 + 54 + 18;
-  const rows = items.map(it => {
-    const lines = BM.layouts.para(b, it.text || '', K.tw, K.fs);
-    const h = Math.max(K.icon + 36, 46 + Math.max(1, lines.length) * K.lh + 14); const r = { y, h, lines }; y += h; return r;
+  const rows = BM.layouts.consRows(b).map(ids => {
+    const lines = BM.layouts.para(b, BM.layouts.consText(b, ids), K.tw, K.fs);
+    const min = ids.length > 1 ? 120 : K.icon + 48;
+    const h = Math.max(min, 46 + Math.max(1, lines.length) * K.lh + 14); const r = { y, h, lines, ids }; y += h; return r;
   });
   const end = y + 10;
   return { rows, panelH: end - 390, H: end + 100, footOff: end + 61 - 1311 };
@@ -344,19 +358,26 @@ BM.layouts.cons = function (A, skin) {
   const { c, b, t, hexA } = A, LIGHT = '#fff3e2', K = BM.layouts.CONS, G = BM.layouts.consGeom(b), items = (b.cons || {}).items || [];
   BM.layouts.head(A, skin);
   skin.panel(A, 40, 390, 1000, G.panelH, 'الكونستليشن', 'Constellations');
-  items.forEach((it, i) => {
-    const { y, h, lines } = G.rows[i], ix = 960, iy = y + 8 + K.icon / 2;
-    if (it.star) { A.rr(56, y + 2, 968, h - 4, 18); c.fillStyle = hexA(t.acc, .12); c.fill(); c.strokeStyle = hexA(t.acc, .5); c.lineWidth = 1.5; c.stroke(); }
-    else if (i) { c.fillStyle = hexA(t.light, .12); c.fillRect(80, y, 920, 1.5); }
-    // الأيقونة بدائرة، وتحتها رقم الكونس
-    c.save(); c.beginPath(); c.arc(ix, iy, K.icon / 2 + 4, 0, 7); c.fillStyle = hexA(t.bg, .9); c.fill(); c.strokeStyle = t.acc; c.lineWidth = 3; c.stroke(); c.restore();
-    A.img(`cons.items.${i}.img`, { x: ix - K.icon / 2, y: iy - K.icon / 2, w: K.icon, h: K.icon, fit: 'contain', shape: 'circle', label: 'C' + (i + 1), ph: () => A.glyph(ix, iy, 20, hexA(t.light, .35)) });
-    A.rr(ix - 30, iy + K.icon / 2 - 10, 60, 28, 14); c.fillStyle = t.acc; c.fill();
-    c.fillStyle = '#111'; A.font(800, 19); c.textBaseline = 'middle'; A.text('C' + (i + 1), ix, iy + K.icon / 2 + 4); c.textBaseline = 'alphabetic';
+  const icon = (i, x, y, d) => {
+    c.save(); c.beginPath(); c.arc(x, y, d / 2 + 4, 0, 7); c.fillStyle = hexA(t.bg, .9); c.fill(); c.strokeStyle = t.acc; c.lineWidth = 3; c.stroke(); c.restore();
+    A.img(`cons.items.${i}.img`, { x: x - d / 2, y: y - d / 2, w: d, h: d, fit: 'contain', shape: 'circle', label: 'C' + (i + 1), ph: () => A.glyph(x, y, d / 4.6, hexA(t.light, .35)) });
+  };
+  const badge = (txt, x, y) => { /* رقم الكونس: شارة كبيرة وواضحة تحت الأيقونة */
+    A.font(900, 28); const w = Math.max(74, c.measureText(txt).width + 30);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 8; A.rr(x - w / 2, y - 19, w, 38, 19); c.fillStyle = t.acc; c.fill(); c.restore();
+    c.fillStyle = '#111'; c.textBaseline = 'middle'; A.text(txt, x, y + 2); c.textBaseline = 'alphabetic';
+  };
+  G.rows.forEach((row, ri) => {
+    const { y, h, lines, ids } = row, ix = 960, two = ids.length > 1, star = ids.some(i => items[i].star);
+    if (star) { A.rr(56, y + 2, 968, h - 4, 18); c.fillStyle = hexA(t.acc, .12); c.fill(); c.strokeStyle = hexA(t.acc, .5); c.lineWidth = 1.5; c.stroke(); }
+    else if (ri) { c.fillStyle = hexA(t.light, .12); c.fillRect(80, y, 920, 1.5); }
+    if (two) { const d = 58, iy = y + 10 + d / 2; icon(ids[0], 991, iy, d); icon(ids[1], 925, iy, d); badge('C3 · C5', ix - 2, iy + d / 2 + 22); }
+    else { const iy = y + 8 + K.icon / 2; icon(ids[0], ix, iy, K.icon); badge('C' + (ids[0] + 1), ix, iy + K.icon / 2 + 8); }
     // الاسم + شارة "يستاهل"
     const xR = ix - K.icon / 2 - 34;
-    c.fillStyle = it.star ? t.acc : LIGHT; A.font(800, 27); const nm = it.name || 'C' + (i + 1); A.text(nm, xR, y + 38, BM.u.isAr(nm) ? 'right' : 'right', 600);
-    if (it.star) { A.font(800, 26); const nw = Math.min(600, c.measureText(nm).width), bx = xR - nw - 16; A.font(800, 18); const bw = c.measureText('يستاهل ★').width + 24;
+    const nm = two ? [items[2].name, items[4].name].filter(Boolean).join(' / ') || 'C3 / C5' : items[ids[0]].name || 'C' + (ids[0] + 1);
+    c.fillStyle = star ? t.acc : LIGHT; A.font(800, two ? 24 : 27); A.text(nm, xR, y + 38, 'right', 600);
+    if (star) { A.font(800, two ? 24 : 27); const nw = Math.min(600, c.measureText(nm).width), bx = xR - nw - 16; A.font(800, 18); const bw = c.measureText('يستاهل ★').width + 24;
       A.rr(bx - bw, y + 16, bw, 30, 15); c.fillStyle = t.acc; c.fill(); c.fillStyle = '#111'; c.textBaseline = 'middle'; A.text('يستاهل ★', bx - bw / 2, y + 32); c.textBaseline = 'alphabetic'; }
     BM.layouts.drawPara(A, lines.length ? lines : ['—'], xR, xR - K.tw, y + 46 + K.lh - 8, K.fs, K.lh, hexA(LIGHT, .88));
   });

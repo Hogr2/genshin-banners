@@ -58,8 +58,9 @@
       ${extra}<div class="card">${IMG('صورة الشخصية', 'char')}</div>`, true);
   /* الكونستليشن */
   function consPane(b) {
-    return charSec(b, `<div class="g2">${F('الدور', 'role')}${F('نوع السلاح', 'weaponType')}</div>`)
+    return charSec(b, '')
       + SEC('الكونستليشن', '<p class="note">الشرح يجي بالعربي إذا مترجم، وإذا لا بالإنجليزي وتكتب العربي مكانه. علّم "يستاهل" على الكونسات المهمة وتنحط لها شارة.</p>'
+        + `${C('C3 و C5 كل واحد بصف لحاله', 'cons.split')}<p class="note">إذا C3 و C5 بس زيادة مستوى المهارة، ينضمون تلقائياً بصف واحد صغير. علّم هذا إذا تبيهم منفصلين.</p>`
         + b.cons.items.map((it, i) => `<div class="card"><div class="fxh"><h4>C${i + 1}${it.name ? ' · ' + esc(it.name) : ''}</h4></div>
           ${IMG('الأيقونة', `cons.items.${i}.img`)}
           ${F('الاسم', `cons.items.${i}.name`)}${T('الشرح', `cons.items.${i}.text`, 'اكتب شرح الكونس…', 4)}
@@ -157,7 +158,7 @@
       const ak = k.replace(/color$/, 'auto'); U.setP(BM.cur(), ak, false);
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
-    if (k === 'element' || k === 'gear.one' || k === 'gear.color' || k === 'gear.rarity') return BM.changed(true);
+    if (k === 'element' || k === 'cons.split' || k === 'gear.one' || k === 'gear.color' || k === 'gear.rarity') return BM.changed(true);
     if (/^art\.opts\.\d+\.type$/.test(k)) { const op = U.getP(BM.cur(), k.replace(/\.type$/, '')); op.label = v === '22' ? '2 + 2' : '4 قطع'; return BM.changed(true); }
     BM.changed(false);
   });
