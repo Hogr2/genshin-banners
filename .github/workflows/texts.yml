@@ -1,0 +1,24 @@
+# يسحب نصوص اللعبة الإنجليزية عشان تنترجم للعربي. يشتغل يدوياً من تبويب Actions
+name: سحب نصوص اللعبة
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/dump_texts.py
+      - run: |
+          git config user.name "Hogr2"
+          git config user.email "Hogr2@users.noreply.github.com"
+          git add data/game-en.json
+          git diff --cached --quiet && exit 0
+          git commit -m "نصوص اللعبة الإنجليزية (للترجمة)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
