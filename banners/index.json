@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "duhqpty",
+   "kind": "build",
+   "nameAr": "فاريسا",
+   "nameEn": "Varesa",
+   "element": "electro",
+   "template": "glass",
+   "creator": "grand duke",
+   "createdAt": "2026-12-24T18:31:43.854Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-24T20:29:58.245Z",
+   "thumb": "banners/thumbs/duhqpty.jpg"
+  },
+  {
    "id": "zi0ud80",
    "kind": "mats",
    "nameAr": "ڤنتي",
@@ -194,19 +207,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-24T19:58:15.779Z",
    "thumb": "banners/thumbs/mmc759o.webp"
-  },
-  {
-   "id": "duhqpty",
-   "kind": "build",
-   "nameAr": "فاريسا",
-   "nameEn": "Varesa",
-   "element": "electro",
-   "template": "glass",
-   "creator": "grand duke",
-   "createdAt": "2026-12-24T18:31:43.854Z",
-   "updatedBy": "grand duke",
-   "updatedAt": "2026-12-24T18:41:44.726Z",
-   "thumb": "banners/thumbs/duhqpty.webp"
   },
   {
    "id": "nt6iojf",
