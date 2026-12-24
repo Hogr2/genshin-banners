@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "mmc759o",
+   "kind": "build",
+   "nameAr": "ايفا",
+   "nameEn": "Ifa",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "grand duke",
+   "createdAt": "2026-12-24T19:32:34.638Z",
+   "updatedBy": "grand duke",
+   "updatedAt": "2026-12-24T19:46:16.949Z",
+   "thumb": "banners/thumbs/mmc759o.webp"
+  },
+  {
    "id": "34h3om1",
    "kind": "build",
    "nameAr": "ايانسان",
