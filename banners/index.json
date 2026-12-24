@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "8j0b28x",
+   "kind": "build",
+   "nameAr": "فاروزان",
+   "nameEn": "Faruzan",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T09:41:14.028Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T09:48:17.386Z",
+   "thumb": "banners/thumbs/8j0b28x.webp"
+  },
+  {
    "id": "5n5x9xm",
    "kind": "build",
    "nameAr": "كولي",
