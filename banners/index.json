@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "euf7yhx",
+   "kind": "build",
+   "nameAr": "",
+   "nameEn": "",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T15:09:53.322Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T15:10:34.356Z",
+   "thumb": "banners/thumbs/euf7yhx.webp"
+  },
+  {
    "id": "nt6iojf",
    "kind": "build",
    "nameAr": "كافيه",
