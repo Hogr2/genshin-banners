@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "hs5a62l",
+   "kind": "build",
+   "nameAr": "وندر",
+   "nameEn": "Wanderer",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T11:01:51.656Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T11:10:32.988Z",
+   "thumb": "banners/thumbs/hs5a62l.webp"
+  },
+  {
    "id": "8j0b28x",
    "kind": "build",
    "nameAr": "فاروزان",
