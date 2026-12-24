@@ -347,9 +347,9 @@ BM.layouts.consGeom = b => {
   const K = BM.layouts.CONS;
   let y = 390 + 54 + 18;
   const rows = BM.layouts.consRows(b).map(ids => {
+    if (ids.length > 1) { const r = { y, h: 108, lines: [], ids }; y += r.h; return r; } // صف C3/C5 المختصر: سطرين بس
     const lines = BM.layouts.para(b, BM.layouts.consText(b, ids), K.tw, K.fs);
-    const min = ids.length > 1 ? 120 : K.icon + 48;
-    const h = Math.max(min, 46 + Math.max(1, lines.length) * K.lh + 14); const r = { y, h, lines, ids }; y += h; return r;
+    const h = Math.max(K.icon + 48, 46 + Math.max(1, lines.length) * K.lh + 14); const r = { y, h, lines, ids }; y += h; return r;
   });
   const end = y + 10;
   return { rows, panelH: end - 390, H: end + 100, footOff: end + 61 - 1311 };
@@ -371,7 +371,17 @@ BM.layouts.cons = function (A, skin) {
     const { y, h, lines, ids } = row, ix = 960, two = ids.length > 1, star = ids.some(i => items[i].star);
     if (star) { A.rr(56, y + 2, 968, h - 4, 18); c.fillStyle = hexA(t.acc, .12); c.fill(); c.strokeStyle = hexA(t.acc, .5); c.lineWidth = 1.5; c.stroke(); }
     else if (ri) { c.fillStyle = hexA(t.light, .12); c.fillRect(80, y, 920, 1.5); }
-    if (two) { const d = 58, iy = y + 10 + d / 2; icon(ids[0], 991, iy, d); icon(ids[1], 925, iy, d); badge('C3 · C5', ix - 2, iy + d / 2 + 22); }
+    if (two) {
+      const d = 54, iy = y + 56; icon(ids[0], 989, iy, d); icon(ids[1], 927, iy, d); // الرقم مكتوب جنب كل سطر، فما نحتاج شارة
+      /* C3: يزيد تالنت السكل 3 مستويات / C5: نفس الشي للبيرست */
+      const short = k => /سكل/.test(k) ? 'السكل' : /بيرست/.test(k) ? 'البيرست' : /نورمل/.test(k) ? 'النورمل أتاك' : k;
+      const xR = ix - K.icon / 2 - 34, L = BM.layouts.consLvl;
+      [[2, y + 46], [4, y + 86]].forEach(([i, ly]) => {
+        c.fillStyle = items[i].star ? t.acc : t.light; A.font(900, 27); const lab = 'C' + (i + 1); A.text(lab, xR, ly, 'right'); const lw = c.measureText(lab).width;
+        c.fillStyle = hexA(LIGHT, .92); A.font(600, 26); A.text(`يزيد تالنت ${short(L(items[i].text))} 3 مستويات`, xR - lw - 16, ly, 'right');
+      });
+      return;
+    }
     else { const iy = y + 8 + K.icon / 2; icon(ids[0], ix, iy, K.icon); badge('C' + (ids[0] + 1), ix, iy + K.icon / 2 + 8); }
     // الاسم + شارة "يستاهل"
     const xR = ix - K.icon / 2 - 34;
