@@ -10,6 +10,7 @@
     if (cv.height !== H) { cv.height = H; ov.height = H; const st = document.querySelector('.stage'); st.style.aspectRatio = `1080 / ${H}`; st.style.setProperty('--ar', (1080 / H).toFixed(4)); }
     BM.H = H;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, BM.W, BM.H); ctx.direction = 'ltr'; ctx.textBaseline = 'alphabetic';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = BM.lowSmooth ? 'low' : 'high'; // تصغير الصور (مثل صور الفريق) يطلع ناعم بدل ما يتكسر
     const A = BM.makeApi(ctx, b);
     tpl.draw(A);
     A.watermark();

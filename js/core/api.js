@@ -70,7 +70,7 @@ BM.makeApi = function (c, b) {
     const dx = bx.x + (bx.w - dw) / 2 + (+ob.x || 0), dy = bx.y + (bx.h - dh) / 2 + (+ob.y || 0);
     if (bx.fade) {
       const oc = document.createElement('canvas'); oc.width = bx.w; oc.height = bx.h;
-      const g = oc.getContext('2d'); rot(g, dx - bx.x + dw / 2, dy - bx.y + dh / 2); g.drawImage(im, dx - bx.x, dy - bx.y, dw, dh);
+      const g = oc.getContext('2d'); g.imageSmoothingQuality = c.imageSmoothingQuality; rot(g, dx - bx.x + dw / 2, dy - bx.y + dh / 2); g.drawImage(im, dx - bx.x, dy - bx.y, dw, dh);
       g.globalCompositeOperation = 'destination-in';
       let m = g.createLinearGradient(0, 0, 0, bx.h); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.b, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
       m = g.createLinearGradient(0, 0, bx.w, 0); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.r, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
