@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "duhqpty",
+   "kind": "build",
+   "nameAr": "فاريسا",
+   "nameEn": "Varesa",
+   "element": "electro",
+   "template": "glass",
+   "creator": "grand duke",
+   "createdAt": "2026-12-24T18:31:43.854Z",
+   "updatedBy": "grand duke",
+   "updatedAt": "2026-12-24T18:41:44.726Z",
+   "thumb": "banners/thumbs/duhqpty.webp"
+  },
+  {
    "id": "nt6iojf",
    "kind": "build",
    "nameAr": "كافيه",
