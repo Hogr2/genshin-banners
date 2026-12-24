@@ -75,7 +75,7 @@
       ${W ? '' : `<div class="card"><h4>باقي القطع (تنزل يمين ويسار تحت الوردة)</h4>${g.pieces.map((p, i) => IMG('القطعة ' + (i + 2), `gear.pieces.${i}.img`)).join('')}</div>`}`, true);
     if (W) h += SEC('الستات', `<div class="g3">${F('نوع السلاح', 'gear.wtype', 'قوس')}${F('المستوى', 'gear.lv', 'Lv.90')}${F('الريفاين', 'gear.ref', 'R1')}</div>
         <div class="g3">${F('Base ATK', 'gear.atk', '542')}${F('الستات الثانوي', 'gear.sub', 'CRIT DMG')}${F('قيمته', 'gear.subVal', '88.2%')}</div>`, true)
-      + SEC('التأثير', `${F('اسم التأثير', 'gear.passive')}${T('الشرح', 'gear.text', 'اكتب شرح تأثير السلاح…', 5)}`, true)
+      + SEC('التأثير', `${F('اسم التأثير', 'gear.passive')}${T('الشرح', 'gear.text', 'اكتب شرح تأثير السلاح…', 5)}${F('الأرقام الزرقاء (اللي تزيد مع الريفاين)', 'gear.blue', '24%، 40%')}<p class="note">أي رقم من هذول يطلع بالأزرق بالشرح، حتى بالعربي. وتقدر تلوّن أي كلمة بنفسك لو حطيتها بين نجمتين: *مثل كذا*</p>`, true)
       + SEC(`موارد التطوير (${g.mats.length})`, g.mats.map((it, i) => `<div class="card"><div class="fxh"><h4>${esc(it.name || 'مادة ' + (i + 1))}</h4><span class="mv">${MV('gear.mats', i, g.mats.length)}<button class="btn sm del" data-delgm="${i}">حذف</button></span></div>
           ${IMG('الصورة', `gear.mats.${i}.img`)}<div class="g2">${F('العدد', `gear.mats.${i}.n`)}${S('الندرة', `gear.mats.${i}.rarity`, [[1, '1★'], [2, '2★'], [3, '3★'], [4, '4★'], [5, '5★']])}</div></div>`).join('')
         + '<button class="btn" data-addgm style="margin-top:10px;width:100%">+ إضافة مادة</button>');

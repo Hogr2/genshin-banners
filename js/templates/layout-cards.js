@@ -287,6 +287,40 @@ BM.layouts.para = (b, text, maxW, size, weight = 400) => {
   while (out.length && !out[out.length - 1]) out.pop();
   return out;
 };
+/* نص فيه كلمات ملونة: *كلمة* أو أي رقم موجود في قائمة الأرقام الزرقاء. يرجّع أسطر، كل سطر كلمات {w, hl} */
+BM.layouts.rich = (b, text, maxW, size, blueList) => {
+  const F = BM.fonts[b.font] || BM.fonts.times, c = BM.layouts._mc || (BM.layouts._mc = document.createElement('canvas').getContext('2d'));
+  c.font = `400 ${size}px ${F.body}`;
+  const blue = new Set(String(blueList || '').split(/[,،\s]+/).map(v => (v.match(/\d+(?:\.\d+)?/) || [''])[0]).filter(Boolean));
+  const out = [], sp = c.measureText(' ').width; let on = false;
+  String(text || '').split('\n').forEach(par => {
+    let line = [], lw = 0;
+    par.split(/\s+/).filter(Boolean).forEach(raw => {
+      let w = raw, hl = on; const n = (w.match(/\*/g) || []).length;
+      if (n) { hl = true; if (n % 2) on = !on; w = w.replace(/\*/g, ''); } // *كلمة* حتى لو قبلها حرف مثل "و*كذا*"
+      if (!w) return;
+      const num = (w.match(/\d+(?:\.\d+)?/) || [''])[0]; if (num && blue.has(num)) hl = true;
+      const ww = c.measureText(w).width;
+      if (line.length && lw + sp + ww > maxW) { out.push(line); line = []; lw = 0; }
+      lw += (line.length ? sp : 0) + ww; line.push({ w, hl, ww });
+    });
+    if (line.length) out.push(line);
+  });
+  return out;
+};
+BM.layouts.drawRich = (A, lines, xR, xL, y, size, lh, col, blueCol) => {
+  const { c } = A, U = BM.u; A.font(400, size); const sp = c.measureText(' ').width;
+  const ar = lines.some(l => l.some(t => U.isAr(t.w)));
+  lines.forEach((l, i) => {
+    let x = ar ? xR : xL; const yy = y + i * lh;
+    l.forEach(t => {
+      A.font(t.hl ? 700 : 400, size); const ww = c.measureText(t.w).width; c.fillStyle = t.hl ? blueCol : col;
+      c.direction = U.isAr(t.w) ? 'rtl' : 'ltr'; c.textAlign = ar ? 'right' : 'left'; c.fillText(t.w, x, yy);
+      A.font(400, size);
+      x += (ar ? -1 : 1) * (ww + sp);
+    });
+  });
+};
 /* يرسم الأسطر من اليمين (أو من اليسار لو النص إنجليزي) */
 BM.layouts.drawPara = (A, lines, xR, xL, y, size, lh, col, weight = 400) => {
   const { c } = A; c.fillStyle = col; A.font(weight, size);
@@ -335,8 +369,8 @@ BM.layouts.GEAR = { tw: 900, fs: 24, lh: 36 };
 BM.layouts.gearGeom = b => {
   const K = BM.layouts.GEAR, g = b.gear || {}, W = b.kind === 'weapon';
   const panels = [];
-  const txt = (title, en, text) => { const lines = BM.layouts.para(b, text || '', K.tw, K.fs); panels.push({ title, en, lines, h: 54 + 26 + Math.max(1, lines.length) * K.lh + 16 }); };
-  if (W) txt(g.passive || 'التأثير', 'Passive', g.text);
+  const txt = (title, en, text, blue) => { const lines = blue != null ? BM.layouts.rich(b, text || '', K.tw, K.fs, blue) : BM.layouts.para(b, text || '', K.tw, K.fs); panels.push({ title, en, lines, rich: blue != null, h: 54 + 26 + Math.max(1, lines.length) * K.lh + 16 }); };
+  if (W) txt(g.passive || 'التأثير', 'Passive', g.text, g.blue || '');
   else if (g.one) txt('قطعة واحدة', '1-Piece', g.p2);
   else { txt('عند وضع قطعتين', '2-Piece', g.p2); txt('عند وضع 4 قطع', '4-Piece', g.p4); }
   let y = W ? (b.nameAr ? 840 : 790) : (b.nameAr ? 690 : 640);
@@ -400,7 +434,8 @@ BM.layouts.gear = function (A, skin) {
   // الشرح
   G.panels.forEach(p => {
     skin.panel(A, 40, p.y, 1000, p.h, p.title, p.en);
-    BM.layouts.drawPara(A, p.lines.length ? p.lines : ['اكتب الشرح من تبويب البيانات'], 1000, 80, p.y + 54 + 26 + K.lh - 10, K.fs, K.lh, hexA(LIGHT, p.lines.length ? .92 : .5));
+    if (p.rich && p.lines.length) BM.layouts.drawRich(A, p.lines, 1000, 80, p.y + 54 + 26 + K.lh - 10, K.fs, K.lh, hexA(LIGHT, .92), '#6fc8ff');
+    else BM.layouts.drawPara(A, p.lines.length ? p.lines : ['اكتب الشرح من تبويب البيانات'], 1000, 80, p.y + 54 + 26 + K.lh - 10, K.fs, K.lh, hexA(LIGHT, p.lines.length ? .92 : .5));
   });
   // موارد التطوير (السلاح)
   if (G.mats) {

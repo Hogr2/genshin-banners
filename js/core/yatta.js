@@ -25,7 +25,7 @@ BM.yatta = (() => {
     try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < ttlH * 3600e3) return c.d; } catch (e) {}
     await slot();
     try {
-      const r = await fetch(API + path);
+      const r = await fetch(/^https?:/.test(path) ? path : API + path);
       if (!r.ok) throw Object.assign(new Error(`قاعدة البيانات ردّت ${r.status} على ${path}`), { status: r.status });
       const j = await r.json(), d = j.data;
       try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
@@ -243,11 +243,32 @@ BM.yatta = (() => {
   const PROP = { FIGHT_PROP_CRITICAL_HURT: 'CRIT DMG', FIGHT_PROP_CRITICAL: 'CRIT Rate', FIGHT_PROP_ATTACK_PERCENT: 'ATK%', FIGHT_PROP_HP_PERCENT: 'HP%',
     FIGHT_PROP_DEFENSE_PERCENT: 'DEF%', FIGHT_PROP_CHARGE_EFFICIENCY: 'Energy Recharge', FIGHT_PROP_ELEMENT_MASTERY: 'Elemental Mastery', FIGHT_PROP_PHYSICAL_ADD_HURT: 'Physical DMG' };
   /* السلاح: التأثير، الستات الثانوي، وموارد الصعود */
+  /* منحنيات نمو الأسلحة: قيمة الستات عند مستوى 90 = القيمة الأولى × المنحنى + زيادة آخر أسنشن */
+  async function weaponCurve90() {
+    let d; try { d = await getJSON('https://gi.yatta.moe/api/v2/static/weaponCurve', 24 * 7); } catch (e) { d = await getJSON('/static/weaponCurve', 24 * 7); }
+    const L = d['90'] || d[90] || (Array.isArray(d) ? d[89] : null);
+    if (!L) throw new Error('no curve'); const info = L.curveInfos || L.curveInfo || L;
+    return type => { if (Array.isArray(info)) { const x = info.find(v => v.type === type || v.curveType === type); return x ? +(x.value ?? x.arith) : NaN; } const v = info[type]; return typeof v === 'object' ? +(v.value ?? v.arith) : +v; };
+  }
+  const PCT = p => !/ELEMENT_MASTERY|BASE_ATTACK/.test(p);
+  const fmtStat = (p, v) => PCT(p) ? (Math.round(v * 1000) / 10).toFixed(1).replace(/\.0$/, '') + '%' : String(Math.round(v));
   async function weaponInfo(it) {
     const d = await getJSON(`/weapon/${it.id}`, 24);
     const aff = d.affix ? Object.values(d.affix)[0] : null;
     const up = aff && aff.upgrade ? (Array.isArray(aff.upgrade) ? aff.upgrade : Object.keys(aff.upgrade).sort().map(k => aff.upgrade[k])) : [];
     const props = (d.upgrade && d.upgrade.prop) || [];
+    // الأرقام اللي تتغير مع الريفاين: اللي اللعبة ملونتها، وإذا ما فيه نقارن R1 مع R5
+    const nums = t => (String(t || '').match(/\d+(?:\.\d+)?%?/g) || []);
+    let blue = [...String(up[0] || '').matchAll(/<color=[^>]*>([^<]*)<\/color>/gi)].map(m => m[1].trim()).filter(v => /\d/.test(v));
+    if (!blue.length && up.length > 1) { const a = nums(up[0]), z = nums(up[up.length - 1]); blue = a.filter((v, i) => z[i] !== undefined && z[i] !== v); }
+    blue = [...new Set(blue)];
+    let atk = '', subVal = '';
+    try {
+      const cur = await weaponCurve90(), promo2 = (d.upgrade && d.upgrade.promote) || [], last = (Array.isArray(promo2) ? promo2 : Object.values(promo2)).filter(Boolean).slice(-1)[0] || {};
+      const base = props.find(p => p && p.propType === 'FIGHT_PROP_BASE_ATTACK'), s2 = props.find(p => p && p.propType && p.propType !== 'FIGHT_PROP_BASE_ATTACK');
+      if (base) { const v = +base.initValue * cur(base.type) + (+((last.addProps || {}).FIGHT_PROP_BASE_ATTACK) || 0); if (isFinite(v) && v > 0) atk = String(Math.round(v)); }
+      if (s2) { const v = +s2.initValue * cur(s2.type); if (isFinite(v) && v > 0) subVal = fmtStat(s2.propType, v); }
+    } catch (e) {}
     const sub = props.find(p => p && p.propType && p.propType !== 'FIGHT_PROP_BASE_ATTACK');
     const m = {}; const promo = (d.upgrade && d.upgrade.promote) || [];
     (Array.isArray(promo) ? promo : Object.values(promo)).forEach(p => p && add(m, ids(p.costItems)));
@@ -258,7 +279,7 @@ BM.yatta = (() => {
     let img = null; const gi = String(it.icon || d.icon || '').replace(/^UI_EquipIcon_/, 'UI_Gacha_EquipIcon_');
     for (const u of [`${UI}/${gi}.png`, `${UI}/gacha/${gi}.png`]) { if (img || !/Gacha/.test(gi)) break; try { img = await getImage(u); } catch (e) {} }
     if (!img) img = await sourceImage(it);
-    return { name: d.name || it.en, rarity: +d.rank || it.rarity, passive: aff ? aff.name || '' : '', text: clean(up[0] || ''), sub: sub ? (PROP[sub.propType] || sub.propType.replace('FIGHT_PROP_', '')) : '',
+    return { atk, subVal, blue, name: d.name || it.en, rarity: +d.rank || it.rarity, passive: aff ? aff.name || '' : '', text: clean(up[0] || ''), sub: sub ? (PROP[sub.propType] || sub.propType.replace('FIGHT_PROP_', '')) : '',
       img: img ? render(img, 'transparent', { size: Math.min(720, Math.max(256, img.width, img.height)) }) : '', mats: rows };
   }
   /* سيت الآرتيفاكت: بونص القطعتين والأربع */

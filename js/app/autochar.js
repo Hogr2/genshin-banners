@@ -50,12 +50,12 @@
           cur.nameEn = info.name || it.en; cur.nameAr = ar[it.en] || cur.nameAr; g.rarity = info.rarity || it.rarity || g.rarity;
           if (info.img) g.img = { src: info.img, s: 1, x: 0, y: 0 };
           if (!W) g.pieces = [0, 1, 2, 3].map(i => ({ img: { src: (info.pieces || [])[i] || '', s: 1, x: 0, y: 0 } }));
-          if (W) { g.wtype = Y.WTYPE_AR[it.wtype] || g.wtype; if (info.sub) g.sub = info.sub; }
+          if (W) { g.wtype = Y.WTYPE_AR[it.wtype] || g.wtype; if (info.sub) g.sub = info.sub; if (info.atk) g.atk = info.atk; if (info.subVal) g.subVal = info.subVal; }
           done.push('البيانات');
         }
         if ($('acText').checked) {
           const keep = v => v && /[\u0600-\u06FF]/.test(v); // ما نمسح شرح عربي مكتوب
-          if (W) { if (!keep(g.text)) g.text = info.text; if (!keep(g.passive)) g.passive = info.passive; }
+          if (W) { if (!keep(g.text)) g.text = info.text; if (!keep(g.passive)) g.passive = info.passive; g.blue = (info.blue || []).join('، '); }
           else { if (!keep(g.p2)) g.p2 = info.p2; if (!keep(g.p4)) g.p4 = info.p4; g.one = !!info.one; }
           done.push('الشرح');
         }
