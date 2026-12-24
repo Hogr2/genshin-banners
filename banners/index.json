@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "tvfw5i7",
+   "kind": "build",
+   "nameAr": "تشاسكا",
+   "nameEn": "Chasca",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "grand duke",
+   "createdAt": "2026-12-22T12:08:43.389Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-24T20:12:48.111Z",
+   "thumb": "banners/thumbs/tvfw5i7.jpg"
+  },
+  {
    "id": "8tpyzt5",
    "kind": "build",
    "nameAr": "شيلونين",
@@ -506,19 +519,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-24T06:06:05.699Z",
    "thumb": "banners/thumbs/sj22daw.webp"
-  },
-  {
-   "id": "tvfw5i7",
-   "kind": "build",
-   "nameAr": "تشاسكا",
-   "nameEn": "Chasca",
-   "element": "anemo",
-   "template": "glass",
-   "creator": "grand duke",
-   "createdAt": "2026-12-22T12:08:43.389Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-24T06:00:19.101Z",
-   "thumb": "banners/thumbs/tvfw5i7.webp"
   },
   {
    "id": "74wz0sh",
