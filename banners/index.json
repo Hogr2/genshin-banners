@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "ijcdukg",
+   "kind": "weapon",
+   "nameAr": "",
+   "nameEn": "The Alley Flash",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2026-12-24T02:27:53.545Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2026-12-24T02:29:14.699Z",
+   "thumb": "banners/thumbs/ijcdukg.webp"
+  },
+  {
    "id": "gri145k",
    "kind": "weapon",
    "nameAr": "",
