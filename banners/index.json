@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "tc5ejs4",
+   "kind": "arti",
+   "nameAr": "",
+   "nameEn": "Noblesse Oblige",
+   "element": "hydro",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2026-12-24T02:44:00.691Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2026-12-24T02:45:43.573Z",
+   "thumb": "banners/thumbs/tc5ejs4.webp"
+  },
+  {
    "id": "ijcdukg",
    "kind": "weapon",
    "nameAr": "",
