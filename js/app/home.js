@@ -82,14 +82,14 @@
   try { const hk = localStorage.getItem('gi-home-kind'); BM.homeKind = BM.KINDS.includes(hk) ? hk : 'build'; } catch (e) { BM.homeKind = 'build'; }
   const kindOf = it => (it && BM.KINDS.includes(it.kind)) ? it.kind : 'build';
   /* زرّين: فوق الشخصيات/العتاد، وتحت الأقسام حسب الاختيار */
-  const GROUPS = { char: [['build', 'البنرات'], ['syn', 'ش'], ['mats', 'التبليد'], ['cons', 'الكونستليشن']], gear: [['weapon', 'الأسلحة'], ['arti', 'الآرتيفاكت']] };
+  const GROUPS = { char: [['build', 'البنرات'], ['syn', 'ش.م'], ['mats', 'التبليد'], ['cons', 'الكونستليشن']], gear: [['weapon', 'الأسلحة'], ['arti', 'الآرتيفاكت']] };
   const groupOf = k => GROUPS.gear.some(([x]) => x === k) ? 'gear' : 'char';
-  const NEWL = { build: 'بنر جديد', syn: 'ش جديد', mats: 'تبليد جديد', cons: 'كونستليشن جديد', weapon: 'سلاح جديد', arti: 'آرتيفاكت جديد' };
+  const NEWL = { build: 'بنر جديد', syn: 'ش.م جديد', mats: 'تبليد جديد', cons: 'كونستليشن جديد', weapon: 'سلاح جديد', arti: 'آرتيفاكت جديد' };
   const lastIn = {}; try { Object.assign(lastIn, JSON.parse(localStorage.getItem('gi-home-last') || '{}')); } catch (e) {}
   function drawSeg() {
     const G = groupOf(BM.homeKind);
     document.querySelectorAll('[data-hg]').forEach(x => x.setAttribute('aria-selected', x.dataset.hg === G));
-    $('ksub').innerHTML = GROUPS[G].map(([k, l]) => `<button role="tab" data-hk="${k}" aria-selected="${k === BM.homeKind}">${l}</button>`).join('');
+    $('ksub').innerHTML = GROUPS[G].map(([k, l]) => `<button role="tab" data-hk="${k}" aria-selected="${k === BM.homeKind}"${k === 'syn' ? ' title="شخصيات مناسبة"' : ''}>${l}</button>`).join('');
   }
   function setKind(k) {
     if (BM.homeKind === k) return;
@@ -128,7 +128,7 @@
     // الترافلر يتحسب شخصية وحدة
     const all = new Map(); chars.filter(c => !c.beta && !/manekin/i.test(c.en)).forEach(c => { /* مانيكن ومانيكينا شخصيات ميلياسترا، ما نسوي لها بنرات */ const k = TRAV.has(normEn(c.en)) ? 'traveler' : normEn(c.en); if (k && !all.has(k)) all.set(k, c); });
     const done = new Set(BM.sync.index.filter(it => kindOf(it) === K).map(it => TRAV.has(normEn(it.nameEn)) ? 'traveler' : normEn(it.nameEn)).filter(k => all.has(k)));
-    const word = isChar ? ({ mats: 'تبليد', syn: 'ش', cons: 'كونستليشن' }[K] || 'بنر') + ' ' : '', of = isChar ? 'شخصية' : LK === 'weapon' ? 'سلاح' : 'سيت آرتيفاكت';
+    const word = isChar ? ({ mats: 'تبليد', syn: 'ش.م', cons: 'كونستليشن' }[K] || 'بنر') + ' ' : '', of = isChar ? 'شخصية' : LK === 'weapon' ? 'سلاح' : 'سيت آرتيفاكت';
     const beta = chars.filter(c => c.beta).length;
     $('hcount').title = beta ? `ما حسبنا ${beta} شخصية لسا ما نزلت (بيتا)` : '';
     $('hcTxt').innerHTML = `سوينا <b>${done.size}</b> ${word}من أصل <b>${all.size}</b> ${of}`;
