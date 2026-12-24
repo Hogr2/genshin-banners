@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "5px24eo",
+   "kind": "build",
+   "nameAr": "فاركا",
+   "nameEn": "Varka",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-21T23:47:10.651Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T06:05:02.919Z",
+   "thumb": "banners/thumbs/5px24eo.webp"
+  },
+  {
    "id": "b3jwjm6",
    "kind": "build",
    "nameAr": "دورين",
@@ -298,19 +311,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-23T18:43:31.756Z",
    "thumb": "banners/thumbs/muqboqp.webp"
-  },
-  {
-   "id": "5px24eo",
-   "kind": "build",
-   "nameAr": "فاركا",
-   "nameEn": "Varka",
-   "element": "anemo",
-   "template": "glass",
-   "creator": "soul",
-   "createdAt": "2026-12-21T23:47:10.651Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-23T16:12:21.398Z",
-   "thumb": "banners/thumbs/5px24eo.webp"
   },
   {
    "id": "drud8w4",
