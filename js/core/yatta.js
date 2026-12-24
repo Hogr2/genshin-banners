@@ -143,7 +143,7 @@ BM.yatta = (() => {
   }
   /* style: transparent | card | talent. يرجّع dataURL مربع 256 */
   function render(img, style, opts = {}) {
-    const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+    const N = opts.size || 256, c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
     const fit = (pad) => { const s = Math.min((N - pad * 2) / img.width, (N - pad * 2) / img.height); const w = img.width * s, h = img.height * s; g.drawImage(img, (N - w) / 2, (N - h) / 2, w, h); };
     if (style === 'card') {
@@ -254,9 +254,12 @@ BM.yatta = (() => {
     const rows = await Promise.all(Object.entries(m).map(async ([id, n]) => Object.assign({ id, n }, await itemMeta(id, d))));
     // ترتيب: مواد السلاح، بعدها مواد الأعداء، كل وحدة من الأقل ندرة
     rows.sort((a, b) => (a.id.startsWith('114') ? 0 : 1) - (b.id.startsWith('114') ? 0 : 1) || (+a.id) - (+b.id));
-    const img = await sourceImage(it);
+    // صورة السلاح الكبيرة (صورة البنر من الأمنيات) أوضح بكثير من أيقونة الحقيبة الصغيرة، وإذا ما لقيناها نرجع للأيقونة
+    let img = null; const gi = String(it.icon || d.icon || '').replace(/^UI_EquipIcon_/, 'UI_Gacha_EquipIcon_');
+    for (const u of [`${UI}/${gi}.png`, `${UI}/gacha/${gi}.png`]) { if (img || !/Gacha/.test(gi)) break; try { img = await getImage(u); } catch (e) {} }
+    if (!img) img = await sourceImage(it);
     return { name: d.name || it.en, rarity: +d.rank || it.rarity, passive: aff ? aff.name || '' : '', text: clean(up[0] || ''), sub: sub ? (PROP[sub.propType] || sub.propType.replace('FIGHT_PROP_', '')) : '',
-      img: img ? render(img, 'transparent') : '', mats: rows };
+      img: img ? render(img, 'transparent', { size: Math.min(720, Math.max(256, img.width, img.height)) }) : '', mats: rows };
   }
   /* سيت الآرتيفاكت: بونص القطعتين والأربع */
   async function artifactInfo(it) {
@@ -267,7 +270,7 @@ BM.yatta = (() => {
     for (const p of PIECES) { try { const im = await getImage(iconUrl(it, p)); if (im) imgs.push(im); } catch (e) {} }
     if (!imgs.length) { const im = await sourceImage(it); if (im) imgs.push(im); }
     const img = imgs[0], pieces = imgs.slice(1).map(im => render(im, 'transparent'));
-    return { pieces, name: d.name || it.en, rarity: Math.max(...(d.levelList || [it.rarity || 5])), p2: clean(af[0] || ''), p4: clean(af[1] || ''), one: af.length === 1, img: img ? render(img, 'transparent') : '' };
+    return { pieces, name: d.name || it.en, rarity: Math.max(...(d.levelList || [it.rarity || 5])), p2: clean(af[0] || ''), p4: clean(af[1] || ''), one: af.length === 1, img: img ? render(img, 'transparent', { size: Math.min(512, Math.max(256, img.width)) }) : '' };
   }
 
   /* لو أيقونة الآرتيفاكت ما طلعت، نجرب قطعة التاج (سيتات القطعة الوحدة) */
