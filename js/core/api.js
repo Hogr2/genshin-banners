@@ -62,13 +62,15 @@ BM.makeApi = function (c, b) {
     const ob = U.getP(b, path) || {};
     if (!bx.nohit) { const m = c.getTransform(); A.hits.push({ path, label: bx.label || '', x: bx.x + m.e, y: bx.y + m.f, w: bx.w, h: bx.h, shape: bx.shape || 'rect', r: bx.r ?? 12 }); }
     const im = BM.getImg(ob.src);
+    // الميلان (بالدرجات) حول نص الصورة
+    const rot = (g, cx, cy) => { const r = +ob.r || 0; if (r) { g.translate(cx, cy); g.rotate(r * Math.PI / 180); g.translate(-cx, -cy); } };
     if (!im) { bx.ph && bx.ph(); return false; }
     const k = (bx.fit === 'cover' ? Math.max : Math.min)(bx.w / im.naturalWidth, bx.h / im.naturalHeight) * (+ob.s || 1);
     const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
     const dx = bx.x + (bx.w - dw) / 2 + (+ob.x || 0), dy = bx.y + (bx.h - dh) / 2 + (+ob.y || 0);
     if (bx.fade) {
       const oc = document.createElement('canvas'); oc.width = bx.w; oc.height = bx.h;
-      const g = oc.getContext('2d'); g.drawImage(im, dx - bx.x, dy - bx.y, dw, dh);
+      const g = oc.getContext('2d'); rot(g, dx - bx.x + dw / 2, dy - bx.y + dh / 2); g.drawImage(im, dx - bx.x, dy - bx.y, dw, dh);
       g.globalCompositeOperation = 'destination-in';
       let m = g.createLinearGradient(0, 0, 0, bx.h); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.b, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
       m = g.createLinearGradient(0, 0, bx.w, 0); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.r, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
@@ -77,7 +79,7 @@ BM.makeApi = function (c, b) {
     c.save();
     if (bx.shape === 'circle') { c.beginPath(); c.arc(bx.x + bx.w / 2, bx.y + bx.h / 2, bx.w / 2, 0, 7); c.clip(); }
     else if (bx.shape !== 'none') { A.rr(bx.x, bx.y, bx.w, bx.h, bx.r ?? 12); c.clip(); }
-    c.drawImage(im, dx, dy, dw, dh); c.restore(); return true;
+    rot(c, dx + dw / 2, dy + dh / 2); c.drawImage(im, dx, dy, dw, dh); c.restore(); return true;
   };
 
   /* الخلفية: تدرج العنصر + صورة خلفية اختيارية مع تعتيم */

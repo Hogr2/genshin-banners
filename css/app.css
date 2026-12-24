@@ -323,3 +323,4 @@ html{background:var(--panel)}
 .kseg.ksub button{font-size:17px;padding:4px 14px;min-height:38px;border:1px solid var(--line);background:var(--panel)}
 .kseg.ksub button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 22%,var(--panel));color:var(--ink);border-color:var(--acc)}
 @media(max-width:600px){.kgrp{width:100%}.kseg.ksub{width:100%;flex-wrap:nowrap}.kseg.ksub button{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:15px;padding:4px 8px}}
+#tiltV{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
