@@ -3,6 +3,18 @@
 (() => {
   const U = BM.u, C = BM.config;
   BM.thumbCache = {};
+  /* يحوّل صورة لـ WebP: أول يجرب المتصفح نفسه، وإذا ما يقدر (سفاري) يستخدم مشفّر صغير ينحمّل مرة وحدة */
+  let enc = null;
+  async function toWebp(src) {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    if (!BM.forceWasmWebp) { const d = c.toDataURL('image/webp', .92); if (d.startsWith('data:image/webp')) return d.slice(d.indexOf(',') + 1); }
+    if (!enc) enc = import(new URL('js/vendor/webp/encode.js', location.href).href).then(m => m.default);
+    const buf = new Uint8Array(await (await enc)(g.getImageData(0, 0, c.width, c.height), { quality: 92 }));
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
 
   BM.sync = {
     index: [], trash: [], log: [], loaded: false,
@@ -67,7 +79,11 @@
         if (!path) {
           const have = this.imgDone.has(h);
           path = `assets/b/${h}.${have ? (this.imgExt && this.imgExt[h]) || 'webp' : ext}`;
-          if (!have) { out.push({ path, base64: src.slice(src.indexOf(',') + 1) }); }
+          if (!have) {
+            /* PNG يتحول لـ WebP بجودة 92 قبل الرفع (أصغر بـ 3 أضعاف تقريباً، والفرق ما ينشاف). إذا فشل التحويل ينرفع مثل ما هو */
+            let b64 = null; if (ext === 'png') { b64 = await toWebp(src).catch(() => null); if (b64) path = `assets/b/${h}.webp`; }
+            out.push({ path, base64: b64 || src.slice(src.indexOf(',') + 1) });
+          }
           dir.set(h, path);
         }
         U.setP(data, p, path); map.push([p, path, src]);
