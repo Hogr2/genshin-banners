@@ -262,8 +262,12 @@ BM.yatta = (() => {
   async function artifactInfo(it) {
     const d = await getJSON(`/reliquary/${it.id}`, 24);
     const af = d.affixList ? (Array.isArray(d.affixList) ? d.affixList : Object.keys(d.affixList).sort().map(k => d.affixList[k])) : [];
-    const img = await sourceImage(it);
-    return { name: d.name || it.en, rarity: Math.max(...(d.levelList || [it.rarity || 5])), p2: clean(af[0] || ''), p4: clean(af[1] || ''), one: af.length === 1, img: img ? render(img, 'transparent') : '' };
+    // كل قطع السيت: الأولى (الوردة عادة) كبيرة، والباقي صغار
+    const imgs = [];
+    for (const p of PIECES) { try { const im = await getImage(iconUrl(it, p)); if (im) imgs.push(im); } catch (e) {} }
+    if (!imgs.length) { const im = await sourceImage(it); if (im) imgs.push(im); }
+    const img = imgs[0], pieces = imgs.slice(1).map(im => render(im, 'transparent'));
+    return { pieces, name: d.name || it.en, rarity: Math.max(...(d.levelList || [it.rarity || 5])), p2: clean(af[0] || ''), p4: clean(af[1] || ''), one: af.length === 1, img: img ? render(img, 'transparent') : '' };
   }
 
   /* لو أيقونة الآرتيفاكت ما طلعت، نجرب قطعة التاج (سيتات القطعة الوحدة) */

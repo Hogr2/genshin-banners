@@ -16,7 +16,7 @@
   BM.consItem = (o = {}) => ({ img: I(o.img), name: o.name || '', text: o.text || '', star: !!o.star });
   BM.blankCons = () => ({ items: [0, 1, 2, 3, 4, 5].map(() => BM.consItem()) });
   /* السلاح والآرتيفاكت يتشاركون نفس الخانات */
-  BM.blankGear = () => ({ img: I(), rarity: 5, wtype: '', lv: 'Lv.90', ref: 'R1', atk: '', sub: '', subVal: '', passive: '', text: '', p2: '', p4: '', one: false, color: '', mats: [] });
+  BM.blankGear = () => ({ img: I(), rarity: 5, wtype: '', lv: 'Lv.90', ref: 'R1', atk: '', sub: '', subVal: '', passive: '', text: '', p2: '', p4: '', one: false, color: '', mats: [], pieces: [0, 1, 2, 3].map(() => ({ img: I() })) });
   BM.KINDS = ['build', 'syn', 'mats', 'cons', 'weapon', 'arti'];
   BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'التالينت 10/10/10', asc: [], tal: [] });
   /* kind: build = بنر البيلد، mats = التبليد (مواد التطوير)، syn = ش (الشخصيات المناسبة) */
@@ -57,7 +57,7 @@
     const fd = fxDefaults(); b.fx = Object.assign(fd, b.fx); Object.keys(fd).forEach(k => b.fx[k] = Object.assign({}, BM.effects[k].defaults, b.fx[k]));
     if (!BM.KINDS.includes(b.kind)) b.kind = 'build';
     b.cons = { items: (b.cons && b.cons.items || BM.blankCons().items).map(BM.consItem) };
-    b.gear = Object.assign(BM.blankGear(), b.gear); b.gear.img = I(b.gear.img); b.gear.mats = (b.gear.mats || []).map(BM.matItem);
+    b.gear = Object.assign(BM.blankGear(), b.gear); b.gear.img = I(b.gear.img); b.gear.pieces = [0, 1, 2, 3].map(i => ({ img: I(((b.gear.pieces || [])[i] || {}).img) })); b.gear.mats = (b.gear.mats || []).map(BM.matItem);
     b.syn = b.syn && b.syn.groups ? { groups: b.syn.groups.map(BM.synGroup) } : BM.blankSyn();
     b.mats = Object.assign(BM.blankMats(), b.mats); ['asc', 'tal'].forEach(k => b.mats[k] = (b.mats[k] || []).map(BM.matItem));
     if (!BM.templates[b.template]) b.template = 'classic';

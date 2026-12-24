@@ -49,6 +49,7 @@
         if ($('acMeta').checked) {
           cur.nameEn = info.name || it.en; cur.nameAr = ar[it.en] || cur.nameAr; g.rarity = info.rarity || it.rarity || g.rarity;
           if (info.img) g.img = { src: info.img, s: 1, x: 0, y: 0 };
+          if (!W) g.pieces = [0, 1, 2, 3].map(i => ({ img: { src: (info.pieces || [])[i] || '', s: 1, x: 0, y: 0 } }));
           if (W) { g.wtype = Y.WTYPE_AR[it.wtype] || g.wtype; if (info.sub) g.sub = info.sub; }
           done.push('البيانات');
         }

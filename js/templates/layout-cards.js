@@ -357,7 +357,16 @@ BM.layouts.gear = function (A, skin) {
   c.beginPath(); c.arc(cx, cy, R, 0, 7); c.strokeStyle = t.acc; c.lineWidth = 4; c.stroke();
   c.beginPath(); c.arc(cx, cy, R - 14, 0, 7); c.strokeStyle = hexA(t.acc, .4); c.lineWidth = 1.5; c.setLineDash([3, 9]); c.stroke(); c.setLineDash([]);
   [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2 - Math.PI / 2; A.spark(cx + Math.cos(a) * (R + 22), cy + Math.sin(a) * (R + 22), 9, t.acc); });
-  A.img('gear.img', { x: cx - 150, y: cy - 150, w: 300, h: 300, fit: 'contain', shape: 'none', label: W ? 'صورة السلاح' : 'صورة الآرتيفاكت',
+  // الآرتيفاكت: باقي القطع الأربع صغار داخل الدائرة على الزوايا، والوردة تصغر شوي بالنص
+  const PC = !W && (g.pieces || []).some(p => p.img && p.img.src);
+  if (PC) g.pieces.forEach((p, i) => {
+    const ang = [Math.PI * 1.25, Math.PI * 1.75, Math.PI * .75, Math.PI * .25][i];
+    const px = cx + Math.cos(ang) * 128, py = cy + Math.sin(ang) * 128, S = 74;
+    c.beginPath(); c.arc(px, py, S / 2 + 6, 0, 7); c.fillStyle = hexA(t.bg, .85); c.fill(); c.strokeStyle = hexA(t.acc, .7); c.lineWidth = 2; c.stroke();
+    A.img(`gear.pieces.${i}.img`, { x: px - S / 2, y: py - S / 2, w: S, h: S, fit: 'contain', shape: 'none', label: 'القطعة ' + (i + 2), ph: () => A.spark(px, py, 10, hexA(t.light, .3)) });
+  });
+  const MS = PC ? 200 : 300;
+  A.img('gear.img', { x: cx - MS / 2, y: cy - MS / 2, w: MS, h: MS, fit: 'contain', shape: 'none', label: W ? 'صورة السلاح' : 'صورة الآرتيفاكت',
     ph: () => { c.fillStyle = hexA(t.light, .55); A.font(700, 24); A.text('اضغط هنا للصورة', cx, cy + 8); } });
   // الاسم
   c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 16;

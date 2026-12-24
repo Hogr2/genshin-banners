@@ -71,7 +71,8 @@
     let h = SEC(W ? 'السلاح' : 'سيت الآرتيفاكت', `${BM.autoCharHTML ? BM.autoCharHTML() : ''}
       <div class="g2">${F('الاسم بالعربي (اختياري)', 'nameAr')}${F('الاسم بالإنجليزي', 'nameEn')}</div>
       <div class="g2">${S('الندرة', 'gear.rarity', [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, '2 نجوم'], [1, '1 نجمة']])}${S('لون التصميم', 'gear.color', [['', 'تلقائي حسب الندرة'], ...Object.entries(BM.elements).map(([k, v]) => [k, 'لون ' + v.ar])])}</div>
-      <div class="card">${IMG(W ? 'صورة السلاح' : 'صورة السيت', 'gear.img')}</div>`, true);
+      <div class="card">${IMG(W ? 'صورة السلاح' : 'الصورة الكبيرة (الوردة)', 'gear.img')}</div>
+      ${W ? '' : `<div class="card"><h4>باقي القطع (صغار داخل الدائرة)</h4>${g.pieces.map((p, i) => IMG('القطعة ' + (i + 2), `gear.pieces.${i}.img`)).join('')}</div>`}`, true);
     if (W) h += SEC('الستات', `<div class="g3">${F('نوع السلاح', 'gear.wtype', 'قوس')}${F('المستوى', 'gear.lv', 'Lv.90')}${F('الريفاين', 'gear.ref', 'R1')}</div>
         <div class="g3">${F('Base ATK', 'gear.atk', '542')}${F('الستات الثانوي', 'gear.sub', 'CRIT DMG')}${F('قيمته', 'gear.subVal', '88.2%')}</div>`, true)
       + SEC('التأثير', `${F('اسم التأثير', 'gear.passive')}${T('الشرح', 'gear.text', 'اكتب شرح تأثير السلاح…', 5)}`, true)
