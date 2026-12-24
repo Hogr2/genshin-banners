@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "6gqclb9",
+   "kind": "build",
+   "nameAr": "البيدو",
+   "nameEn": "Albedo",
+   "element": "geo",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-23T18:41:17.794Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-24T03:11:00.425Z",
+   "thumb": "banners/thumbs/6gqclb9.jpg"
+  },
+  {
    "id": "tc5ejs4",
    "kind": "arti",
    "nameAr": "",
