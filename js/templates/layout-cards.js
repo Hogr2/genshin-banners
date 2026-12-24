@@ -359,10 +359,10 @@ BM.layouts.gear = function (A, skin) {
   c.beginPath(); c.arc(cx, cy, R, 0, 7); c.strokeStyle = t.acc; c.lineWidth = 4; c.stroke();
   c.beginPath(); c.arc(cx, cy, R - 14, 0, 7); c.strokeStyle = hexA(t.acc, .4); c.lineWidth = 1.5; c.setLineDash([3, 9]); c.stroke(); c.setLineDash([]);
   [0, 2].forEach(k => { const a = k * Math.PI / 2 - Math.PI / 2; A.spark(cx + Math.cos(a) * (R + 22), cy + Math.sin(a) * (R + 22), 9, t.acc); });
-  // الآرتيفاكت: صف واحد من اليمين: قطعة صغيرة، قطعة أكبر شوي، الوردة بالنص (أكبر شي)، قطعة أكبر شوي، قطعة صغيرة
+  // الآرتيفاكت: هرمي. الوردة أكبر شي فوق بالنص، بعدها قطعة يمين ويسار نازلين شوي، وبعدها الثنتين الباقيات أنزل
   const PC = !W && (g.pieces || []).some(p => p.img && p.img.src);
   if (PC) g.pieces.forEach((p, i) => {
-    const side = i < 2 ? 1 : -1, outer = i === 0 || i === 3, S = outer ? 80 : 108, px = cx + side * (outer ? 425 : 282), py = cy;
+    const side = i < 2 ? 1 : -1, outer = i === 0 || i === 3, S = outer ? 80 : 108, px = cx + side * (outer ? 415 : 278), py = cy + (outer ? 125 : 60); // شكل هرمي: الوردة فوق، والقطع تنزل كل ما بعدت
     c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 14;
     c.beginPath(); c.arc(px, py, S / 2 + 8, 0, 7); gr = c.createRadialGradient(px, py, 4, px, py, S / 2 + 8); gr.addColorStop(0, t.bg2); gr.addColorStop(1, t.bg); c.fillStyle = gr; c.fill(); c.restore();
     c.save(); c.beginPath(); c.arc(px, py, S / 2 + 8, 0, 7); c.clip(); gr = c.createRadialGradient(px, py, 0, px, py, S / 2 + 8); gr.addColorStop(0, hexA(t.acc, .55)); gr.addColorStop(1, hexA(t.acc, .05)); c.fillStyle = gr; c.fill(); c.restore();
