@@ -9,10 +9,16 @@
   const inside = (h, p) => h.shape === 'circle' ? Math.hypot(p.x - (h.x + h.w / 2), p.y - (h.y + h.h / 2)) <= h.w / 2 + 4 : p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h;
   const hitAt = p => { const hs = BM.hits || []; for (let i = hs.length - 1; i >= 0; i--) if (inside(hs[i], p)) return hs[i]; return null; };
 
+  /* grab: مربع شفاف فوق الصورة المحددة يمسك اللمس (للسحب). برا المربع إصبع واحد ينزّل الصفحة عادي */
+  const grab = $('grab'), zoomV = $('zoomV');
+  const showZ = () => { if (sel) zoomV.textContent = Math.round((+(obj(sel.path) || {}).s || 1) * 100) + '%'; };
   BM.drawOverlay = function () {
     oc.clearRect(0, 0, BM.W, BM.H);
+    grab.hidden = !sel || sel.path === 'bg';
     if (!sel) return;
     const h = (BM.hits || []).find(x => x.path === sel.path) || sel;
+    if (!grab.hidden) Object.assign(grab.style, { left: h.x / BM.W * 100 + '%', top: h.y / BM.H * 100 + '%', width: h.w / BM.W * 100 + '%', height: h.h / BM.H * 100 + '%' });
+    showZ();
     oc.save(); oc.lineWidth = 4; oc.setLineDash([12, 8]); oc.strokeStyle = '#fff'; oc.shadowColor = '#000'; oc.shadowBlur = 6;
     oc.beginPath();
     if (h.shape === 'circle') oc.arc(h.x + h.w / 2, h.y + h.h / 2, h.w / 2 + 4, 0, 7); else oc.rect(h.x - 3, h.y - 3, h.w + 6, h.h + 6);
@@ -46,7 +52,7 @@
   /* ---------- تكبير المعاينة نفسها (مو الصورة): إصبعين في الجوال، Ctrl + عجلة الماوس في الكمبيوتر ---------- */
   const zm = $('zoomer'), stage = zm.parentElement, vzBtn = $('vzReset');
   const vz = { s: 1, x: 0, y: 0 };
-  function setTA() { ov.style.touchAction = sel || vz.s > 1.01 ? 'none' : 'pan-y'; }
+  function setTA() { ov.style.touchAction = (sel && sel.path === 'bg') || vz.s > 1.01 ? 'none' : 'pan-y'; }
   function applyVZ() {
     const w = stage.clientWidth, h = stage.clientHeight;
     vz.s = U.clamp(vz.s, 1, 5); vz.x = U.clamp(vz.x, w * (1 - vz.s), 0); vz.y = U.clamp(vz.y, h * (1 - vz.s), 0);
@@ -76,9 +82,9 @@
   let raf = 0; const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; BM.render(); }); };
   const pointers = new Map(); let drag = null, pinch = null, multi = false;
 
-  ov.addEventListener('pointerdown', e => {
+  const onDown = e => {
     const p = pt(e); pointers.set(e.pointerId, p);
-    try { ov.setPointerCapture(e.pointerId); } catch (_) {}
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
     if (pointers.size >= 2) { multi = true; drag = null; return; } // إصبعين = تكبير المعاينة دائماً (حجم الصورة من الشريط بس)
     const onSel = sel && (sel.path === 'bg' || inside((BM.hits || []).find(x => x.path === sel.path) || sel, p));
     if (vz.s > 1.01 && !onSel) { // المعاينة مكبرة: السحب برا الصورة المحددة يحرّك المعاينة، واللمسة العادية تختار
@@ -91,8 +97,8 @@
       if (!sel || sel.path !== h.path) BM.select(h);
       const o = obj(h.path); drag.ox = +o.x || 0; drag.oy = +o.y || 0; drag.on = true;
     }
-  });
-  ov.addEventListener('pointermove', e => {
+  };
+  const onMove = e => {
     if (!pointers.has(e.pointerId)) return;
     const p = pt(e); pointers.set(e.pointerId, p);
     if (pinch && sel && pointers.size >= 2) {
@@ -103,7 +109,7 @@
     if (Math.hypot(p.x - drag.p.x, p.y - drag.p.y) > 6) drag.moved = true;
     if (drag.pan) { if (drag.moved) { vz.x = drag.pan.x + e.clientX - drag.pan.cx; vz.y = drag.pan.y + e.clientY - drag.pan.cy; applyVZ(); } return; }
     if (drag.on && drag.moved && sel) { const o = obj(sel.path); o.x = Math.round(drag.ox + p.x - drag.p.x); o.y = Math.round(drag.oy + p.y - drag.p.y); redraw(); }
-  });
+  };
   const up = e => {
     pointers.delete(e.pointerId);
     if (pinch) { if (pointers.size < 2) { pinch = null; BM.save(); } drag = null; return; }
@@ -115,10 +121,13 @@
     if (d.h && !has(d.h.path)) BM.openPicker(d.h.path);
     else if (!d.h) BM.select(null);
   };
-  ov.addEventListener('pointerup', up);
-  ov.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); drag = null; pinch = null; if (!pointers.size) multi = false; });
+  const cancel = e => { pointers.delete(e.pointerId); drag = null; pinch = null; if (!pointers.size) multi = false; };
+  for (const el of [ov, grab]) {
+    el.addEventListener('pointerdown', onDown); el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', cancel);
+  }
 
-  ov.addEventListener('wheel', e => {
+  stage.addEventListener('wheel', e => {
     if (e.ctrlKey && !sel) { e.preventDefault(); zoomAt(local(e.clientX, e.clientY), vz.s * Math.pow(1.004, -e.deltaY)); return; }
     if (!sel) return;
     const h = sel.path === 'bg' ? sel : (BM.hits || []).find(x => x.path === sel.path);
@@ -141,8 +150,8 @@
     if (!sel) return; let r = t2a(+tilt.value); const snap = [0, 45, -45, 90, -90, 180, -180].find(v => Math.abs(v - r) <= 1.5); if (snap !== undefined) r = snap;
     setTilt(r, true);
   });
-  zoom.addEventListener('input', () => { if (!sel) return; obj(sel.path).s = Math.pow(2, +zoom.value); redraw(); BM.save(); });
-  function nudgeZoom(k) { const o = obj(sel.path); o.s = U.clamp((+o.s || 1) * k, .2, 6); zoom.value = Math.log2(o.s); redraw(); BM.save(); }
+  zoom.addEventListener('input', () => { if (!sel) return; obj(sel.path).s = Math.pow(2, +zoom.value); showZ(); redraw(); BM.save(); });
+  function nudgeZoom(k) { const o = obj(sel.path); o.s = U.clamp((+o.s || 1) * k, .2, 6); zoom.value = Math.log2(o.s); showZ(); redraw(); BM.save(); }
   bar.addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.bar; if (!a || !sel) return;
     const o = obj(sel.path);
@@ -155,6 +164,7 @@
     else if (a === 'tplus') setTilt((+o.r || 0) + 1);
     else if (a === 'zout') nudgeZoom(1 / 1.03);
     else if (a === 'zin') nudgeZoom(1.03);
+    else if (a === 'z1') nudgeZoom(1 / (+o.s || 1));
     else if (a === 'remove') { o.src = ''; BM.select(null); BM.changed(true); }
     else if (a === 'done') BM.select(null);
     else { const st = 4, m = { up: [0, -st], down: [0, st], left: [-st, 0], right: [st, 0] }[a]; if (m) { o.x = (+o.x || 0) + m[0]; o.y = (+o.y || 0) + m[1]; BM.changed(false); } }
