@@ -42,6 +42,43 @@
       return d;
     },
 
+    /* الصور: بدل ما تنحفظ داخل ملف البنر (كانت تخليه 1 لين 6 ميغا وتنرفع كلها كل مرة)،
+       كل صورة تنحفظ مرة وحدة كملف في assets/b باسم بصمتها، والبنر يشيل المسار بس.
+       الصورة اللي موجودة من قبل ما تنرفع مرة ثانية. يرجّع الملفات الجديدة بس */
+    imgDone: null,
+    async pullImages(data, live) {
+      const found = [];
+      (function walk(o, p) {
+        if (!o || typeof o !== 'object') return;
+        for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'string' && k === 'src' && v.startsWith('data:image/')) found.push(p + k); else walk(v, p + k + '.'); }
+      })(data, '');
+      if (!found.length) return [];
+      if (!this.imgDone) {
+        const names = await BM.gh.listDir('assets/b'); this.imgDone = new Set(); this.imgExt = {};
+        for (const n of names) { const [h, e] = n.split('.'); this.imgDone.add(h); this.imgExt[h] = e; }
+      }
+      const U = BM.u, out = [], dir = new Map(), map = [];
+      for (const p of found) {
+        const src = U.getP(data, p);
+        const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(src));
+        const h = [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20);
+        const m = /^data:image\/(\w+);base64,/.exec(src), ext = m && m[1] === 'webp' ? 'webp' : m && /jpe?g/.test(m[1]) ? 'jpg' : 'png';
+        let path = dir.get(h);
+        if (!path) {
+          const have = this.imgDone.has(h);
+          path = `assets/b/${h}.${have ? (this.imgExt && this.imgExt[h]) || 'webp' : ext}`;
+          if (!have) { out.push({ path, base64: src.slice(src.indexOf(',') + 1) }); }
+          dir.set(h, path);
+        }
+        U.setP(data, p, path); map.push([p, path, src]);
+        /* الصورة نفسها جاهزة في الذاكرة، فالمسار الجديد يرسم على طول بدون ما ينتظر النشر */
+        const im = BM.imgCache.get(src); if (im) BM.imgCache.set(path, im);
+        BM.imgAlias[path] = src;
+      }
+      this.pendingImgs = { live, map };
+      return out;
+    },
+
     /* حفظ للكل */
     async share(force) {
       const b = BM.cur(), user = BM.user;
@@ -57,6 +94,7 @@
       const data = JSON.parse(JSON.stringify(b));
       delete data._dirty; delete data.shared;
       (function strip(o) { if (o && typeof o === 'object') { delete o.orig; delete o.tol; Object.values(o).forEach(strip); } })(data);
+      const imgs = await this.pullImages(data, b);
       data.creator = (old && old.creator) || b.creator || user; data.createdAt = (old && old.createdAt) || b.createdAt || now;
       const entry = { id: b.id, kind: BM.KINDS.includes(b.kind) ? b.kind : 'build', nameAr: b.nameAr, nameEn: b.nameEn, element: BM.themeEl(b), template: b.template,
         creator: data.creator, createdAt: data.createdAt, updatedBy: user, updatedAt: now, thumb: `${C.bannersDir}/thumbs/${b.id}.${ext}` };
@@ -65,12 +103,19 @@
         { path: `${C.bannersDir}/${b.id}.json`, json: data, compact: true },
         { path: entry.thumb, base64: thumb.split(',')[1] },
         { path: C.indexPath, json: index },
-        await BM.gh.logFile({ user, action: old ? 'edit' : 'create', id: b.id, name })
+        await BM.gh.logFile({ user, action: old ? 'edit' : 'create', id: b.id, name }, this.log),
+        ...imgs
       ];
       const remove = old && old.thumb && old.thumb !== entry.thumb ? [old.thumb] : [];
       let sha;
       try { sha = await BM.gh.commit({ files, remove, message: `${user}: ${old ? 'عدّل' : 'أضاف'} بنر ${name}` }); }
       catch (e) { if (e.status === 409 && !this._retry) { this._retry = 1; try { return await this.share(true); } finally { this._retry = 0; } } throw e; }
+      if (this.pendingImgs && this.pendingImgs.live === b) {
+        /* نسختك على الجهاز تصير تشيل المسارات بعد، عشان الحفظ الجاي ما يعيد شي ويكون أخف على الجهاز */
+        for (const [p, path, src] of this.pendingImgs.map) { try { if (BM.u.getP(b, p) === src) BM.u.setP(b, p, path); } catch (e) {} }
+        for (const [, path] of this.pendingImgs.map) { const [h, e] = path.slice(9).split('.'); this.imgDone.add(h); this.imgExt[h] = e; }
+        this.pendingImgs = null;
+      }
       Object.assign(b, { rev: now, creator: data.creator, createdAt: data.createdAt, shared: true, _dirty: false });
       BM.thumbCache[b.id] = thumb; this.index = index.items; this.trash = index.trash; BM.save(true);
       return sha;
@@ -83,7 +128,7 @@
       const e = this.entry(id); if (!e) return null;
       const name = e.nameAr || e.nameEn || '';
       const index = { items: this.index.filter(x => x.id !== id), trash: [Object.assign({}, e, { deletedBy: BM.user, deletedAt: new Date().toISOString() })].concat(this.trash.filter(x => x.id !== id)) };
-      const sha = await BM.gh.commit({ files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'trash', id, name })], message: `${BM.user}: نقل بنر ${name} لسلة المحذوفات` });
+      const sha = await BM.gh.commit({ files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'trash', id, name }, this.log)], message: `${BM.user}: نقل بنر ${name} لسلة المحذوفات` });
       this.index = index.items; this.trash = index.trash; delete BM.store.banners[id]; BM.save(true);
       return sha;
     },
@@ -95,7 +140,7 @@
       const t = this.trash.find(x => x.id === id); if (!t) return null;
       const e = Object.assign({}, t); delete e.deletedBy; delete e.deletedAt;
       const index = { items: [e].concat(this.index.filter(x => x.id !== id)), trash: this.trash.filter(x => x.id !== id) };
-      const sha = await BM.gh.commit({ files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'restore', id, name: e.nameAr || e.nameEn })], message: `${BM.user}: رجّع بنر ${e.nameAr || e.nameEn} من السلة` });
+      const sha = await BM.gh.commit({ files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'restore', id, name: e.nameAr || e.nameEn }, this.log)], message: `${BM.user}: رجّع بنر ${e.nameAr || e.nameEn} من السلة` });
       this.index = index.items; this.trash = index.trash;
       return sha;
     },
@@ -107,7 +152,7 @@
       const t = this.trash.find(x => x.id === id); if (!t) return null;
       const index = { items: this.index, trash: this.trash.filter(x => x.id !== id) };
       const sha = await BM.gh.commit({
-        files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'delete', id, name: t.nameAr || t.nameEn })],
+        files: [{ path: C.indexPath, json: index }, await BM.gh.logFile({ user: BM.user, action: 'delete', id, name: t.nameAr || t.nameEn }, this.log)],
         remove: [`${C.bannersDir}/${id}.json`].concat(t.thumb ? [t.thumb] : []),
         message: `${BM.user}: حذف بنر ${t.nameAr || t.nameEn} نهائياً`
       });

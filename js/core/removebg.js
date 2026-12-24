@@ -31,6 +31,6 @@ BM.removeBg = function (src, tol = 40) {
       let out = c.toDataURL('image/webp', .92); if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
       res(out);
     };
-    im.onerror = rej; im.src = src;
+    im.onerror = rej; im.src = (BM.imgAlias && BM.imgAlias[src]) || src;
   });
 };

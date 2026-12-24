@@ -74,10 +74,16 @@ BM.gh = (() => {
     },
 
     /* سجل النشاط: يضيف حركة جديدة لأول القائمة ويرجّعها كملف جاهز للحفظ */
-    async logFile(entry) {
-      const log = await this.readJSON(C.logPath, { items: [] });
+    async logFile(entry, items) {
+      const log = items ? { items: items.slice() } : await this.readJSON(C.logPath, { items: [] });
       log.items = [Object.assign({ at: new Date().toISOString() }, entry)].concat(log.items || []).slice(0, 500);
       return { path: C.logPath, json: log };
+    },
+
+    /* أسماء الملفات الموجودة في مجلد بالمستودع (بدون تحميلها) */
+    async listDir(path) {
+      try { const r = await call('GET', `${repo}/git/trees/${C.branch}:${path}`); return (r.tree || []).map(x => x.path); }
+      catch (e) { if (e.status === 404) return []; throw e; }
     },
 
     /* حالة نشر الموقع لهذا الـ commit */

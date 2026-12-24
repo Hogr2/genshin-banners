@@ -13,10 +13,16 @@ BM.u = {
 
 /* كاش الصور: يرجّع الصورة إذا جاهزة، ويعيد الرسم لما تخلص تحميل */
 BM.imgCache = new Map();
+BM.imgAlias = {}; // مسار صورة لسا ما انرفعت للموقع → نسختها الأصلية
 BM.getImg = function (src) {
   if (!BM.u.okSrc(src)) return null;
   let i = BM.imgCache.get(src);
-  if (!i) { i = new Image(); i.onload = () => BM.render && BM.render(); i.src = src; BM.imgCache.set(src, i); }
+  if (!i) {
+    i = new Image(); i.onload = () => BM.render && BM.render();
+    /* صور البنرات المشتركة: إذا الموقع لسا ما نشرها (أول دقيقة بعد الحفظ)، تنجاب من المستودع مباشرة */
+    if (src.startsWith('assets/b/')) i.onerror = () => { if (i.dataset.raw) return; i.dataset.raw = 1; i.crossOrigin = 'anonymous'; i.src = BM.imgAlias[src] || `https://raw.githubusercontent.com/${BM.config.owner}/${BM.config.repo}/${BM.config.branch}/${src}`; };
+    i.src = src; BM.imgCache.set(src, i);
+  }
   return i.complete && i.naturalWidth ? i : null;
 };
 
