@@ -61,7 +61,11 @@ nav.tabs svg{width:20px;height:20px}
 .imgbar .hd{display:flex;align-items:center;gap:8px;font-weight:700}
 .imgbar .hd span{flex:1}
 .imgbar input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
-.imgbar .zl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.imgbar .zl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.imgbar .zl input[type=range]{flex:1;min-width:0}
+.imgbar .zlab{min-width:42px}
+.imgbar .fine{min-width:38px;padding-inline:0;font-size:20px;line-height:1}
+.imgbar .tz{white-space:nowrap}.imgbar .tz output{color:inherit}
 .nudge{display:flex;gap:6px;flex-wrap:wrap}
 .nudge .btn{min-width:44px;padding:4px 10px}
 

@@ -127,14 +127,22 @@
     const o = obj(sel.path); o.s = U.clamp((+o.s || 1) * Math.pow(1.0015, -e.deltaY), .2, 6); zoom.value = Math.log2(o.s); redraw(); BM.save();
   }, { passive: false });
 
-  /* الميلان: شريط من -180 لين 180 درجة. يلصق على 0 و±45 و±90 لو قريب منهم */
+  /* الميلان: الشريط مو خطي، قرب النص يتحرك ببطء (للتعديل الدقيق) وعلى الأطراف يوصل ±180.
+     يلصق على 0 و±45 و±90 لو قريب منهم، وأزرار − + تحرك درجة وحدة */
   const tilt = $('tilt'), tiltV = $('tiltV');
-  function syncTilt() { const r = +obj(sel.path).r || 0; tilt.value = r; tiltV.textContent = r + '°'; }
+  const t2a = t => Math.sign(t) * 180 * Math.pow(Math.abs(t) / 100, 2);
+  const a2t = a => Math.sign(a) * 100 * Math.sqrt(Math.min(180, Math.abs(a)) / 180);
+  function syncTilt() { const r = +obj(sel.path).r || 0; tilt.value = a2t(r); tiltV.textContent = r + '°'; }
+  function setTilt(r, fromSlider) {
+    r = Math.round(Math.max(-180, Math.min(180, r)));
+    obj(sel.path).r = r; tiltV.textContent = r + '°'; if (!fromSlider) tilt.value = a2t(r); redraw(); BM.save();
+  }
   tilt.addEventListener('input', () => {
-    if (!sel) return; let r = +tilt.value; const snap = [0, 45, -45, 90, -90, 180, -180].find(v => Math.abs(v - r) <= 3); if (snap !== undefined) r = snap;
-    obj(sel.path).r = r; tiltV.textContent = r + '°'; redraw(); BM.save();
+    if (!sel) return; let r = t2a(+tilt.value); const snap = [0, 45, -45, 90, -90, 180, -180].find(v => Math.abs(v - r) <= 1.5); if (snap !== undefined) r = snap;
+    setTilt(r, true);
   });
   zoom.addEventListener('input', () => { if (!sel) return; obj(sel.path).s = Math.pow(2, +zoom.value); redraw(); BM.save(); });
+  function nudgeZoom(k) { const o = obj(sel.path); o.s = U.clamp((+o.s || 1) * k, .2, 6); zoom.value = Math.log2(o.s); redraw(); BM.save(); }
   bar.addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.bar; if (!a || !sel) return;
     const o = obj(sel.path);
@@ -143,6 +151,10 @@
     else if (a === 'orig') { if (o.orig) { o.src = o.orig; delete o.orig; delete o.tol; } syncBg(); BM.changed(true); }
     else if (a === 'reset') { Object.assign(o, { s: 1, x: 0, y: 0 }); zoom.value = 0; BM.changed(false); }
     else if (a === 'tilt0') { o.r = 0; syncTilt(); BM.changed(false); }
+    else if (a === 'tminus') setTilt((+o.r || 0) - 1);
+    else if (a === 'tplus') setTilt((+o.r || 0) + 1);
+    else if (a === 'zout') nudgeZoom(1 / 1.03);
+    else if (a === 'zin') nudgeZoom(1.03);
     else if (a === 'remove') { o.src = ''; BM.select(null); BM.changed(true); }
     else if (a === 'done') BM.select(null);
     else { const st = 4, m = { up: [0, -st], down: [0, st], left: [-st, 0], right: [st, 0] }[a]; if (m) { o.x = (+o.x || 0) + m[0]; o.y = (+o.y || 0) + m[1]; BM.changed(false); } }
