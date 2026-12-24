@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "8e841g5",
+   "kind": "build",
+   "nameAr": "سيثوس",
+   "nameEn": "Sethos",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T07:21:48.453Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T08:36:56.059Z",
+   "thumb": "banners/thumbs/8e841g5.webp"
+  },
+  {
    "id": "k2ju14g",
    "kind": "build",
    "nameAr": "كازوها",
