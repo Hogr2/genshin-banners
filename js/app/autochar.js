@@ -32,7 +32,7 @@
       box.innerHTML = '<span class="note">جاري البحث…</span>';
       try {
         results = await Y.search(SK(), q); const ar = await Y.names();
-        box.innerHTML = results.length ? results.map((it, i) => `<button class="acit" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt=""><span>${esc(ar[it.en] || it.en)}${/traveler/i.test(it.en) ? ' · ' + esc((BM.elements[it.element] || {}).ar || '') : ''}</span></button>`).join('') : `<span class="note">ما لقيت ${SK() === 'weapon' ? 'سلاح' : SK() === 'artifact' ? 'سيت' : 'شخصية'} بهالاسم</span>`;
+        box.innerHTML = results.length ? results.map((it, i) => `<button class="acit" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt=""${Y.altAttr(it)}><span>${esc(ar[it.en] || it.en)}${/traveler/i.test(it.en) ? ' · ' + esc((BM.elements[it.element] || {}).ar || '') : ''}</span></button>`).join('') : `<span class="note">ما لقيت ${SK() === 'weapon' ? 'سلاح' : SK() === 'artifact' ? 'سيت' : 'شخصية'} بهالاسم</span>`;
       } catch (err) { box.innerHTML = `<span class="note err">ما قدرت أوصل لبيانات اللعبة: ${esc(err.message)}</span>`; }
     }, 300);
   });

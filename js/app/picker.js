@@ -115,7 +115,7 @@
     }
     cat = cat.filter(it => (!filt.r || it.rarity === filt.r) && (!filt.w || it.wtype === filt.w) && (!filt.e || it.element === filt.e));
     const libHTML = lib.map((it, i) => `<button class="libit pick" data-l="${i}"><img src="${esc(BM.libSrc(it))}" alt="" loading="lazy"><span>${esc(it.ar || it.en || '')}</span><small>من المكتبة</small></button>`).join('');
-    const catHTML = cat.map((it, i) => `<button class="libit pick" data-c="${i}" style="${it.element ? `--c:${BM.elements[it.element].acc}` : ''}"><img src="${esc(Y().iconUrl(it))}" alt="" loading="lazy" class="${type === 'weapon' || type === 'artifact' ? 'r' + it.rarity : 'card'}"><span>${esc(names[it.en] || it.en)}</span>${names[it.en] ? `<small>${esc(it.en)}</small>` : ''}</button>`).join('');
+    const catHTML = cat.map((it, i) => `<button class="libit pick" data-c="${i}" style="${it.element ? `--c:${BM.elements[it.element].acc}` : ''}"><img src="${esc(Y().iconUrl(it))}"${Y().altAttr(it)} alt="" loading="lazy" class="${type === 'weapon' || type === 'artifact' ? 'r' + it.rarity : 'card'}"><span>${esc(names[it.en] || it.en)}</span>${names[it.en] ? `<small>${esc(it.en)}</small>` : ''}</button>`).join('');
     grid.innerHTML = libHTML + catHTML || `<p class="libempty">${catalog.length ? 'ما فيه نتائج.' : 'جاري تحميل الألبوم…'}</p>`;
     grid._lib = lib; grid._cat = cat; grid.scrollTop = 0;
   }

@@ -25,7 +25,7 @@
     const term = $('nmQ').value.trim().toLowerCase();
     const items = (lists[kind] || []).filter(it => (!onlyMissing || !names[it.en]) && (!term || it.en.toLowerCase().includes(term) || (names[it.en] || '').includes(term)))
       .sort((a, b) => b.rarity - a.rarity || a.en.localeCompare(b.en));
-    $('nmList').innerHTML = items.map(it => `<label class="nmrow"><img src="${esc(Y().iconUrl(it))}" alt="" loading="lazy"><span dir="ltr">${esc(it.en)}<small>${it.rarity ? it.rarity + '★' : ''}</small></span>
+    $('nmList').innerHTML = items.map(it => `<label class="nmrow"><img src="${esc(Y().iconUrl(it))}"${Y().altAttr(it)} alt="" loading="lazy"><span dir="ltr">${esc(it.en)}<small>${it.rarity ? it.rarity + '★' : ''}</small></span>
       <input data-en="${esc(it.en)}" value="${esc(edits[it.en] ?? names[it.en] ?? '')}" placeholder="الاسم بالعربي"></label>`).join('') || '<p class="libempty">كلها لها أسماء عربية ✓</p>';
     const n = Object.keys(edits).length; $('nmSave').textContent = n ? `حفظ (${n})` : 'حفظ'; $('nmSave').disabled = !n;
   }

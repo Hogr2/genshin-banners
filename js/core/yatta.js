@@ -125,7 +125,7 @@ BM.yatta = (() => {
   /* ---------- الصور والستايلات ---------- */
   const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
   function iconUrl(it, piece) {
-    if (it.kind === 'artifact') return `${UI}/reliquary/UI_RelicIcon_${it.id}_${piece || 4}.png`;
+    if (it.kind === 'artifact') return !piece && /^UI_RelicIcon_/.test(it.icon || '') ? `${UI}/reliquary/${it.icon}.png` : `${UI}/reliquary/UI_RelicIcon_${it.id}_${piece || 4}.png`;
     return `${UI}/${it.icon}.png`;
   }
   const xName = it => String(it.icon || '').replace(/^UI_AvatarIcon_/, '');
@@ -133,7 +133,12 @@ BM.yatta = (() => {
   const talentUrl = icon => `${UI}/${icon}.png`;
 
   async function sourceImage(it) {
-    if (it.kind === 'artifact') { for (const p of PIECES) { const im = await getImage(iconUrl(it, p)); if (im) return im; } return null; }
+    if (it.kind === 'artifact') {
+      // سيتات القطعة الوحدة (مثل Prayers) ما عندها وردة، فنجرب أيقونة السيت أول وبعدها كل القطع، وأي خطأ بقطعة نكمل للي بعدها
+      const urls = [...new Set([iconUrl(it), ...PIECES.map(p => iconUrl(it, p))])];
+      for (const u of urls) { try { const im = await getImage(u); if (im) return im; } catch (e) {} }
+      return null;
+    }
     return getImage(iconUrl(it));
   }
   /* style: transparent | card | talent. يرجّع dataURL مربع 256 */
@@ -261,6 +266,8 @@ BM.yatta = (() => {
     return { name: d.name || it.en, rarity: Math.max(...(d.levelList || [it.rarity || 5])), p2: clean(af[0] || ''), p4: clean(af[1] || ''), one: af.length === 1, img: img ? render(img, 'transparent') : '' };
   }
 
-  return { constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  /* لو أيقونة الآرتيفاكت ما طلعت، نجرب قطعة التاج (سيتات القطعة الوحدة) */
+  const altAttr = it => it.kind === 'artifact' ? ` onerror="this.onerror=null;this.src='${UI}/reliquary/UI_RelicIcon_${it.id}_3.png'"` : '';
+  return { altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();
