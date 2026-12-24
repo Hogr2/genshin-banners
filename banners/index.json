@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "08i516n",
+   "kind": "build",
+   "nameAr": "فيورينا",
+   "nameEn": "Furina",
+   "element": "hydro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T20:01:23.544Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-24T20:07:41.450Z",
+   "thumb": "banners/thumbs/08i516n.webp"
+  },
+  {
    "id": "0pgo5gw",
    "kind": "build",
    "nameAr": "كاتشينا",
