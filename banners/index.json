@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "zvzps41",
+   "kind": "build",
+   "nameAr": "نيوفيلت",
+   "nameEn": "Neuvillette",
+   "element": "hydro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T14:17:22.906Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T17:53:49.936Z",
+   "thumb": "banners/thumbs/zvzps41.webp"
+  },
+  {
    "id": "e1arfp6",
    "kind": "build",
    "nameAr": "لاوما",
