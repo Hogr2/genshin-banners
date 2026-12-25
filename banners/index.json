@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "8u9hlpq",
+   "kind": "mats",
+   "nameAr": "ميزوكي",
+   "nameEn": "Yumemizuki Mizuki",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T20:42:42.478Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T20:43:27.340Z",
+   "thumb": "banners/thumbs/8u9hlpq.webp"
+  },
+  {
    "id": "5snyrv8",
    "kind": "build",
    "nameAr": "انستازيا",
