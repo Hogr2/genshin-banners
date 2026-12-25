@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "c0gw0qu",
+   "kind": "mats",
+   "nameAr": "قانيو",
+   "nameEn": "Ganyu",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T20:24:08.001Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T20:24:45.944Z",
+   "thumb": "banners/thumbs/c0gw0qu.webp"
+  },
+  {
    "id": "cphmma9",
    "kind": "mats",
    "nameAr": "بايزو",
