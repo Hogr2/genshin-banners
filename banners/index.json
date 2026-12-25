@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "enumd3g",
+   "kind": "build",
+   "nameAr": "فيشل",
+   "nameEn": "Fischl",
+   "element": "electro",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-25T02:23:45.417Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-25T02:34:59.140Z",
+   "thumb": "banners/thumbs/enumd3g.jpg"
+  },
+  {
    "id": "uaofkg6",
    "kind": "build",
    "nameAr": "بينت",
