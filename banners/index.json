@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "m4gnnw7",
+   "kind": "mats",
+   "nameAr": "كازوها",
+   "nameEn": "Kaedehara Kazuha",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T20:53:56.938Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T20:54:30.116Z",
+   "thumb": "banners/thumbs/m4gnnw7.webp"
+  },
+  {
    "id": "vsm40mu",
    "kind": "mats",
    "nameAr": "كوجيرو سارا",
