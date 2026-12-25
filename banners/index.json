@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "fwstzm3",
+   "kind": "build",
+   "nameAr": "بروني",
+   "nameEn": "Prune",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-25T01:51:40.618Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-25T02:06:41.004Z",
+   "thumb": "banners/thumbs/fwstzm3.jpg"
+  },
+  {
    "id": "lwgx1ag",
    "kind": "build",
    "nameAr": "سكروز",
