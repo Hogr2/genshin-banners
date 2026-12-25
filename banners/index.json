@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "jxpqx83",
+   "kind": "mats",
+   "nameAr": "هيزو",
+   "nameEn": "Shikanoin Heizou",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T20:48:05.887Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T20:48:35.252Z",
+   "thumb": "banners/thumbs/jxpqx83.webp"
+  },
+  {
    "id": "9gnmd0o",
    "kind": "mats",
    "nameAr": "كيرارا",
