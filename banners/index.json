@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "37gbatn",
+   "kind": "mats",
+   "nameAr": "زونقلي",
+   "nameEn": "Zhongli",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T20:17:03.575Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T20:17:43.209Z",
+   "thumb": "banners/thumbs/37gbatn.webp"
+  },
+  {
    "id": "l6vk3uj",
    "kind": "mats",
    "nameAr": "نينقوانق",
