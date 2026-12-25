@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "2b22dj9",
+   "kind": "mats",
+   "nameAr": "رايدن شوقن",
+   "nameEn": "Raiden Shogun",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T20:43:39.675Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T20:44:39.488Z",
+   "thumb": "banners/thumbs/2b22dj9.webp"
+  },
+  {
    "id": "8u9hlpq",
    "kind": "mats",
    "nameAr": "ميزوكي",
