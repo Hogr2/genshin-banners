@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "enumd3g",
+   "kind": "build",
+   "nameAr": "فيشل",
+   "nameEn": "Fischl",
+   "element": "electro",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-25T02:23:45.417Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T08:03:47.911Z",
+   "thumb": "banners/thumbs/enumd3g.webp"
+  },
+  {
    "id": "igij7xk",
    "kind": "build",
    "nameAr": "دايونا",
@@ -12,19 +25,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-25T08:03:11.740Z",
    "thumb": "banners/thumbs/igij7xk.webp"
-  },
-  {
-   "id": "enumd3g",
-   "kind": "build",
-   "nameAr": "فيشل",
-   "nameEn": "Fischl",
-   "element": "electro",
-   "template": "glass",
-   "creator": "soul",
-   "createdAt": "2026-12-25T02:23:45.417Z",
-   "updatedBy": "soul",
-   "updatedAt": "2026-12-25T02:34:59.140Z",
-   "thumb": "banners/thumbs/enumd3g.jpg"
   },
   {
    "id": "uaofkg6",
