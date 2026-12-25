@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "trliall",
+   "kind": "build",
+   "nameAr": "كلوريند",
+   "nameEn": "Clorinde",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T08:12:48.096Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T08:24:56.162Z",
+   "thumb": "banners/thumbs/trliall.webp"
+  },
+  {
    "id": "lwgx1ag",
    "kind": "build",
    "nameAr": "سكروز",
