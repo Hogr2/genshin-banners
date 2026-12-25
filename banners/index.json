@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "fwstzm3",
+   "kind": "build",
+   "nameAr": "بروني",
+   "nameEn": "Prune",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-25T01:51:40.618Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T08:05:50.822Z",
+   "thumb": "banners/thumbs/fwstzm3.webp"
+  },
+  {
    "id": "uaofkg6",
    "kind": "build",
    "nameAr": "بينت",
@@ -38,19 +51,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-25T08:03:11.740Z",
    "thumb": "banners/thumbs/igij7xk.webp"
-  },
-  {
-   "id": "fwstzm3",
-   "kind": "build",
-   "nameAr": "بروني",
-   "nameEn": "Prune",
-   "element": "anemo",
-   "template": "glass",
-   "creator": "soul",
-   "createdAt": "2026-12-25T01:51:40.618Z",
-   "updatedBy": "soul",
-   "updatedAt": "2026-12-25T02:06:41.004Z",
-   "thumb": "banners/thumbs/fwstzm3.jpg"
   },
   {
    "id": "lwgx1ag",
