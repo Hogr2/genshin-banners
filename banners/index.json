@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "ylx34wf",
+   "kind": "build",
+   "nameAr": "ريزلي",
+   "nameEn": "Wriothesley",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T13:55:05.457Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T14:13:37.630Z",
+   "thumb": "banners/thumbs/ylx34wf.webp"
+  },
+  {
    "id": "iljrm2u",
    "kind": "build",
    "nameAr": "شيوري",
