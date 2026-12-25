@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "xb6pyea",
+   "kind": "build",
+   "nameAr": "فنتي",
+   "nameEn": "Venti",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-20T21:11:14.275Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-25T01:08:32.862Z",
+   "thumb": "banners/thumbs/xb6pyea.jpg"
+  },
+  {
    "id": "42h2dxp",
    "kind": "build",
    "nameAr": "امبر",
@@ -584,19 +597,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-24T14:07:32.577Z",
    "thumb": "banners/thumbs/mv9eu8w.webp"
-  },
-  {
-   "id": "xb6pyea",
-   "kind": "build",
-   "nameAr": "فنتي",
-   "nameEn": "Venti",
-   "element": "anemo",
-   "template": "glass",
-   "creator": "soul",
-   "createdAt": "2026-12-20T21:11:14.275Z",
-   "updatedBy": "soul",
-   "updatedAt": "2026-12-24T14:01:33.428Z",
-   "thumb": "banners/thumbs/xb6pyea.jpg"
   },
   {
    "id": "b3jwjm6",
