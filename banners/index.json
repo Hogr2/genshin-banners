@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "8zv65cc",
+   "kind": "build",
+   "nameAr": "ديلوك",
+   "nameEn": "Diluc",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-25T19:31:16.403Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-26T00:43:26.736Z",
+   "thumb": "banners/thumbs/8zv65cc.jpg"
+  },
+  {
    "id": "3sgxqo3",
    "kind": "build",
    "nameAr": "دانيكا",
