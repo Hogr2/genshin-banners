@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "elclyqx",
+   "kind": "build",
+   "nameAr": "شنغشو",
+   "nameEn": "Xingqiu",
+   "element": "hydro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T18:48:31.565Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-26T19:17:52.395Z",
+   "thumb": "banners/thumbs/elclyqx.jpg"
+  },
+  {
    "id": "hmaola0",
    "kind": "build",
    "nameAr": "شينقلينق",
@@ -64,19 +77,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-26T18:59:04.600Z",
    "thumb": "banners/thumbs/gvyfq2s.webp"
-  },
-  {
-   "id": "elclyqx",
-   "kind": "build",
-   "nameAr": "شنغشو",
-   "nameEn": "Xingqiu",
-   "element": "hydro",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-26T18:48:31.565Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-26T18:54:08.927Z",
-   "thumb": "banners/thumbs/elclyqx.webp"
   },
   {
    "id": "z03kiww",
