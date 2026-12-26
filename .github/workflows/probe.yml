@@ -13,15 +13,18 @@ jobs:
           def q(p):
               u='https://genshin-impact.fandom.com/api.php?'+urllib.parse.urlencode(dict(p,format='json'))
               return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read())
-          for u in ['https://bbs-api-os.hoyolab.com/community/misc/wapi/emoticon_set?gids=2','https://bbs-api-os.hoyolab.com/community/misc/wapi/emoticon_set']:
+          H=dict(UA,**{'x-rpc-language':'en-us','Referer':'https://www.hoyolab.com/'})
+          def J(u):
+              return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=60).read())
+          for kw in ["Paimon's Paintings Set 54","Paimon's Paintings Set 53"]:
               try:
-                  d=json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read())
-              except Exception as e:
-                  print('## fail',u,e); continue
-              sets=(d.get('data') or {}).get('list') or []
-              print('## sets',len(sets), [ (x.get('name'),x.get('id'),len(x.get('list') or [])) for x in sets][:80])
-              for x in sets:
-                  if any(k in (x.get('name') or '') for k in ['53','54']):
-                      print('## SET',x.get('name'),json.dumps((x.get('list') or [])[:40],ensure_ascii=False)[:3000])
-              break
+                  d=J('https://bbs-api-os.hoyolab.com/community/search/wapi/search/post?'+urllib.parse.urlencode({'keyword':kw,'size':10,'gids':2}))
+                  print('## search',kw,[(x['post']['post_id'],x['post']['subject'][:70],x['user']['nickname']) for x in (d.get('data') or {}).get('list',[])])
+              except Exception as e: print('## searchfail',kw,e)
+          for pid in ['47043673']:
+              d=J('https://bbs-api-os.hoyolab.com/community/post/wapi/getPostFull?post_id='+pid)
+              post=(d.get('data') or {}).get('post') or {}
+              print('## post',pid,post.get('post',{}).get('subject'))
+              print('## images',json.dumps(post.get('image_list',[]),ensure_ascii=False)[:2500])
+              print('## sc',str(post.get('post',{}).get('structured_content',''))[:2500])
           PY
