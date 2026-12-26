@@ -64,7 +64,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'banners', '*.json'))):
         dr, da = diff(old, im)
         if best is None or dr < best[1]: best = (u, dr, da, im)
     name = d.get('nameEn') or os.path.basename(f)
-    if not best or best[1] > 6 or best[2] > 6:
+    if not best or best[1] > 12 or best[2] > 4:  # نفس الصورة تطلع تقريباً 1-8، والصورة المختلفة 60+
         print('SKIP', name, os.path.basename(f), 'best', best and (best[0].rsplit('/', 1)[1], round(best[1], 2), round(best[2], 2))); skipped += 1; continue
     out = io.BytesIO(); best[3].save(out, 'WEBP', quality=90, method=6); data = out.getvalue()
     path = f'assets/b/{hashlib.sha1(data).hexdigest()[:20]}.webp'
