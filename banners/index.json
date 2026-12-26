@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "lo0j2oz",
+   "kind": "arti",
+   "nameAr": "",
+   "nameEn": "Viridescent Venerer",
+   "element": "anemo",
+   "template": "classic",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T19:37:05.027Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T19:37:36.783Z",
+   "thumb": "banners/thumbs/lo0j2oz.webp"
+  },
+  {
    "id": "hv4mu77",
    "kind": "arti",
    "nameAr": "",
