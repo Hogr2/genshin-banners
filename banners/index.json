@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "gvyfq2s",
+   "kind": "mats",
+   "nameAr": "سكيرك",
+   "nameEn": "Skirk",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T18:56:07.335Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T18:59:04.600Z",
+   "thumb": "banners/thumbs/gvyfq2s.webp"
+  },
+  {
    "id": "elclyqx",
    "kind": "build",
    "nameAr": "شنغشو",
