@@ -1,19 +1,6 @@
 {
  "items": [
   {
-   "id": "s2st37v",
-   "kind": "mats",
-   "nameAr": "شينيان",
-   "nameEn": "Xinyan",
-   "element": "pyro",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-26T05:03:26.150Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-26T05:04:11.309Z",
-   "thumb": "banners/thumbs/s2st37v.webp"
-  },
-  {
    "id": "g49n6hd",
    "kind": "mats",
    "nameAr": "قيمينق",
@@ -2483,5 +2470,21 @@
    "thumb": "banners/thumbs/ext9g6x.webp"
   }
  ],
- "trash": []
+ "trash": [
+  {
+   "id": "s2st37v",
+   "kind": "mats",
+   "nameAr": "شينيان",
+   "nameEn": "Xinyan",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T05:03:26.150Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T05:04:11.309Z",
+   "thumb": "banners/thumbs/s2st37v.webp",
+   "deletedBy": "Moka",
+   "deletedAt": "2026-12-26T05:05:29.030Z"
+  }
+ ]
 }
