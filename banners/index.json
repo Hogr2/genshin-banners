@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "0dvdt5b",
+   "kind": "mats",
+   "nameAr": "سيثوس",
+   "nameEn": "Sethos",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T05:13:48.853Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T05:14:35.229Z",
+   "thumb": "banners/thumbs/0dvdt5b.webp"
+  },
+  {
    "id": "gddptey",
    "kind": "mats",
    "nameAr": "كولومبينا",
