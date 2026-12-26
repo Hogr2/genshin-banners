@@ -187,7 +187,7 @@ BM.layouts.weaponGeom = b => {
   // إذا فيه اسم سلاح طويل ينقسم سطرين، الصف يطول شوي عشان ما يدخل على اللي تحته
   const mc = BM.layouts._mc || (BM.layouts._mc = document.createElement('canvas').getContext('2d'));
   const F = BM.fonts[b.font] || BM.fonts.times;
-  const two = b.weapons.some(w => { mc.font = `${Math.min(700, F.maxW || 900)} ${Math.round(19 * .8)}px ${F.body}`; return mc.measureText(w.name || '').width > 225; });
+  const two = b.weapons.some(w => { mc.font = `${Math.min(700, F.maxW || 900)} ${Math.ceil(19 * .8)}px ${F.body}`; return mc.measureText(w.name || '').width > 225; /* نفس أصغر حجم يجربه layout قبل ما يقسم السطر */ });
   const extra = two ? 22 : 0, rowH = S + 74 + extra;
   const rows = Math.max(1, Math.ceil(b.weapons.length / 4)), panelH = 54 + 18 + rows * rowH;
   return { S, rowH, rows, panelH, dy: panelH - 250, extra };
