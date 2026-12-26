@@ -1,0 +1,47 @@
+# مؤقت: يجيب ستيكرات مرشحة من getstickerpack و HoYoLAB للفحص
+name: فحص الستيكرات
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p tools/tmp_emoji
+          python3 - <<'PY'
+          import json, re, urllib.request, urllib.parse, os
+          UA={'User-Agent':'Mozilla/5.0 (genshin-banners sticker check)'}
+          def get(u,h=UA): return urllib.request.urlopen(urllib.request.Request(u,headers=h),timeout=60).read()
+          for qy in ['danica','anastasya','tsaritsa','noelle','mizuki','aloy','chongyun']:
+              try: html=get('https://getstickerpack.com/stickers?query='+urllib.parse.quote(qy)).decode('utf8','ignore')
+              except Exception as e: print('## fail',qy,e); continue
+              slugs=sorted(set(re.findall(r'getstickerpack\.com/stickers/([a-z0-9-]+)',html)))
+              rel=[s for s in slugs if qy in s]
+              print('## search',qy,'all:',len(slugs),'rel:',rel[:15])
+              for s in rel[:4]:
+                  try: ph=get('https://getstickerpack.com/stickers/'+s).decode('utf8','ignore')
+                  except Exception as e: print('## packfail',s,e); continue
+                  imgs=sorted(set(re.findall(r'https://s3\.getstickerpack\.com/storage/uploads/sticker-pack/'+re.escape(s)+r'/[^"\'\s)]+\.(?:png|webp|gif)',ph)))
+                  print('## pack',s,len(imgs))
+                  for i,u in enumerate(imgs[:10]):
+                      try: open(f'tools/tmp_emoji/gsp_{qy}_{s[:40]}_{i:02d}.'+u.rsplit('.',1)[1],'wb').write(get(u))
+                      except Exception as e: print('dlfail',u,e)
+          H=dict(UA,**{'x-rpc-language':'en-us','Referer':'https://www.hoyolab.com/'})
+          for kw in ['Danica emotes GI','Anastasya emotes GI']:
+              d=json.loads(get('https://bbs-api-os.hoyolab.com/community/search/wapi/search/post?'+urllib.parse.urlencode({'keyword':kw,'size':5,'gids':2}),H))
+              lst=(d.get('data') or {}).get('list',[])
+              print('## hl',kw,[(x['post']['post_id'],re.sub('<[^>]+>','',x['post']['subject'])[:60],x['user']['nickname']) for x in lst])
+              for x in lst[:1]:
+                  pid=x['post']['post_id']
+                  p=json.loads(get('https://bbs-api-os.hoyolab.com/community/post/wapi/getPostFull?post_id='+pid,H))['data']['post']
+                  ims=[i['url'] for i in p.get('image_list',[])]
+                  print('## hlpost',pid,len(ims),str(p['post'].get('content',''))[:300])
+                  for i,u in enumerate(ims[:20]):
+                      open(f'tools/tmp_emoji/hl_{kw.split()[0]}_{i:02d}.'+u.rsplit('.',1)[1].split('?')[0],'wb').write(get(u,H))
+          PY
+          ls tools/tmp_emoji | head -100
+          git config user.name "Hogr2"; git config user.email "Hogr2@users.noreply.github.com"
+          git add tools/tmp_emoji && git commit -qm "مؤقت: ستيكرات مرشحة" && git push -q origin HEAD:main || true
