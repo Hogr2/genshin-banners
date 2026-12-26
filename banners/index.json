@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "bcuzgr0",
+   "kind": "mats",
+   "nameAr": "ميتيا",
+   "nameEn": "Mitya",
+   "element": "electro",
+   "template": "classic",
+   "creator": "soul",
+   "createdAt": "2026-12-26T19:33:48.368Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-26T19:34:41.287Z",
+   "thumb": "banners/thumbs/bcuzgr0.jpg"
+  },
+  {
    "id": "x7t85j4",
    "kind": "arti",
    "nameAr": "",
