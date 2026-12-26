@@ -53,19 +53,6 @@
    "thumb": "banners/thumbs/fivzc29.webp"
   },
   {
-   "id": "d1yka6q",
-   "kind": "build",
-   "nameAr": "يانفي",
-   "nameEn": "Yanfei",
-   "element": "pyro",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-26T06:08:53.699Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-26T06:15:50.098Z",
-   "thumb": "banners/thumbs/d1yka6q.webp"
-  },
-  {
    "id": "euszp93",
    "kind": "build",
    "nameAr": "ياوياو",
@@ -2744,6 +2731,21 @@
   }
  ],
  "trash": [
+  {
+   "id": "d1yka6q",
+   "kind": "build",
+   "nameAr": "يانفي",
+   "nameEn": "Yanfei",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T06:08:53.699Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T06:15:50.098Z",
+   "thumb": "banners/thumbs/d1yka6q.webp",
+   "deletedBy": "Moka",
+   "deletedAt": "2026-12-26T15:20:59.209Z"
+  },
   {
    "id": "l73oo0i",
    "kind": "mats",
