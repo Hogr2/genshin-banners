@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "8mzvce7",
+   "kind": "arti",
+   "nameAr": "",
+   "nameEn": "Thundersoother",
+   "element": "electro",
+   "template": "classic",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T19:40:06.025Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T19:40:41.302Z",
+   "thumb": "banners/thumbs/8mzvce7.webp"
+  },
+  {
    "id": "1dbfrwh",
    "kind": "mats",
    "nameAr": "اوديت",
