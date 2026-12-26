@@ -1,0 +1,25 @@
+# مرة وحدة: يحدّث صورة الشخصية الكبيرة في البنرات القديمة لدقتها الأصلية (2048) بدون ما يغير أي شي ثاني
+name: تحديث صور الشخصيات
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow
+      - run: python tools/upgrade_splash.py
+      - run: |
+          git config user.name "Hogr2"
+          git config user.email "Hogr2@users.noreply.github.com"
+          git add banners assets/b
+          git diff --cached --quiet && exit 0
+          git commit -m "صور الشخصيات بدقتها الأصلية (2048)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

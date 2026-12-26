@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   # الحفظ اللي يسويه تحديث الستيكرات ما يشغّل النشر لحاله، فننشر بعده
   workflow_run:
-    workflows: ["تحديث الستيكرات", "سحب السكنات"]
+    workflows: ["تحديث الستيكرات", "سحب السكنات", "تحديث صور الشخصيات"]
     types: [completed]
 permissions:
   contents: read
