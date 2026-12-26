@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "2shtkhi",
+   "kind": "build",
+   "nameAr": "جين",
+   "nameEn": "Jean",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-26T00:44:21.486Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-26T00:59:17.162Z",
+   "thumb": "banners/thumbs/2shtkhi.jpg"
+  },
+  {
    "id": "t5n8cco",
    "kind": "build",
    "nameAr": "اليوشا",
