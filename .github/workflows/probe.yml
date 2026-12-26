@@ -1,30 +1,27 @@
-# مؤقت: فحص أسماء ملفات الستيكرات الجديدة في الويكي
+# مؤقت: يجيب ستيكرات Paimon's Paintings 53 و54 من منشورات HoYoLAB الرسمية
 name: فحص الستيكرات
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
+          mkdir -p tools/tmp_emoji
           python3 - <<'PY'
-          import json, urllib.request, urllib.parse
-          UA={'User-Agent':'genshin-banners probe (github.com/Hogr2/genshin-banners)'}
-          def q(p):
-              u='https://genshin-impact.fandom.com/api.php?'+urllib.parse.urlencode(dict(p,format='json'))
-              return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read())
-          H=dict(UA,**{'x-rpc-language':'en-us','Referer':'https://www.hoyolab.com/'})
-          def J(u):
-              return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=60).read())
-          for kw in ["Paimon's Paintings Set 54","Paimon's Paintings Set 53"]:
-              try:
-                  d=J('https://bbs-api-os.hoyolab.com/community/search/wapi/search/post?'+urllib.parse.urlencode({'keyword':kw,'size':10,'gids':2}))
-                  print('## search',kw,[(x['post']['post_id'],x['post']['subject'][:70],x['user']['nickname']) for x in (d.get('data') or {}).get('list',[])])
-              except Exception as e: print('## searchfail',kw,e)
-          for pid in ['47043673']:
-              d=J('https://bbs-api-os.hoyolab.com/community/post/wapi/getPostFull?post_id='+pid)
-              post=(d.get('data') or {}).get('post') or {}
-              print('## post',pid,post.get('post',{}).get('subject'))
-              print('## images',json.dumps(post.get('image_list',[]),ensure_ascii=False)[:2500])
-              print('## sc',str(post.get('post',{}).get('structured_content',''))[:2500])
+          import json, urllib.request
+          H={'User-Agent':'genshin-banners (github.com/Hogr2/genshin-banners)','x-rpc-language':'en-us','Referer':'https://www.hoyolab.com/'}
+          for pid,st in [('47043673','53'),('47459956','54')]:
+              d=json.loads(urllib.request.urlopen(urllib.request.Request('https://bbs-api-os.hoyolab.com/community/post/wapi/getPostFull?post_id='+pid,headers=H),timeout=60).read())
+              imgs=[i['url'] for i in d['data']['post']['image_list'] if i.get('format')=='PNG' or i['url'].endswith(('.png','.gif'))]
+              print(st, d['data']['post']['post']['subject'], len(imgs))
+              for n,u in enumerate(imgs,1):
+                  ext=u.rsplit('.',1)[1]
+                  open(f'tools/tmp_emoji/{st}_{n:02d}.{ext}','wb').write(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=60).read())
           PY
+          ls -la tools/tmp_emoji
+          git config user.name "Hogr2"; git config user.email "Hogr2@users.noreply.github.com"
+          git add tools/tmp_emoji && git commit -qm "مؤقت: ستيكرات 53 و54" && git push -q origin HEAD:main
