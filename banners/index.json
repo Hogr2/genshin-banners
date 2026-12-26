@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "bcuzgr0",
+   "kind": "mats",
+   "nameAr": "ميتيا",
+   "nameEn": "Mitya",
+   "element": "electro",
+   "template": "glass",
+   "creator": "soul",
+   "createdAt": "2026-12-26T19:33:48.368Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-26T19:44:04.932Z",
+   "thumb": "banners/thumbs/bcuzgr0.jpg"
+  },
+  {
    "id": "mvby0hs",
    "kind": "mats",
    "nameAr": "اليوشا",
@@ -142,19 +155,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-26T19:34:48.617Z",
    "thumb": "banners/thumbs/x7t85j4.webp"
-  },
-  {
-   "id": "bcuzgr0",
-   "kind": "mats",
-   "nameAr": "ميتيا",
-   "nameEn": "Mitya",
-   "element": "electro",
-   "template": "classic",
-   "creator": "soul",
-   "createdAt": "2026-12-26T19:33:48.368Z",
-   "updatedBy": "soul",
-   "updatedAt": "2026-12-26T19:34:41.287Z",
-   "thumb": "banners/thumbs/bcuzgr0.jpg"
   },
   {
    "id": "37dygtv",
