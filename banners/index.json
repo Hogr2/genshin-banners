@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "tgecwqf",
+   "kind": "mats",
+   "nameAr": "وندر",
+   "nameEn": "Wanderer",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T05:16:40.862Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T05:17:43.373Z",
+   "thumb": "banners/thumbs/tgecwqf.webp"
+  },
+  {
    "id": "fb4wwzc",
    "kind": "mats",
    "nameAr": "ساينو",
