@@ -1,19 +1,6 @@
 {
  "items": [
   {
-   "id": "g49n6hd",
-   "kind": "mats",
-   "nameAr": "قيمينق",
-   "nameEn": "Gaming",
-   "element": "pyro",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-26T05:02:07.660Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-26T05:03:12.867Z",
-   "thumb": "banners/thumbs/g49n6hd.webp"
-  },
-  {
    "id": "gddptey",
    "kind": "mats",
    "nameAr": "كولومبينا",
@@ -2471,6 +2458,21 @@
   }
  ],
  "trash": [
+  {
+   "id": "g49n6hd",
+   "kind": "mats",
+   "nameAr": "قيمينق",
+   "nameEn": "Gaming",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T05:02:07.660Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T05:03:12.867Z",
+   "thumb": "banners/thumbs/g49n6hd.webp",
+   "deletedBy": "Moka",
+   "deletedAt": "2026-12-26T05:05:50.282Z"
+  },
   {
    "id": "s2st37v",
    "kind": "mats",
