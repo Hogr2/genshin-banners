@@ -1,0 +1,22 @@
+# مؤقت: فحص أسماء ملفات الستيكرات الجديدة في الويكي
+name: فحص الستيكرات
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse
+          UA={'User-Agent':'genshin-banners probe (github.com/Hogr2/genshin-banners)'}
+          def q(p):
+              u='https://genshin-impact.fandom.com/api.php?'+urllib.parse.urlencode(dict(p,format='json'))
+              return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read())
+          for s in ['Paintings 53','Paintings 54','Paintings 52','Vesna emoji','Danica emoji','Anastasya emoji','Vesna Chibi','Danica Chibi','Anastasya Chibi','Tsaritsa emoji']:
+              d=q({'action':'query','list':'search','srsearch':s,'srnamespace':6,'srlimit':50})
+              print('##',s,[x['title'] for x in d['query']['search']])
+          for pre in ["Icon Emoji Paimon's Paintings 53","Icon Emoji Paimon's Paintings 54","Icon Emoji Paimon's Paintings 5"]:
+              d=q({'action':'query','list':'allimages','aiprefix':pre,'ailimit':500})
+              print('## prefix',pre,[x['name'] for x in d['query']['allimages']][:80])
+          PY
