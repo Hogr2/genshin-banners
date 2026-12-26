@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "hv4mu77",
+   "kind": "arti",
+   "nameAr": "",
+   "nameEn": "Maiden Beloved",
+   "element": "pyro",
+   "template": "classic",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T19:36:25.188Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T19:36:47.398Z",
+   "thumb": "banners/thumbs/hv4mu77.webp"
+  },
+  {
    "id": "y6s3v8n",
    "kind": "arti",
    "nameAr": "",
