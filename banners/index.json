@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "y6s3v8n",
+   "kind": "arti",
+   "nameAr": "",
+   "nameEn": "Blizzard Strayer",
+   "element": "cryo",
+   "template": "classic",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T19:35:09.781Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T19:36:11.483Z",
+   "thumb": "banners/thumbs/y6s3v8n.webp"
+  },
+  {
    "id": "l7az6gg",
    "kind": "mats",
    "nameAr": "فالري",
@@ -12,19 +25,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-26T19:35:32.739Z",
    "thumb": "banners/thumbs/l7az6gg.jpg"
-  },
-  {
-   "id": "y6s3v8n",
-   "kind": "arti",
-   "nameAr": "",
-   "nameEn": "Blizzard Strayer",
-   "element": "geo",
-   "template": "classic",
-   "creator": "Moka",
-   "createdAt": "2026-12-26T19:35:09.781Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-26T19:35:22.183Z",
-   "thumb": "banners/thumbs/y6s3v8n.webp"
   },
   {
    "id": "x7t85j4",
