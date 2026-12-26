@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "z03kiww",
+   "kind": "build",
+   "nameAr": "الوي",
+   "nameEn": "Aloy",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T18:32:05.276Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-26T19:18:19.223Z",
+   "thumb": "banners/thumbs/z03kiww.jpg"
+  },
+  {
    "id": "elclyqx",
    "kind": "build",
    "nameAr": "شنغشو",
@@ -77,19 +90,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-26T18:59:04.600Z",
    "thumb": "banners/thumbs/gvyfq2s.webp"
-  },
-  {
-   "id": "z03kiww",
-   "kind": "build",
-   "nameAr": "الوي",
-   "nameEn": "Aloy",
-   "element": "cryo",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-26T18:32:05.276Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-26T18:39:04.017Z",
-   "thumb": "banners/thumbs/z03kiww.webp"
   },
   {
    "id": "aykmqwt",
