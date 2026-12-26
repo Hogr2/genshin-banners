@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "76zeffk",
+   "kind": "mats",
+   "nameAr": "اينفا",
+   "nameEn": "Ineffa",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Tulip",
+   "createdAt": "2026-12-26T19:20:11.144Z",
+   "updatedBy": "Tulip",
+   "updatedAt": "2026-12-26T19:47:51.596Z",
+   "thumb": "banners/thumbs/76zeffk.webp"
+  },
+  {
    "id": "l7az6gg",
    "kind": "mats",
    "nameAr": "فالري",
