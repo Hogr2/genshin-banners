@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "iseooj4",
+   "kind": "build",
+   "nameAr": "بيدو",
+   "nameEn": "Beidou",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T15:31:28.910Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-26T16:58:13.665Z",
+   "thumb": "banners/thumbs/iseooj4.jpg"
+  },
+  {
    "id": "p6wm8os",
    "kind": "build",
    "nameAr": "يون جين",
@@ -2274,19 +2287,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-24T18:31:18.100Z",
    "thumb": "banners/thumbs/nt6iojf.jpg"
-  },
-  {
-   "id": "iseooj4",
-   "kind": "build",
-   "nameAr": "بيدو",
-   "nameEn": "Beidou",
-   "element": "electro",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-24T15:31:28.910Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-24T15:39:25.465Z",
-   "thumb": "banners/thumbs/iseooj4.webp"
   },
   {
    "id": "euf7yhx",
