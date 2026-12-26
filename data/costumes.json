@@ -1,0 +1,389 @@
+{
+ "10000002": {
+  "name": "Kamisato Ayaka",
+  "items": [
+   {
+    "id": null,
+    "name": "Springbloom Missive",
+    "icon": "UI_AvatarIcon_AyakaCostumeFruhling",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_AyakaCostumeFruhling.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_AyakaCostumeFruhling.png"
+    ]
+   }
+  ]
+ },
+ "10000003": {
+  "name": "Jean",
+  "items": [
+   {
+    "id": null,
+    "name": "Sea Breeze Dandelion",
+    "icon": "UI_AvatarIcon_QinCostumeSea",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_QinCostumeSea.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_QinCostumeSea.png"
+    ]
+   },
+   {
+    "id": null,
+    "name": "Gunnhildr's Legacy",
+    "icon": "UI_AvatarIcon_QinCostumeWic",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_QinCostumeWic.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_QinCostumeWic.png"
+    ]
+   }
+  ]
+ },
+ "10000006": {
+  "name": "Lisa",
+  "items": [
+   {
+    "id": null,
+    "name": "A Sobriquet Under Shade",
+    "icon": "UI_AvatarIcon_LisaCostumeStudentin",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_LisaCostumeStudentin.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_LisaCostumeStudentin.png"
+    ]
+   }
+  ]
+ },
+ "10000014": {
+  "name": "Barbara",
+  "items": [
+   {
+    "id": null,
+    "name": "Summertime Sparkle",
+    "icon": "UI_AvatarIcon_BarbaraCostumeSummertime",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_BarbaraCostumeSummertime.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_BarbaraCostumeSummertime.png"
+    ]
+   }
+  ]
+ },
+ "10000015": {
+  "name": "Kaeya",
+  "items": [
+   {
+    "id": null,
+    "name": "Sailwind Shadow",
+    "icon": "UI_AvatarIcon_KaeyaCostumeDancer",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_KaeyaCostumeDancer.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_KaeyaCostumeDancer.png"
+    ]
+   }
+  ]
+ },
+ "10000016": {
+  "name": "Diluc",
+  "items": [
+   {
+    "id": null,
+    "name": "Red Dead of Night",
+    "icon": "UI_AvatarIcon_DilucCostumeFlamme",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_DilucCostumeFlamme.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_DilucCostumeFlamme.png"
+    ]
+   }
+  ]
+ },
+ "10000021": {
+  "name": "Amber",
+  "items": [
+   {
+    "id": null,
+    "name": "100% Outrider",
+    "icon": "UI_AvatarIcon_AmborCostumeWic",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_AmborCostumeWic.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_AmborCostumeWic.png"
+    ]
+   }
+  ]
+ },
+ "10000023": {
+  "name": "Xiangling",
+  "items": [
+   {
+    "id": null,
+    "name": "New Year's Cheer",
+    "icon": "UI_AvatarIcon_XianglingCostumeWinter",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_XianglingCostumeWinter.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_XianglingCostumeWinter.png"
+    ]
+   }
+  ]
+ },
+ "10000025": {
+  "name": "Xingqiu",
+  "items": [
+   {
+    "id": null,
+    "name": "Bamboo Rain",
+    "icon": "UI_AvatarIcon_XingqiuCostumeBamboo",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_XingqiuCostumeBamboo.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_XingqiuCostumeBamboo.png"
+    ]
+   }
+  ]
+ },
+ "10000027": {
+  "name": "Ningguang",
+  "items": [
+   {
+    "id": null,
+    "name": "Orchid's Evening Gown",
+    "icon": "UI_AvatarIcon_NingguangCostumeFloral",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_NingguangCostumeFloral.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_NingguangCostumeFloral.png"
+    ]
+   }
+  ]
+ },
+ "10000029": {
+  "name": "Klee",
+  "items": [
+   {
+    "id": null,
+    "name": "Blossoming Starlight",
+    "icon": "UI_AvatarIcon_KleeCostumeWitch",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_KleeCostumeWitch.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_KleeCostumeWitch.png"
+    ]
+   }
+  ]
+ },
+ "10000031": {
+  "name": "Fischl",
+  "items": [
+   {
+    "id": null,
+    "name": "Ein Immernachtstraum",
+    "icon": "UI_AvatarIcon_FischlCostumeHighness",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_FischlCostumeHighness.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_FischlCostumeHighness.png"
+    ]
+   }
+  ]
+ },
+ "10000032": {
+  "name": "Bennett",
+  "items": [
+   {
+    "id": null,
+    "name": "Adventures in Blazing Hue",
+    "icon": "UI_AvatarIcon_BennettCostumeSummer",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_BennettCostumeSummer.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_BennettCostumeSummer.png"
+    ]
+   }
+  ]
+ },
+ "10000037": {
+  "name": "Ganyu",
+  "items": [
+   {
+    "id": null,
+    "name": "Twilight Blossom",
+    "icon": "UI_AvatarIcon_GanyuCostumeYu",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_GanyuCostumeYu.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_GanyuCostumeYu.png"
+    ]
+   }
+  ]
+ },
+ "10000041": {
+  "name": "Mona",
+  "items": [
+   {
+    "id": null,
+    "name": "Pact of Stars and Moon",
+    "icon": "UI_AvatarIcon_MonaCostumeWic",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_MonaCostumeWic.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_MonaCostumeWic.png"
+    ]
+   }
+  ]
+ },
+ "10000042": {
+  "name": "Keqing",
+  "items": [
+   {
+    "id": null,
+    "name": "Opulent Splendor",
+    "icon": "UI_AvatarIcon_KeqingCostumeFeather",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_KeqingCostumeFeather.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_KeqingCostumeFeather.png"
+    ]
+   }
+  ]
+ },
+ "10000045": {
+  "name": "Rosaria",
+  "items": [
+   {
+    "id": null,
+    "name": "To the Church's Free Spirit",
+    "icon": "UI_AvatarIcon_RosariaCostumeWic",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_RosariaCostumeWic.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_RosariaCostumeWic.png"
+    ]
+   }
+  ]
+ },
+ "10000046": {
+  "name": "Hu Tao",
+  "items": [
+   {
+    "id": null,
+    "name": "Cherries Snow-Laden",
+    "icon": "UI_AvatarIcon_HutaoCostumeWinter",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_HutaoCostumeWinter.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_HutaoCostumeWinter.png"
+    ]
+   }
+  ]
+ },
+ "10000060": {
+  "name": "Yelan",
+  "items": [
+   {
+    "id": null,
+    "name": "Tranquil Banquet",
+    "icon": "UI_AvatarIcon_YelanCostumeSummer",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_YelanCostumeSummer.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_YelanCostumeSummer.png"
+    ]
+   }
+  ]
+ },
+ "10000061": {
+  "name": "Kirara",
+  "items": [
+   {
+    "id": null,
+    "name": "Phantom in Boots",
+    "icon": "UI_AvatarIcon_MomokaCostumeErrantry",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_MomokaCostumeErrantry.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_MomokaCostumeErrantry.png"
+    ]
+   }
+  ]
+ },
+ "10000063": {
+  "name": "Shenhe",
+  "items": [
+   {
+    "id": null,
+    "name": "Frostflower Dew",
+    "icon": "UI_AvatarIcon_ShenheCostumeDai",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_ShenheCostumeDai.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_ShenheCostumeDai.png"
+    ]
+   }
+  ]
+ },
+ "10000070": {
+  "name": "Nilou",
+  "items": [
+   {
+    "id": null,
+    "name": "Breeze of Sabaa",
+    "icon": "UI_AvatarIcon_NilouCostumeFairy",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_NilouCostumeFairy.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_NilouCostumeFairy.png"
+    ]
+   }
+  ]
+ },
+ "10000077": {
+  "name": "Yaoyao",
+  "items": [
+   {
+    "id": null,
+    "name": "Rainlit Bamboo Reverie",
+    "icon": "UI_AvatarIcon_YaoyaoCostumeWinter",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_YaoyaoCostumeWinter.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_YaoyaoCostumeWinter.png"
+    ]
+   }
+  ]
+ },
+ "10000087": {
+  "name": "Neuvillette",
+  "items": [
+   {
+    "id": null,
+    "name": "Melusent Gift",
+    "icon": "UI_AvatarIcon_NeuvilletteCostumeWinter",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_NeuvilletteCostumeWinter.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_NeuvilletteCostumeWinter.png"
+    ]
+   }
+  ]
+ },
+ "10000088": {
+  "name": "Charlotte",
+  "items": [
+   {
+    "id": null,
+    "name": "Hurlock Variations",
+    "icon": "UI_AvatarIcon_CharlotteCostumeDong",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_CharlotteCostumeDong.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_CharlotteCostumeDong.png"
+    ]
+   }
+  ]
+ },
+ "10000107": {
+  "name": "Citlali",
+  "items": [
+   {
+    "id": null,
+    "name": "Whispers of Stars and Smoke",
+    "icon": "UI_AvatarIcon_CitlaliCostumeXia",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_CitlaliCostumeXia.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_CitlaliCostumeXia.png"
+    ]
+   }
+  ]
+ },
+ "10000123": {
+  "name": "Durin",
+  "items": [
+   {
+    "id": null,
+    "name": "Toward the Distant Horizon",
+    "icon": "UI_AvatarIcon_DurinCostumeWic",
+    "splash": "https://gi.yatta.moe/assets/UI/UI_Costume_DurinCostumeWic.png",
+    "all": [
+     "https://gi.yatta.moe/assets/UI/UI_Costume_DurinCostumeWic.png"
+    ]
+   }
+  ]
+ }
+}
