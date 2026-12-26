@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "ylx34wf",
+   "kind": "build",
+   "nameAr": "ريزلي",
+   "nameEn": "Wriothesley",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T13:55:05.457Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T18:09:35.670Z",
+   "thumb": "banners/thumbs/ylx34wf.webp"
+  },
+  {
    "id": "aykmqwt",
    "kind": "build",
    "nameAr": "نافيا",
@@ -1637,19 +1650,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-25T17:55:36.531Z",
    "thumb": "banners/thumbs/zvzps41.webp"
-  },
-  {
-   "id": "ylx34wf",
-   "kind": "build",
-   "nameAr": "ريزلي",
-   "nameEn": "Wriothesley",
-   "element": "cryo",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-25T13:55:05.457Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-25T14:13:37.630Z",
-   "thumb": "banners/thumbs/ylx34wf.webp"
   },
   {
    "id": "iljrm2u",
