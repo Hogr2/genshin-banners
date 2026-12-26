@@ -18,6 +18,20 @@
     BM.drawOverlay && BM.drawOverlay();
   };
 
+  /* نسخة بدقة أعلى للتحميل بس (ضعف الحجم): نفس الرسم على لوحة ثانية مكبرة، فالخطوط والأشكال تطلع حادة
+     والصور تنرسم من أصلها الكبير. ما تأثر على اللي ينحفظ في الموقع */
+  BM.renderHi = function (scale) {
+    const b = BM.cur(); if (!b) return null;
+    const tpl = BM.templates[b.template] || BM.templates.classic;
+    const H = tpl.height ? tpl.height(b) : 1350, c = document.createElement('canvas');
+    c.width = Math.round(BM.W * scale); c.height = Math.round(H * scale);
+    const g = c.getContext('2d'), hits = BM.hits;
+    g.setTransform(scale, 0, 0, scale, 0, 0); g.direction = 'ltr'; g.textBaseline = 'alphabetic';
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const A = BM.makeApi(g, b); tpl.draw(A); A.watermark();
+    BM.hits = hits; return c;
+  };
+
   async function start(hot) {
     await BM.load(hot && hot.banners ? hot : null);
     if (!BM.user) BM.showLogin(); else BM.goHome({ instant: true });

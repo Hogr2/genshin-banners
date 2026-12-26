@@ -25,8 +25,14 @@
   document.querySelectorAll('[data-exp]').forEach(btn => btn.addEventListener('click', () => {
     const ext = btn.dataset.exp, type = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ext];
     BM.render();
-    const cv = $('cv');
-    cv.toBlob(blob => { if (!blob) return BM.toast('ما قدرت أصدّر الصورة'); offer(blob, fname(ext), cv.toDataURL(type, .9)); }, type, ext === 'png' ? undefined : .9);
+    /* التحميل بضعف الدقة (2160 عرض). JPG التيليجرام: أطول ضلع 2560 بالكثير، لأن هذا أقصى شي يقبله تيليجرام بوضع HD */
+    const H = $('cv').height, k = ext === 'jpg' ? Math.min(2, 2560 / Math.max(BM.W, H)) : 2;
+    let cv = null; try { cv = BM.renderHi(k); } catch (e) { cv = null; }
+    if (!cv) cv = $('cv');
+    cv.toBlob(blob => {
+      if (!blob) { if (cv !== $('cv')) { const c0 = $('cv'); return c0.toBlob(b2 => b2 ? offer(b2, fname(ext), c0.toDataURL(type, .9)) : BM.toast('ما قدرت أصدّر الصورة'), type, .92); } return BM.toast('ما قدرت أصدّر الصورة'); }
+      offer(blob, fname(ext), inClaude() ? cv.toDataURL(type, .9) : null);
+    }, type, ext === 'png' ? undefined : .93);
   }));
 
   BM.exportJSON = () => { const b = JSON.parse(JSON.stringify(BM.cur())); delete b._dirty; offer(JSON.stringify(b), fname('json'), null); };

@@ -69,12 +69,13 @@ BM.makeApi = function (c, b) {
     const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
     const dx = bx.x + (bx.w - dw) / 2 + (+ob.x || 0), dy = bx.y + (bx.h - dh) / 2 + (+ob.y || 0);
     if (bx.fade) {
-      const oc = document.createElement('canvas'); oc.width = bx.w; oc.height = bx.h;
-      const g = oc.getContext('2d'); g.imageSmoothingQuality = c.imageSmoothingQuality; rot(g, dx - bx.x + dw / 2, dy - bx.y + dh / 2); g.drawImage(im, dx - bx.x, dy - bx.y, dw, dh);
+      const T = c.getTransform(), sc = Math.max(1, Math.hypot(T.a, T.b)); // بالتحميل عالي الدقة اللوحة المؤقتة تكبر معه
+      const oc = document.createElement('canvas'); oc.width = Math.ceil(bx.w * sc); oc.height = Math.ceil(bx.h * sc);
+      const g = oc.getContext('2d'); g.imageSmoothingQuality = c.imageSmoothingQuality; g.scale(sc, sc); rot(g, dx - bx.x + dw / 2, dy - bx.y + dh / 2); g.drawImage(im, dx - bx.x, dy - bx.y, dw, dh);
       g.globalCompositeOperation = 'destination-in';
       let m = g.createLinearGradient(0, 0, 0, bx.h); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.b, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
       m = g.createLinearGradient(0, 0, bx.w, 0); m.addColorStop(0, '#000'); m.addColorStop(bx.fade.r, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, bx.w, bx.h);
-      c.drawImage(oc, bx.x, bx.y); return true;
+      c.drawImage(oc, bx.x, bx.y, bx.w, bx.h); return true;
     }
     c.save();
     if (bx.shape === 'circle') { c.beginPath(); c.arc(bx.x + bx.w / 2, bx.y + bx.h / 2, bx.w / 2, 0, 7); c.clip(); }
