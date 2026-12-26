@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "dmoeflc",
+   "kind": "mats",
+   "nameAr": "مافيوكا",
+   "nameEn": "Mavuika",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T19:14:30.737Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T19:21:24.661Z",
+   "thumb": "banners/thumbs/dmoeflc.webp"
+  },
+  {
    "id": "z03kiww",
    "kind": "build",
    "nameAr": "الوي",
