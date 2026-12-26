@@ -13,11 +13,8 @@ jobs:
           def q(p):
               u='https://genshin-impact.fandom.com/api.php?'+urllib.parse.urlencode(dict(p,format='json'))
               return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read())
-          for s in ['Danica','Anastasya','Tsaritsa','Vesna']:
-              seen=[]
-              for off in (0,50,100,150):
-                  d=q({'action':'query','list':'search','srsearch':s,'srnamespace':6,'srlimit':50,'sroffset':off})
-                  seen+=[x['title'] for x in d['query']['search']]
-              keep=[t for t in seen if any(k in t.lower() for k in ['chibi','emoji','sticker','icon emoji','special program','q版','artwork','event'])]
-              print('##',s,len(seen),keep)
+          for pre in ['Danica','Anastasya','Tsaritsa','Vesna']:
+              d=q({'action':'query','list':'allimages','aiprefix':pre,'ailimit':500,'aiprop':'url|size'})
+              items=d['query']['allimages']
+              print('##',pre,len(items),[ (x['name'],x.get('width'),x.get('height')) for x in items])
           PY
