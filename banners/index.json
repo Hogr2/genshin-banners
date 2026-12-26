@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "p7rckwa",
+   "kind": "build",
+   "nameAr": "ريزر",
+   "nameEn": "Razor",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T13:42:47.247Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T13:47:28.941Z",
+   "thumb": "banners/thumbs/p7rckwa.webp"
+  },
+  {
    "id": "p6wm8os",
    "kind": "build",
    "nameAr": "يون جين",
