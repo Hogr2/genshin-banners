@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "jxu8mh0",
+   "kind": "mats",
+   "nameAr": "سيتلالي",
+   "nameEn": "Citlali",
+   "element": "cryo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-26T19:22:39.927Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-26T19:23:13.424Z",
+   "thumb": "banners/thumbs/jxu8mh0.webp"
+  },
+  {
    "id": "dmoeflc",
    "kind": "mats",
    "nameAr": "مافيوكا",
