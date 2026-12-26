@@ -52,7 +52,7 @@
       return;
     }
     if (e.target.id !== 'acGo' || !picked) return;
-    const go = e.target, st = $('acState'), cur = BM.cur(), it = picked; go.disabled = true;
+    const go = e.target, st = $('acState'), cur = BM.cur(), it = picked; go.disabled = true; const prevYid = cur.yid;
     try {
       const ar = await Y.names(), done = [];
       if (SK() !== 'character') {
@@ -86,8 +86,10 @@
       if ($('acSplash').checked) {
         st.textContent = 'جاري جلب صورة الشخصية…';
         const sk = $('acSkinW') && !$('acSkinW').hidden ? $('acSkin').value : '';
-        const s = await Y.splash(it, 1280, sk || undefined);
-        if (s) { cur.char = { src: s, s: 1, x: 0, y: 0 }; done.push('الصورة'); } else st.textContent = 'صورة الشخصية مو موجودة';
+        const s = await Y.splash(it, undefined, sk || undefined);
+        /* نفس الشخصية ونفس الصورة (بس دقة أعلى): نخلي التكبير والمكان مثل ما ظبطتهم */
+        const same = cur.char && cur.char.src && (cur.char.key ? cur.char.key === (sk || 'base') : !sk) && String(prevYid) === String(it.id);
+        if (s) { cur.char = same ? Object.assign({}, cur.char, { src: s, key: sk || 'base' }) : { src: s, s: 1, x: 0, y: 0, key: sk || 'base' }; done.push('الصورة'); } else st.textContent = 'صورة الشخصية مو موجودة';
       }
       if ($('acCons') && $('acCons').checked) {
         st.textContent = 'جاري جلب الكونستليشن…';

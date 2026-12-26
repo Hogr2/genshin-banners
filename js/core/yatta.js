@@ -161,12 +161,13 @@ BM.yatta = (() => {
     return d;
   }
   /* صورة الشخصية الكبيرة: تتصغر وتنحفظ داخل البنر، ما تنحفظ في المستودع */
-  async function splash(it, maxW = 1280, url) {
+  /* 2048 = الحجم الأصلي لصور اللعبة، عشان التحميل بضعف الدقة يطلع حاد */
+  async function splash(it, maxW = 2048, url) {
     const img = await getImage(url || splashUrl(it)); if (!img) return null;
     const s = Math.min(1, maxW / img.width), c = document.createElement('canvas');
     c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
-    let d = c.toDataURL('image/webp', .88); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+    let d = c.toDataURL('image/webp', .9); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
     return d;
   }
   async function talentImages(it) {
