@@ -161,8 +161,8 @@ BM.yatta = (() => {
     return d;
   }
   /* صورة الشخصية الكبيرة: تتصغر وتنحفظ داخل البنر، ما تنحفظ في المستودع */
-  async function splash(it, maxW = 1280) {
-    const img = await getImage(splashUrl(it)); if (!img) return null;
+  async function splash(it, maxW = 1280, url) {
+    const img = await getImage(url || splashUrl(it)); if (!img) return null;
     const s = Math.min(1, maxW / img.width), c = document.createElement('canvas');
     c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
@@ -297,12 +297,18 @@ BM.yatta = (() => {
   /* لو أيقونة الآرتيفاكت ما طلعت، نجرب قطعة التاج (سيتات القطعة الوحدة) */
   const altAttr = it => it.kind === 'artifact' ? ` onerror="this.onerror=null;this.src='${UI}/reliquary/UI_RelicIcon_${it.id}_3.png'"` : '';
   /* الترجمة العربية الجاهزة (data/tr-ar.json): w = أسلحة، a = آرتيفاكت، c = كونسات */
+  /* السكنات: قائمة تنسحب من اللعبة كل أسبوع (data/costumes.json) فيها رابط صورة كل سكن */
+  let cos = null;
+  async function costumes(id) {
+    if (!cos) { try { const r = await fetch('data/costumes.json', { cache: 'no-cache' }); cos = r.ok ? await r.json() : {}; } catch (e) { cos = {}; } }
+    return ((cos[String(id)] || {}).items || []).filter(x => x.splash);
+  }
   let trAr = null;
   async function tr() {
     if (trAr) return trAr;
     try { const r = await fetch('data/tr-ar.json', { cache: 'no-cache' }); trAr = r.ok ? await r.json() : {}; } catch (e) { trAr = {}; }
     return trAr;
   }
-  return { tr, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  return { tr, costumes, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();

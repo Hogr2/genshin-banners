@@ -19,6 +19,7 @@
     <div id="acopt" hidden>
       <label class="chk"><input type="checkbox" id="acMeta" checked> الاسم والعنصر والندرة ونوع السلاح</label>
       <label class="chk"><input type="checkbox" id="acSplash" checked> صورة الشخصية الكبيرة</label>
+      <label class="f" id="acSkinW" hidden><span>السكن</span><select id="acSkin"></select></label>
       ${KIND() === 'cons' ? '<label class="chk"><input type="checkbox" id="acCons" checked> الكونستليشن (الأسماء والأيقونات، والشرح بالإنجليزي)</label>' : KIND() === 'syn' ? '' : BM.cur() && BM.cur().kind === 'mats' ? '<label class="chk"><input type="checkbox" id="acMats" checked> موارد التطوير (90 والتالينت 10/10/10)</label>' : '<label class="chk"><input type="checkbox" id="acTal" checked> أيقونات المهارات</label>'}
       <button class="btn pri" id="acGo">عبّي</button> <span class="note" id="acState" role="status"></span>
     </div></div>`;
@@ -38,7 +39,18 @@
   });
   document.addEventListener('click', async e => {
     const b = e.target.closest('.acit');
-    if (b) { picked = results[+b.dataset.i]; document.querySelectorAll('.acit').forEach(x => x.classList.toggle('on', x === b)); $('acopt').hidden = false; return; }
+    if (b) {
+      picked = results[+b.dataset.i]; document.querySelectorAll('.acit').forEach(x => x.classList.toggle('on', x === b)); $('acopt').hidden = false;
+      /* إذا الشخصية عندها سكنات، تطلع قائمة تختار منها صورة السكن بدل الصورة الأساسية */
+      const w = $('acSkinW');
+      if (w && SK() === 'character') {
+        const p = picked, list = await Y.costumes(p.id).catch(() => []);
+        if (p !== picked) return;
+        $('acSkin').innerHTML = '<option value="">الأساسي</option>' + list.map(x => `<option value="${esc(x.splash)}">${esc(x.name)}</option>`).join('');
+        w.hidden = !list.length;
+      }
+      return;
+    }
     if (e.target.id !== 'acGo' || !picked) return;
     const go = e.target, st = $('acState'), cur = BM.cur(), it = picked; go.disabled = true;
     try {
@@ -73,7 +85,8 @@
       }
       if ($('acSplash').checked) {
         st.textContent = 'جاري جلب صورة الشخصية…';
-        const s = await Y.splash(it);
+        const sk = $('acSkinW') && !$('acSkinW').hidden ? $('acSkin').value : '';
+        const s = await Y.splash(it, 1280, sk || undefined);
         if (s) { cur.char = { src: s, s: 1, x: 0, y: 0 }; done.push('الصورة'); } else st.textContent = 'صورة الشخصية مو موجودة';
       }
       if ($('acCons') && $('acCons').checked) {
