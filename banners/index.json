@@ -2965,19 +2965,6 @@
    "thumb": "banners/thumbs/6gqclb9.webp"
   },
   {
-   "id": "p3cyc79",
-   "kind": "cons",
-   "nameAr": "نيفير",
-   "nameEn": "Nefer",
-   "element": "dendro",
-   "template": "glass",
-   "creator": "Hogr",
-   "createdAt": "2026-12-24T03:00:00.169Z",
-   "updatedBy": "Hogr",
-   "updatedAt": "2026-12-24T03:22:53.107Z",
-   "thumb": "banners/thumbs/p3cyc79.webp"
-  },
-  {
    "id": "tc5ejs4",
    "kind": "arti",
    "nameAr": "",
@@ -3173,6 +3160,21 @@
   }
  ],
  "trash": [
+  {
+   "id": "p3cyc79",
+   "kind": "cons",
+   "nameAr": "نيفير",
+   "nameEn": "Nefer",
+   "element": "dendro",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2026-12-24T03:00:00.169Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2026-12-24T03:22:53.107Z",
+   "thumb": "banners/thumbs/p3cyc79.webp",
+   "deletedBy": "Tulip",
+   "deletedAt": "2026-12-27T23:46:30.025Z"
+  },
   {
    "id": "d1yka6q",
    "kind": "build",
