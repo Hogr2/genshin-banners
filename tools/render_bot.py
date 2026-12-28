@@ -30,7 +30,7 @@ OUT = ROOT / "bot"
 # الملفات اللي تأثر على شكل البنر. تغييرها = نعيد الرسم (والفحص بالصورة يمنع رقم نسخة جديد على الفاضي)
 RENDER_FILES = ["js/templates", "js/effects", "js/core/api.js", "js/core/elements.js", "js/core/fonts.js",
                 "js/core/registry.js", "js/core/utils.js", "js/core/theme.js", "data/theme.json", "js/app/main.js", "js/app/state.js", "css/app.css"]
-RENDER_EPOCH = "2"        # زيده لو تبي كل البنرات تنرسم من جديد
+RENDER_EPOCH = "3"        # زيده لو تبي كل البنرات تنرسم من جديد
 SAME_DIFF = 1.2      # متوسط الفرق (من 255) بصورة مصغّرة: أقل من كذا = نفس الشكل
 KIND_DEFAULT = "build"
 
@@ -110,10 +110,11 @@ JS_RENDER = """async (id) => {
   if (document.fonts) await document.fonts.ready;
   await new Promise(r => setTimeout(r, 150));
   BM.render();
-  const H = document.getElementById('cv').height, k = Math.min(2, 2560 / Math.max(BM.W || 1080, H));
+  // صور البوت: ١.٥ ضعف وأطول جهة ٢٠٤٨، عشان تفتح بسرعة حتى لو النت ضعيف (الجودة الكاملة من الموقع)
+  const H = document.getElementById('cv').height, k = Math.min(1.5, 2048 / Math.max(BM.W || 1080, H));
   let cv; try { cv = BM.renderHi(k); } catch (e) { cv = document.getElementById('cv'); }
   const bad = [...BM.imgCache.values()].filter(i => i.complete && !i.naturalWidth).length;
-  return { d: cv.toDataURL('image/jpeg', .92), bad };
+  return { d: cv.toDataURL('image/jpeg', .86), bad };
 }"""
 
 
