@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "ordzwi5",
+   "kind": "build",
+   "nameAr": "زونقلي",
+   "nameEn": "Zhongli",
+   "element": "geo",
+   "template": "classic",
+   "creator": "ARTHUR",
+   "createdAt": "2026-12-28T11:05:58.459Z",
+   "updatedBy": "ARTHUR",
+   "updatedAt": "2026-12-28T11:25:49.011Z",
+   "thumb": "banners/thumbs/ordzwi5.webp"
+  },
+  {
    "id": "cetdmog",
    "kind": "build",
    "nameAr": "هو تاو",
