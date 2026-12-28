@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "1v6l84t",
+   "kind": "build",
+   "nameAr": "سايو",
+   "nameEn": "Sayu",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T06:40:46.097Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-28T01:31:03.297Z",
+   "thumb": "banners/thumbs/1v6l84t.jpg"
+  },
+  {
    "id": "jp4ik5c",
    "kind": "build",
    "nameAr": "كوجيرو سارا",
@@ -3223,19 +3236,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-24T07:08:29.120Z",
    "thumb": "banners/thumbs/k2ju14g.webp"
-  },
-  {
-   "id": "1v6l84t",
-   "kind": "build",
-   "nameAr": "سايو",
-   "nameEn": "Sayu",
-   "element": "anemo",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-24T06:40:46.097Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-24T06:58:29.661Z",
-   "thumb": "banners/thumbs/1v6l84t.webp"
   },
   {
    "id": "6gqclb9",
