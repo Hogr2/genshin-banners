@@ -30,6 +30,7 @@ OUT = ROOT / "bot"
 # الملفات اللي تأثر على شكل البنر. تغييرها = نعيد الرسم (والفحص بالصورة يمنع رقم نسخة جديد على الفاضي)
 RENDER_FILES = ["js/templates", "js/effects", "js/core/api.js", "js/core/elements.js", "js/core/fonts.js",
                 "js/core/registry.js", "js/core/utils.js", "js/app/main.js", "js/app/state.js", "css/app.css"]
+RENDER_EPOCH = "2"        # زيده لو تبي كل البنرات تنرسم من جديد
 SAME_DIFF = 1.2      # متوسط الفرق (من 255) بصورة مصغّرة: أقل من كذا = نفس الشكل
 KIND_DEFAULT = "build"
 
@@ -39,7 +40,7 @@ def sha1(b):
 
 
 def render_salt():
-    h = hashlib.sha1()
+    h = hashlib.sha1(RENDER_EPOCH.encode())
     for rel in RENDER_FILES:
         p = ROOT / rel
         files = sorted(p.rglob("*.js")) if p.is_dir() else [p]
@@ -172,13 +173,15 @@ def main():
 
     idx = json.loads((ROOT / "banners/index.json").read_text(encoding="utf-8"))["items"]
     salt = render_salt()
-    want, keys = [], {}
+    want, keys, jhs = [], {}, {}
     for e in idx:
         bid = e["id"]
         f = ROOT / "banners" / f"{bid}.json"
         if not f.exists():
             continue
-        keys[bid] = sha1(f.read_bytes() + salt.encode())[:16]
+        raw = f.read_bytes()
+        jhs[bid] = sha1(raw)[:16]             # البنر نفسه
+        keys[bid] = sha1(raw + salt.encode())[:16]
         m = meta.get(bid)
         if m and m.get("key") == keys[bid] and (cache / "r" / f"{bid}.jpg").exists():
             continue
@@ -186,7 +189,7 @@ def main():
         if lv and lv.get("key") == keys[bid]:
             try:
                 (cache / "r" / f"{bid}.jpg").write_bytes(fetch(a.live.rstrip("/") + f"/bot/r/{bid}.jpg?v={lv['ver']}"))
-                meta[bid] = {"key": keys[bid], "ver": lv["ver"], "size": lv.get("size", [0, 0])}
+                meta[bid] = {"key": keys[bid], "jh": jhs[bid], "ver": lv["ver"], "size": lv.get("size", [0, 0])}
                 continue
             except Exception:
                 pass
@@ -207,12 +210,14 @@ def main():
             old = p.read_bytes() if p.exists() else None
             if bad and old and meta.get(bid, {}).get("ver"):
                 continue                             # صور ناقصة (موقع الصور طايح؟): نخلي القديمة ونعيد المرة الجاية
-            if old and meta.get(bid, {}).get("ver") and same_look(old, data):
+            # «نفس الشكل» بس لما البنر نفسه ما تغيّر (تعديل بكود الرسم). البنر المتعدّل دايماً صورة جديدة،
+            # حتى لو التعديل صغير (مثل الحقوق تحت).
+            if old and meta.get(bid, {}).get("ver") and meta[bid].get("jh") == jhs[bid] and same_look(old, data):
                 meta[bid]["key"] = keys[bid]         # نفس الشكل: نخلي الصورة ورقمها
                 kept += 1
                 continue
             p.write_bytes(data)
-            meta[bid] = {"key": "retry" if bad else keys[bid], "ver": sha1(data)[:12], "size": jpeg_size(data)}
+            meta[bid] = {"key": "retry" if bad else keys[bid], "jh": jhs[bid], "ver": sha1(data)[:12], "size": jpeg_size(data)}
             new += 1
         print(f"انرسم: {len(got)} · صور جديدة: {new} · نفس الشكل: {kept} · فشل: {len(want) - len(got)}")
 
