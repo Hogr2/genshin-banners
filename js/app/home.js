@@ -116,7 +116,7 @@
       ${(BM.gh.token && !local) || local ? `<button class="btn sm del x" data-del="${esc(it.id)}" data-local="${local ? 1 : ''}" aria-label="حذف">✕</button>` : ''}
     </div>`;
   }
-  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة', 'lib-names': 'أضاف أسماء عربية لـ' };
+  const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة', 'lib-names': 'أضاف أسماء عربية لـ', tools: 'عدّل بصفحة الأدوات:' };
   /* العدّاد: كم شخصية سوينا لها من كل الشخصيات اللي باللعبة (من قائمة Project Amber) */
   const normEn = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
   const TRAV = new Set(['aether', 'lumine', 'traveler', 'traveller']);

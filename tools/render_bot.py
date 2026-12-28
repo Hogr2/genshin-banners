@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "bot"
 # الملفات اللي تأثر على شكل البنر. تغييرها = نعيد الرسم (والفحص بالصورة يمنع رقم نسخة جديد على الفاضي)
 RENDER_FILES = ["js/templates", "js/effects", "js/core/api.js", "js/core/elements.js", "js/core/fonts.js",
-                "js/core/registry.js", "js/core/utils.js", "js/app/main.js", "js/app/state.js", "css/app.css"]
+                "js/core/registry.js", "js/core/utils.js", "js/core/theme.js", "data/theme.json", "js/app/main.js", "js/app/state.js", "css/app.css"]
 RENDER_EPOCH = "2"        # زيده لو تبي كل البنرات تنرسم من جديد
 SAME_DIFF = 1.2      # متوسط الفرق (من 255) بصورة مصغّرة: أقل من كذا = نفس الشكل
 KIND_DEFAULT = "build"
@@ -96,6 +96,7 @@ def chrome_path():
 
 
 JS_RENDER = """async (id) => {
+  if (BM.themeReady) await BM.themeReady;
   if (BM.imgCache.clear) BM.imgCache.clear();
   await BM.sync.open(id, true);
   if (BM.openEditor) BM.openEditor();

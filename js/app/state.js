@@ -35,8 +35,20 @@
     talents: ['سكل', 'الت', 'نورمال'].map(l => ({ img: I(), label: l })),
     fx: fxDefaults(),
     wSize: 1, wBg: true,
-    channel: 'Asteria Genshin', designer: 'Hogr', wm: true, wmOp: .05
+    channel: 'Asteria Genshin', designer: 'Hogr', wm: true, wmOp: .05,
+    ...themeDefaults()
   });
+  /* قيم البنر الجديد من إعدادات الشكل (data/theme.json)، والغلط منها ينتجاهل */
+  function themeDefaults() {
+    const d = (BM.theme && BM.theme.defaults) || {}, o = {};
+    if (typeof d.channel === 'string') o.channel = d.channel;
+    if (typeof d.designer === 'string' && d.designer.trim()) o.designer = d.designer;
+    if (BM.templates && BM.templates[d.template]) o.template = d.template;
+    if (BM.fonts && BM.fonts[d.font]) o.font = d.font;
+    if (typeof d.wm === 'boolean') o.wm = d.wm;
+    if (typeof d.wmOp === 'number' && d.wmOp >= 0 && d.wmOp <= .3) o.wmOp = d.wmOp;
+    return o;
+  }
 
   /* يكمّل أي بنر قديم أو ناقص، عشان الملفات القديمة تفتح بعد أي تحديث */
   BM.migrate = function (o) {
