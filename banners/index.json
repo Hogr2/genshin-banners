@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "8e841g5",
+   "kind": "build",
+   "nameAr": "سيثوس",
+   "nameEn": "Sethos",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T07:21:48.453Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-28T01:31:40.784Z",
+   "thumb": "banners/thumbs/8e841g5.jpg"
+  },
+  {
    "id": "k2ju14g",
    "kind": "build",
    "nameAr": "كازوها",
@@ -3223,19 +3236,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-24T08:50:11.862Z",
    "thumb": "banners/thumbs/ajwvdzo.webp"
-  },
-  {
-   "id": "8e841g5",
-   "kind": "build",
-   "nameAr": "سيثوس",
-   "nameEn": "Sethos",
-   "element": "electro",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-24T07:21:48.453Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-24T08:36:56.059Z",
-   "thumb": "banners/thumbs/8e841g5.webp"
   },
   {
    "id": "6gqclb9",
