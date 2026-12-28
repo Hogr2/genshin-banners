@@ -1,17 +1,17 @@
 {
  "items": [
   {
-   "id": "8u9hlpq",
-   "kind": "mats",
-   "nameAr": "ميزوكي",
-   "nameEn": "Yumemizuki Mizuki",
-   "element": "anemo",
+   "id": "wryzszc",
+   "kind": "cons",
+   "nameAr": "اينفا",
+   "nameEn": "Ineffa",
+   "element": "electro",
    "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-25T20:42:42.478Z",
-   "updatedBy": "soul",
-   "updatedAt": "2026-12-28T00:29:32.330Z",
-   "thumb": "banners/thumbs/8u9hlpq.jpg"
+   "creator": "Tulip",
+   "createdAt": "2026-12-28T00:19:29.470Z",
+   "updatedBy": "Tulip",
+   "updatedAt": "2026-12-28T00:29:37.121Z",
+   "thumb": "banners/thumbs/wryzszc.webp"
   },
   {
    "id": "paa5aef",
@@ -1897,6 +1897,19 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-25T20:44:39.488Z",
    "thumb": "banners/thumbs/2b22dj9.webp"
+  },
+  {
+   "id": "8u9hlpq",
+   "kind": "mats",
+   "nameAr": "ميزوكي",
+   "nameEn": "Yumemizuki Mizuki",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-25T20:42:42.478Z",
+   "updatedBy": "Moka",
+   "updatedAt": "2026-12-25T20:43:27.340Z",
+   "thumb": "banners/thumbs/8u9hlpq.webp"
   },
   {
    "id": "uy51xhe",
