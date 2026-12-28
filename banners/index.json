@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "t29bxsr",
+   "kind": "build",
+   "nameAr": "هيزو",
+   "nameEn": "Shikanoin Heizou",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-23T10:24:38.188Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-28T01:29:18.349Z",
+   "thumb": "banners/thumbs/t29bxsr.jpg"
+  },
+  {
    "id": "drud8w4",
    "kind": "build",
    "nameAr": "غورو",
@@ -3288,19 +3301,6 @@
    "updatedBy": "Moka",
    "updatedAt": "2026-12-23T19:53:47.136Z",
    "thumb": "banners/thumbs/u61ue1c.webp"
-  },
-  {
-   "id": "t29bxsr",
-   "kind": "build",
-   "nameAr": "هيزو",
-   "nameEn": "Shikanoin Heizou",
-   "element": "anemo",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-23T10:24:38.188Z",
-   "updatedBy": "Moka",
-   "updatedAt": "2026-12-23T19:52:43.090Z",
-   "thumb": "banners/thumbs/t29bxsr.webp"
   }
  ],
  "trash": [
