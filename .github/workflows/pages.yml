@@ -28,6 +28,33 @@ jobs:
           ref: main
       # رقم نسخة على ملفات JS و CSS عشان المتصفحات تجيب النسخة الجديدة بعد كل تحديث
       - run: sed -i "s/__V__/${GITHUB_SHA::8}/g" index.html admin.html
+      # صور البنرات للبوت: كل بنر ينرسم JPG (نفس زر التيليجرام) في bot/ مع قائمة bot/bot.json.
+      # ما تنحفظ في المستودع، تنحط في الموقع المنشور بس. والبنر اللي ما تغيّر ياخذ صورته من الكاش.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: أدوات الرسم
+        run: |
+          pip install -q playwright pillow
+          [ -x /usr/bin/google-chrome ] || python -m playwright install --with-deps chromium
+      - id: botcache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/botcache
+          key: botimg-${{ github.sha }}
+          restore-keys: botimg-
+      - name: رسم صور البوت
+        continue-on-error: true
+        timeout-minutes: 25
+        run: python3 tools/render_bot.py --cache "$RUNNER_TEMP/botcache" --live "https://hogr2.github.io/genshin-banners"
+      - id: botkey
+        run: echo "k=botimg-$(sha1sum "$RUNNER_TEMP/botcache/meta.json" 2>/dev/null | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - if: steps.botkey.outputs.k != 'botimg-' && steps.botkey.outputs.k != steps.botcache.outputs.cache-matched-key
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/botcache
+          key: ${{ steps.botkey.outputs.k }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
