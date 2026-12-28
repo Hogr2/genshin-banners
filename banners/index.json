@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "aei1fwq",
+   "kind": "build",
+   "nameAr": "شاو",
+   "nameEn": "Xiao",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "ARTHUR",
+   "createdAt": "2026-12-28T11:32:26.102Z",
+   "updatedBy": "ARTHUR",
+   "updatedAt": "2026-12-28T16:49:20.584Z",
+   "thumb": "banners/thumbs/aei1fwq.webp"
+  },
+  {
    "id": "o7f0iko",
    "kind": "build",
    "nameAr": "شيانيون",
@@ -12,19 +25,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-28T16:32:53.271Z",
    "thumb": "banners/thumbs/o7f0iko.jpg"
-  },
-  {
-   "id": "aei1fwq",
-   "kind": "build",
-   "nameAr": "شاو",
-   "nameEn": "Xiao",
-   "element": "anemo",
-   "template": "classic",
-   "creator": "ARTHUR",
-   "createdAt": "2026-12-28T11:32:26.102Z",
-   "updatedBy": "ARTHUR",
-   "updatedAt": "2026-12-28T11:47:26.813Z",
-   "thumb": "banners/thumbs/aei1fwq.webp"
   },
   {
    "id": "ordzwi5",
