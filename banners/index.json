@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "cetdmog",
+   "kind": "build",
+   "nameAr": "هو تاو",
+   "nameEn": "Hu Tao",
+   "element": "pyro",
+   "template": "classic",
+   "creator": "ARTHUR",
+   "createdAt": "2026-12-28T10:36:28.063Z",
+   "updatedBy": "ARTHUR",
+   "updatedAt": "2026-12-28T10:57:37.015Z",
+   "thumb": "banners/thumbs/cetdmog.webp"
+  },
+  {
    "id": "w2xvlqo",
    "kind": "mats",
    "nameAr": "بروني",
