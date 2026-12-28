@@ -17,29 +17,49 @@ BM.yatta = (() => {
   const PIECES = [4, 2, 5, 1, 3]; // Flower أول، وإذا ناقصة نجرب الباقي
 
   /* ---------- الشبكة: كاش + 6 طلبات بالكثير مع بعض ---------- */
-  let active = 0; const queue = [];
-  const slot = () => new Promise(r => { if (active < 6) { active++; r(); } else queue.push(r); });
-  const free = () => { const n = queue.shift(); if (n) n(); else active--; };
-  async function getJSON(path, ttlH) {
-    const key = 'yatta:' + path;
+  /* طابورين: طلبات «عبّي» (٦ مع بعض)، وطلبات الخلفية مثل مناطق الأسلحة (٢ بس) عشان ما تسد الطريق على «عبّي» لو النت ضعيف */
+  const lane = n => { let active = 0; const q = [];
+    return { slot: () => new Promise(r => { if (active < n) { active++; r(); } else q.push(r); }), free: () => { const x = q.shift(); if (x) x(); else active--; } }; };
+  const MAIN = lane(6), BG = lane(2);
+  const slot = () => MAIN.slot(), free = () => MAIN.free();
+  /* طلب بحد وقت: لو علق (نت ضعيف أو الموقع بطيء) نوقفه بعد ms ونعيد مرة وحدة، بدل ما يظل «جاري…» للأبد.
+     read يقرا الرد داخل نفس الوقت. خطأ من الموقع نفسه (مثل 404) ما نعيده */
+  async function fetchT(url, read, ms) {
+    let last;
+    for (let i = 0; i < 2; i++) {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+      try { return await read(await fetch(url, { signal: ac.signal })); }
+      catch (e) {
+        if (e.status) throw e;
+        last = Object.assign(new Error(ac.signal.aborted ? 'النت بطيء' : 'ما قدرت أوصل لقاعدة البيانات'), { slow: true });
+      } finally { clearTimeout(t); }
+    }
+    throw last;
+  }
+  async function getJSON(path, ttlH, bg) {
+    const key = 'yatta:' + path, L = bg ? BG : MAIN;
     try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < ttlH * 3600e3) return c.d; } catch (e) {}
-    await slot();
+    await L.slot();
     try {
-      const r = await fetch(/^https?:/.test(path) ? path : API + path);
-      if (!r.ok) throw Object.assign(new Error(`قاعدة البيانات ردّت ${r.status} على ${path}`), { status: r.status });
-      const j = await r.json(), d = j.data;
+      const d = await fetchT(/^https?:/.test(path) ? path : API + path, async r => {
+        if (!r.ok) throw Object.assign(new Error(`قاعدة البيانات ردّت ${r.status} على ${path}`), { status: r.status });
+        return (await r.json()).data;
+      }, 20000);
       try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
       return d;
-    } finally { free(); }
+    } finally { L.free(); }
   }
   /* يجيب صورة ويتأكد إنها صورة فعلاً. 404 = null (نتخطاها) */
   async function getImage(url) {
     await slot();
     try {
-      const r = await fetch(url);
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error(`تحميل الصورة فشل (${r.status})`);
-      const blob = await r.blob(), head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+      const blob = await fetchT(url, async r => {
+        if (r.status === 404) return null;
+        if (!r.ok) throw Object.assign(new Error(`تحميل الصورة فشل (${r.status})`), { status: r.status });
+        return r.blob();
+      }, 40000);
+      if (!blob) return null;
+      const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
       const png = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4E && head[3] === 0x47;
       if (!png && !/^image\//.test(blob.type)) return null;
       return await createImageBitmap(blob);
@@ -67,7 +87,7 @@ BM.yatta = (() => {
     const key = 'yatta:weaponRegions';
     try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 24 * 3600e3) return c.d; } catch (e) {}
     const out = {};
-    await Promise.all(Array.from({ length: 24 }, (_, i) => getJSON(`/material/${114001 + 4 * i}`, 24).then(m => {
+    await Promise.all(Array.from({ length: 24 }, (_, i) => getJSON(`/material/${114001 + 4 * i}`, 24, true).then(m => {
       const by = (m && m.additions && m.additions.requiredBy && m.additions.requiredBy.weapon) || [];
       (Array.isArray(by) ? by : Object.keys(by)).forEach(w => { out[typeof w === 'object' ? w.id : w] = REGIONS[Math.floor(i / 3)]; });
     }).catch(() => {})));

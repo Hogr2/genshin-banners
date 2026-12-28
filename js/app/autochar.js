@@ -83,28 +83,32 @@
         Object.assign(cur, { nameEn: it.en, nameAr: ar[it.en] || cur.nameAr, element: it.element || cur.element, rarity: it.rarity || cur.rarity, weaponType: Y.WTYPE_AR[it.wtype] || cur.weaponType, yid: it.id });
         done.push('البيانات');
       }
-      if ($('acSplash').checked) {
+      /* كل جزء لحاله: لو جزء فشل (نت ضعيف)، الباقي يتعبّى عادي ونقول وش اللي ما نزل */
+      const fail = [];
+      const step = async (name, fn) => { try { await fn(); } catch (e) { fail.push(`${name}${e.slow ? ' (النت بطيء)' : ''}`); } };
+      if ($('acSplash').checked) await step('الصورة', async () => {
         st.textContent = 'جاري جلب صورة الشخصية…';
         const sk = $('acSkinW') && !$('acSkinW').hidden ? $('acSkin').value : '';
         const s = await Y.splash(it, undefined, sk || undefined);
         /* نفس الشخصية ونفس الصورة (بس دقة أعلى): نخلي التكبير والمكان مثل ما ظبطتهم */
         const same = cur.char && cur.char.src && (cur.char.key ? cur.char.key === (sk || 'base') : !sk) && String(prevYid) === String(it.id);
         if (s) { cur.char = same ? Object.assign({}, cur.char, { src: s, key: sk || 'base' }) : { src: s, s: 1, x: 0, y: 0, key: sk || 'base' }; done.push('الصورة'); } else st.textContent = 'صورة الشخصية مو موجودة';
-      }
-      if ($('acCons') && $('acCons').checked) {
+      });
+      if ($('acCons') && $('acCons').checked) await step('الكونستليشن', async () => {
         st.textContent = 'جاري جلب الكونستليشن…';
         const cs = await Y.constellations(it), keep = v => v && /[\u0600-\u06FF]/.test(v), tc = ((await Y.tr()).c || {})[it.id] || [];
         cs.forEach((x, i) => { const o = cur.cons.items[i] || (cur.cons.items[i] = BM.consItem()); if (x.img) o.img = { src: x.img, s: 1, x: 0, y: 0 }; if (!keep(o.name)) o.name = x.name; if (!keep(o.text)) o.text = tc[i] || x.text; });
         done.push('الكونستليشن');
-      }
-      if ($('acMats') && $('acMats').checked) {
+      });
+      if ($('acMats') && $('acMats').checked) await step('الموارد', async () => {
         st.textContent = 'جاري حساب الموارد…';
         const r = await Y.materials(it); let n = 0;
         const conv = async list => { const out = []; for (const x of list) { st.textContent = `جاري جلب صور الموارد… ${++n}`; out.push(BM.matItem({ id: x.id, name: x.name, rarity: x.rank, n: Math.round(x.n).toLocaleString('en-US'), img: { src: await Y.itemImage(x.icon).catch(() => '') } })); } return out; };
-        cur.mats.asc = await conv(r.asc); cur.mats.tal = await conv(r.tal);
+        const asc = await conv(r.asc), tal = await conv(r.tal);
+        cur.mats.asc = asc; cur.mats.tal = tal;
         done.push('الموارد');
-      }
-      if ($('acTal') && $('acTal').checked) {
+      });
+      if ($('acTal') && $('acTal').checked) await step('المهارات', async () => {
         st.textContent = 'جاري جلب المهارات…';
         const tl = await Y.talentImages(it);
         // نطابق حسب اسم الخانة، وإذا مو واضح: المهارة ثم الانفجار ثم العادي
@@ -114,9 +118,14 @@
           if (tl[key]) x.img = { src: tl[key].data, s: 1, x: 0, y: 0 };
         });
         if (Object.keys(tl).length) done.push('المهارات');
-      }
-      BM.changed(true); BM.toast(done.length ? `تعبّى: ${done.join('، ')} ✓` : 'ما تعبّى شي');
-    } catch (err) { BM.toast('ما قدرت أجيب البيانات: ' + err.message); }
+      });
+      BM.changed(true);
+      const st2 = $('acState') || st;      // المحرر ممكن انبنى من جديد بعد التعبئة
+      if (fail.length) {
+        st2.textContent = `ما نزل: ${fail.join('، ')}. اضغط «عبّي» مرة ثانية (اللي نزل محفوظ، فبتكون أسرع).`;
+        BM.toast((done.length ? `تعبّى: ${done.join('، ')} ✓ · ` : '') + `ما نزل: ${fail.join('، ')}`);
+      } else { st2.textContent = ''; BM.toast(done.length ? `تعبّى: ${done.join('، ')} ✓` : 'ما تعبّى شي'); }
+    } catch (err) { st.textContent = ''; BM.toast('ما قدرت أجيب البيانات: ' + err.message + (err.slow ? '. جرّب مرة ثانية' : '')); }
     go.disabled = false;
   });
 })();
