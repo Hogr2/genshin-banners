@@ -35,7 +35,7 @@
     talents: ['سكل', 'الت', 'نورمال'].map(l => ({ img: I(), label: l })),
     fx: fxDefaults(),
     wSize: 1, wBg: true,
-    channel: '✧°Asteria Genshin°', designer: 'Hogr', wm: true, wmOp: .05
+    channel: 'Asteria Genshin', designer: 'Hogr', wm: true, wmOp: .05
   });
 
   /* يكمّل أي بنر قديم أو ناقص، عشان الملفات القديمة تفتح بعد أي تحديث */
