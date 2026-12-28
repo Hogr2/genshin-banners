@@ -224,6 +224,13 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "r").mkdir(parents=True)
+    try:
+        std = json.loads((ROOT / "data/names-ar.json").read_text(encoding="utf-8"))
+    except Exception:
+        std = {}
+    others = {}                              # الاسم العربي الرسمي → الشخصية (عشان «نيلو» ما تنحط على نويل)
+    for en, a in std.items():
+        others.setdefault(a.strip(), en)
     items = []
     for e in idx:
         bid, m = e["id"], meta.get(e["id"])
@@ -231,7 +238,13 @@ def main():
         if not m or not m.get("ver") or not src.exists():
             continue
         shutil.copyfile(src, OUT / "r" / f"{bid}.jpg")
-        items.append({"id": bid, "kind": e.get("kind") or KIND_DEFAULT, "nameAr": (e.get("nameAr") or "").strip(),
+        en, ar = (e.get("nameEn") or "").strip(), (e.get("nameAr") or "").strip()
+        names = []
+        for n in (ar, std.get(en, ""), en):
+            n = n.strip()
+            if n and n not in names and not (n == ar and others.get(n, en) != en):
+                names.append(n)
+        items.append({"names": names, "id": bid, "kind": e.get("kind") or KIND_DEFAULT, "nameAr": (e.get("nameAr") or "").strip(),
                       "nameEn": (e.get("nameEn") or "").strip(), "element": e.get("element") or "",
                       "creator": e.get("creator") or "", "updatedBy": e.get("updatedBy") or e.get("creator") or "",
                       "updatedAt": e.get("updatedAt") or "", "ver": m["ver"], "key": m.get("key", ""),
