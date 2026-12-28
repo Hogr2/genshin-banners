@@ -90,7 +90,13 @@ BM.gh = (() => {
     async deployState(sha) {
       const r = await call('GET', `${repo}/actions/runs?head_sha=${sha}&per_page=5`);
       const run = (r.workflow_runs || [])[0];
-      return run ? { status: run.status, conclusion: run.conclusion, url: run.html_url } : null;
+      return run ? { id: run.id, status: run.status, conclusion: run.conclusion, url: run.html_url } : null;
+    },
+    /* كم خطوة خلصت من النشر (لشريط التقدّم) */
+    async deploySteps(runId) {
+      const r = await call('GET', `${repo}/actions/runs/${runId}/jobs?per_page=5`);
+      const steps = (r.jobs || []).flatMap(j => j.steps || []);
+      return { done: steps.filter(s => s.status === 'completed').length, total: steps.length };
     },
 
     errMsg(e) {

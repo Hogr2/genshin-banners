@@ -110,7 +110,10 @@
       const data = JSON.parse(JSON.stringify(b));
       delete data._dirty; delete data.shared;
       (function strip(o) { if (o && typeof o === 'object') { delete o.orig; delete o.tol; Object.values(o).forEach(strip); } })(data);
+      const prog = this.onProg || (() => {});
+      prog(.05);
       const imgs = await this.pullImages(data, b);
+      prog(.12);
       data.creator = (old && old.creator) || b.creator || user; data.createdAt = (old && old.createdAt) || b.createdAt || now;
       const entry = { id: b.id, kind: BM.KINDS.includes(b.kind) ? b.kind : 'build', nameAr: b.nameAr, nameEn: b.nameEn, element: BM.themeEl(b), template: b.template,
         creator: data.creator, createdAt: data.createdAt, updatedBy: user, updatedAt: now, thumb: `${C.bannersDir}/thumbs/${b.id}.${ext}` };
@@ -124,7 +127,7 @@
       ];
       const remove = old && old.thumb && old.thumb !== entry.thumb ? [old.thumb] : [];
       let sha;
-      try { sha = await BM.gh.commit({ files, remove, message: `${user}: ${old ? 'عدّل' : 'أضاف'} بنر ${name}` }); }
+      try { sha = await BM.gh.commit({ files, remove, message: `${user}: ${old ? 'عدّل' : 'أضاف'} بنر ${name}`, onProgress: (d, n) => prog(.12 + .2 * d / n) }); }
       catch (e) { if (e.status === 409 && !this._retry) { this._retry = 1; try { return await this.share(true); } finally { this._retry = 0; } } throw e; }
       if (this.pendingImgs && this.pendingImgs.live === b) {
         /* نسختك على الجهاز تصير تشيل المسارات بعد، عشان الحفظ الجاي ما يعيد شي ويكون أخف على الجهاز */
@@ -200,13 +203,18 @@
   });
 
   /* متابعة النشر بعد الحفظ */
+  /* onState(الحالة, الرابط, النسبة): النسبة من 0 لـ 1 حسب خطوات النشر اللي خلصت */
   BM.watchDeploy = async (sha, onState) => {
     for (let i = 0; i < 60; i++) {
-      await new Promise(r => setTimeout(r, 5000));
+      await new Promise(r => setTimeout(r, i ? 5000 : 3000));
       let st = null; try { st = await BM.gh.deployState(sha); } catch (e) {}
-      if (!st) continue;
-      if (st.status !== 'completed') { onState('run'); continue; }
-      onState(st.conclusion === 'success' ? 'done' : 'fail', st.url); return;
+      if (!st) { onState('wait', null, 0); continue; }
+      if (st.status !== 'completed') {
+        let f = 0;
+        if (st.status === 'in_progress') { try { const s = await BM.gh.deploySteps(st.id); f = s.total ? s.done / s.total : 0; } catch (e) {} }
+        onState('run', st.url, f); continue;
+      }
+      onState(st.conclusion === 'success' ? 'done' : 'fail', st.url, 1); return;
     }
     onState('slow');
   };

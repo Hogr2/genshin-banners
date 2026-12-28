@@ -217,19 +217,43 @@
     $('btnShare').disabled = false;
     const dc = $('btnDiscard'); if (dc) dc.hidden = !(b._dirty && e);
   };
+  /* شريط التقدّم: الحفظ لين ٣٥٪، والنشر من ٣٥ لين ١٠٠ حسب خطواته. بين التحديثات يمشي شوي شوي لحاله */
+  const bar = $('saveProg'), barI = bar && bar.querySelector('i');
+  let barTimer = null;
+  const setBar = (p, cls, quick) => {
+    if (!bar) return;
+    clearTimeout(barTimer); bar.hidden = false;
+    bar.className = 'saveprog' + (cls ? ' ' + cls : '') + (quick ? ' quick' : '');
+    const v = Math.max(0, Math.min(100, Math.round(p * 100)));
+    barI.style.width = v + '%'; bar.setAttribute('aria-valuenow', v);
+    if (cls) barTimer = setTimeout(() => { bar.hidden = true; barI.style.width = '0'; }, cls === 'ok' ? 2500 : 8000);
+  };
+  const pct = p => ' ' + Math.round(p * 100) + '%';
   $('btnShare').addEventListener('click', async () => {
     if (!BM.gh.token) { if (await BM.confirm('الحفظ للكل يحتاج مفتاح الحفظ (للأدمنز). تقدر تحمّل البنر كصورة بدون مفتاح.', 'أضيف المفتاح', 'لاحقاً')) BM.showLogin(); return; }
     const st = $('shareState'), btn = $('btnShare');
     btn.disabled = true; btn.classList.add('loading'); st.classList.add('busy'); st.dataset.busy = 1; st.textContent = 'جاري الحفظ…';
+    setBar(.02, '', true);
+    BM.sync.onProg = p => { setBar(p, '', true); st.textContent = 'جاري الحفظ…' + pct(p); };
     try {
       const sha = await BM.sync.share();
-      if (!sha) { st.textContent = ''; delete st.dataset.busy; st.classList.remove('busy'); btn.classList.remove('loading'); btn.disabled = false; BM.refreshMeta(); return; }
-      st.textContent = 'انحفظ ✓ جاري النشر للكل…'; BM.refreshMeta();
-      BM.watchDeploy(sha, (s, url) => {
-        st.textContent = s === 'run' ? 'انحفظ ✓ جاري النشر للكل…' : s === 'done' ? 'محفوظ للكل ✓' : s === 'fail' ? 'انحفظ، بس النشر فشل' : 'النشر طوّل';
-        if (s !== 'run') { delete st.dataset.busy; st.classList.remove('busy'); }
+      BM.sync.onProg = null;
+      if (!sha) { setBar(0); bar && (bar.hidden = true); st.textContent = ''; delete st.dataset.busy; st.classList.remove('busy'); btn.classList.remove('loading'); btn.disabled = false; BM.refreshMeta(); return; }
+      setBar(.38); st.textContent = 'انحفظ ✓ جاري النشر للكل…' + pct(.35); BM.refreshMeta();
+      let last = .35;
+      BM.watchDeploy(sha, (s, url, f) => {
+        if (s === 'wait' || s === 'run') {
+          /* ٣٥٪ + خطوات النشر، ودايماً شوي قدام عشان الشريط يتحرك بين التحديثات */
+          /* لسا بالانتظار (GitHub ما بدأ)؟ نزحف شوي لين ٤٥٪ عشان يبين إنه شغّال */
+          const p = f ? Math.max(last, .35 + .6 * f) : Math.min(.45, last + .01); last = p;
+          setBar(Math.min(.97, p + .04)); st.textContent = 'انحفظ ✓ جاري النشر للكل…' + pct(p);
+          return;
+        }
+        st.textContent = s === 'done' ? 'محفوظ للكل ✓' : s === 'fail' ? 'انحفظ، بس النشر فشل' : 'النشر طوّل';
+        setBar(1, s === 'done' ? 'ok' : 'bad', true);
+        delete st.dataset.busy; st.classList.remove('busy');
       });
-    } catch (err) { st.textContent = BM.gh.errMsg(err); delete st.dataset.busy; st.classList.remove('busy'); }
+    } catch (err) { BM.sync.onProg = null; setBar(1, 'bad', true); st.textContent = BM.gh.errMsg(err); delete st.dataset.busy; st.classList.remove('busy'); }
     btn.disabled = false; btn.classList.remove('loading');
   });
 })();

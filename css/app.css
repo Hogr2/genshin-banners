@@ -130,6 +130,12 @@ body[data-view=editor] #v-editor{display:grid!important}
 body:not([data-view=editor]) nav.tabs{display:none}
 .chip{min-height:40px;padding:4px 14px;border-radius:20px;border:1px solid var(--acc);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sharebox{display:flex;align-items:center;gap:8px}
+/* شريط تقدّم الحفظ والنشر، تحت الشريط العلوي */
+.saveprog{position:absolute;left:0;right:0;bottom:-1px;height:4px;background:color-mix(in srgb,var(--acc) 18%,transparent);overflow:hidden;pointer-events:none}
+.saveprog i{display:block;height:100%;width:0;background:var(--acc);transition:width 4.5s cubic-bezier(.2,.6,.4,1),background .3s;box-shadow:0 0 8px var(--acc)}
+.saveprog.quick i{transition-duration:.6s}
+.saveprog.ok i{background:#5fd38d;box-shadow:0 0 8px #5fd38d}
+.saveprog.bad i{background:#ff6b81;box-shadow:0 0 8px #ff6b81}
 .sharebox .note{font-size:13px;max-width:200px}
 @media(max-width:600px){.sharebox .note{display:none}header.top h1{display:none}}
 .lgbox{max-width:440px;margin:8vh auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;display:grid;gap:12px}
