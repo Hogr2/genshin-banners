@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "p3uucif",
+   "kind": "syn",
+   "nameAr": "نيفير",
+   "nameEn": "Nefer",
+   "element": "dendro",
+   "template": "glass",
+   "creator": "Tulip",
+   "createdAt": "2026-12-29T22:58:34.632Z",
+   "updatedBy": "Tulip",
+   "updatedAt": "2026-12-29T23:07:53.252Z",
+   "thumb": "banners/thumbs/p3uucif.webp"
+  },
+  {
    "id": "8j05tjr",
    "kind": "cons",
    "nameAr": "اليوشا",
