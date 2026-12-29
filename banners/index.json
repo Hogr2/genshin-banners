@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "id": "ordzwi5",
+   "kind": "build",
+   "nameAr": "زونقلي",
+   "nameEn": "Zhongli",
+   "element": "geo",
+   "template": "classic",
+   "creator": "ARTHUR",
+   "createdAt": "2026-12-28T11:05:58.459Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2026-12-29T00:36:32.223Z",
+   "thumb": "banners/thumbs/ordzwi5.webp",
+   "draft": true
+  },
+  {
    "id": "kbepayf",
    "kind": "mats",
    "nameAr": "نيوفيليت",
@@ -116,19 +130,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-28T16:32:53.271Z",
    "thumb": "banners/thumbs/o7f0iko.jpg"
-  },
-  {
-   "id": "ordzwi5",
-   "kind": "build",
-   "nameAr": "زونقلي",
-   "nameEn": "Zhongli",
-   "element": "geo",
-   "template": "classic",
-   "creator": "ARTHUR",
-   "createdAt": "2026-12-28T11:05:58.459Z",
-   "updatedBy": "ARTHUR",
-   "updatedAt": "2026-12-28T11:26:34.588Z",
-   "thumb": "banners/thumbs/ordzwi5.webp"
   },
   {
    "id": "cetdmog",
