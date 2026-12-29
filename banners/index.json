@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "ordzwi5",
+   "kind": "build",
+   "nameAr": "زونقلي",
+   "nameEn": "Zhongli",
+   "element": "geo",
+   "template": "glass",
+   "creator": "ARTHUR",
+   "createdAt": "2026-12-28T11:05:58.459Z",
+   "updatedBy": "ARTHUR",
+   "updatedAt": "2026-12-29T12:34:14.817Z",
+   "thumb": "banners/thumbs/ordzwi5.webp"
+  },
+  {
    "id": "ipcv6ao",
    "kind": "build",
    "nameAr": "يلان",
@@ -25,19 +38,6 @@
    "updatedBy": "ARTHUR",
    "updatedAt": "2026-12-29T08:52:02.112Z",
    "thumb": "banners/thumbs/cetdmog.webp"
-  },
-  {
-   "id": "ordzwi5",
-   "kind": "build",
-   "nameAr": "زونقلي",
-   "nameEn": "Zhongli",
-   "element": "geo",
-   "template": "glass",
-   "creator": "ARTHUR",
-   "createdAt": "2026-12-28T11:05:58.459Z",
-   "updatedBy": "ARTHUR",
-   "updatedAt": "2026-12-29T08:40:38.375Z",
-   "thumb": "banners/thumbs/ordzwi5.webp"
   },
   {
    "id": "kbepayf",
