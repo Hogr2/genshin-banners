@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "cetdmog",
+   "kind": "build",
+   "nameAr": "هو تاو",
+   "nameEn": "Hu Tao",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "ARTHUR",
+   "createdAt": "2026-12-28T10:36:28.063Z",
+   "updatedBy": "ARTHUR",
+   "updatedAt": "2026-12-29T08:52:02.112Z",
+   "thumb": "banners/thumbs/cetdmog.webp"
+  },
+  {
    "id": "ordzwi5",
    "kind": "build",
    "nameAr": "زونقلي",
@@ -129,19 +142,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-28T16:32:53.271Z",
    "thumb": "banners/thumbs/o7f0iko.jpg"
-  },
-  {
-   "id": "cetdmog",
-   "kind": "build",
-   "nameAr": "هو تاو",
-   "nameEn": "Hu Tao",
-   "element": "pyro",
-   "template": "classic",
-   "creator": "ARTHUR",
-   "createdAt": "2026-12-28T10:36:28.063Z",
-   "updatedBy": "ARTHUR",
-   "updatedAt": "2026-12-28T11:00:06.643Z",
-   "thumb": "banners/thumbs/cetdmog.webp"
   },
   {
    "id": "w2xvlqo",
