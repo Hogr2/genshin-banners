@@ -110,7 +110,7 @@
     const dirty = BM.store.banners[it.id] && BM.store.banners[it.id]._dirty;
     return `<div class="bcard" style="--i:${i}" data-open="${esc(it.id)}" tabindex="0" role="button" aria-label="فتح ${esc(it.nameAr || it.nameEn)}">
       <div class="bth" style="--c:${acc(it.element)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '<span>بدون صورة</span>'}</div>
-      <b><i style="background:${acc(it.element)}"></i>${esc(it.nameAr || it.nameEn || 'بدون اسم')}</b>
+      <b><i style="background:${acc(it.element)}"></i>${esc(it.nameAr || it.nameEn || 'بدون اسم')}${it.draft ? ' <span class="draftb">🚧 مسودة</span>' : ''}</b>
       <small>${local ? 'على جهازك بس، ما انشارك' : `صممه ${esc(it.creator || '؟')}${it.updatedBy && it.updatedBy !== it.creator ? ` · عدّله ${esc(it.updatedBy)}` : ''} · ${esc(BM.ago(it.updatedAt))}`}</small>
       ${dirty && !local ? '<em>عندك تعديلات ما انحفظت للكل</em>' : ''}
       ${(BM.gh.token && !local) || local ? `<button class="btn sm del x" data-del="${esc(it.id)}" data-local="${local ? 1 : ''}" aria-label="حذف">✕</button>` : ''}

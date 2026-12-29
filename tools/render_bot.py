@@ -175,13 +175,19 @@ def main():
 
     idx = json.loads((ROOT / "banners/index.json").read_text(encoding="utf-8"))["items"]
     salt = render_salt()
-    want, keys, jhs = [], {}, {}
+    want, keys, jhs, drafts = [], {}, {}, 0
     for e in idx:
         bid = e["id"]
         f = ROOT / "banners" / f"{bid}.json"
         if not f.exists():
             continue
         raw = f.read_bytes()
+        try:
+            if json.loads(raw).get("draft"):   # مسودة (لسا ما خلص): ما تروح للبوت
+                drafts += 1
+                continue
+        except Exception:
+            pass
         jhs[bid] = sha1(raw)[:16]             # البنر نفسه
         keys[bid] = sha1(raw + salt.encode())[:16]
         m = meta.get(bid)
@@ -198,7 +204,7 @@ def main():
         want.append(bid)
     if a.only:
         want = [x for x in want if x in set(a.only.split(","))]
-    print(f"بنرات: {len(keys)} · أرسم: {len(want)} · مفتاح الرسم: {salt}")
+    print(f"بنرات: {len(keys)} · مسودات (ما تروح للبوت): {drafts} · أرسم: {len(want)} · مفتاح الرسم: {salt}")
 
     if want:
         srv = serve(ROOT)

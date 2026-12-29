@@ -14,6 +14,7 @@
     const A = BM.makeApi(ctx, b);
     tpl.draw(A);
     A.watermark();
+    A.draft();
     BM.hits = A.hits;
     BM.drawOverlay && BM.drawOverlay();
   };
@@ -28,7 +29,7 @@
     const g = c.getContext('2d'), hits = BM.hits;
     g.setTransform(scale, 0, 0, scale, 0, 0); g.direction = 'ltr'; g.textBaseline = 'alphabetic';
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    const A = BM.makeApi(g, b); tpl.draw(A); A.watermark();
+    const A = BM.makeApi(g, b); tpl.draw(A); A.watermark(); A.draft();
     BM.hits = hits; return c;
   };
 

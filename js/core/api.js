@@ -111,5 +111,20 @@ BM.makeApi = function (c, b) {
     for (let y = -H; y < H; y += 150) for (let x = -W * 1.2 + ((y / 150) % 2 ? step / 2 : 0); x < W * 1.2; x += step) A.text(wt, x, y, 'center');
     c.restore();
   };
+  /* مسودة: البنر لسا ما خلص. يتظلل وعليه شريط «لسا ما خلص»، بالمعاينة والتحميل والصورة المصغرة */
+  A.draft = () => {
+    if (!b.draft) return;
+    c.save();
+    c.fillStyle = 'rgba(8,6,14,.58)'; c.fillRect(0, 0, W, H);
+    c.translate(W / 2, H / 2); c.rotate(-Math.PI / 10);
+    const bw = W * 1.7, bh = 168, st = 18;
+    c.fillStyle = '#f5c518'; c.fillRect(-bw / 2, -bh / 2, bw, bh);
+    c.fillStyle = '#16120a';
+    for (let x = -bw / 2; x < bw / 2; x += 56) for (const y of [-bh / 2, bh / 2 - st]) {
+      c.beginPath(); c.moveTo(x, y + st); c.lineTo(x + 24, y); c.lineTo(x + 44, y); c.lineTo(x + 20, y + st); c.closePath(); c.fill();
+    }
+    A.font(900, 76, true); A.text('لسا ما خلص', 0, 28, 'center');
+    c.restore();
+  };
   return A;
 };

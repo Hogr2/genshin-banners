@@ -141,7 +141,9 @@
     const b = BM.cur(), open = {};
     document.querySelectorAll('.pane details').forEach((d, i) => open[d.closest('.pane').id + i] = d.open);
     document.documentElement.style.setProperty('--acc', (BM.elements[BM.themeEl(b)] || BM.elements.geo).acc);
-    $('p-data').innerHTML = dataPane(b); $('p-design').innerHTML = designPane(b); $('p-files').innerHTML = filesPane();
+    /* مسودة: فوق كل الأنواع */
+    const draft = `<div class="draftbox${b.draft ? ' on' : ''}">${C('🚧 مسودة: البنر لسا ما خلص', 'draft')}<p class="note">يطلع مظلل وعليه «لسا ما خلص»، والبوت ما ياخذه لين تشيل العلامة وتحفظ للكل.</p></div>`;
+    $('p-data').innerHTML = draft + dataPane(b); $('p-design').innerHTML = designPane(b); $('p-files').innerHTML = filesPane();
     document.querySelectorAll('.pane details').forEach((d, i) => { const k = d.closest('.pane').id + i; if (k in open) d.open = open[k]; });
   };
 
@@ -158,7 +160,7 @@
       const ak = k.replace(/color$/, 'auto'); U.setP(BM.cur(), ak, false);
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
-    if (k === 'element' || k === 'cons.split' || k === 'gear.one' || k === 'gear.color' || k === 'gear.rarity') return BM.changed(true);
+    if (k === 'draft' || k === 'element' || k === 'cons.split' || k === 'gear.one' || k === 'gear.color' || k === 'gear.rarity') return BM.changed(true);
     if (/^art\.opts\.\d+\.type$/.test(k)) { const op = U.getP(BM.cur(), k.replace(/\.type$/, '')); op.label = v === '22' ? '2 + 2' : '4 قطع'; return BM.changed(true); }
     BM.changed(false);
   });

@@ -335,3 +335,9 @@ html{background:var(--panel)}
 .kseg.ksub button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 22%,var(--panel));color:var(--ink);border-color:var(--acc)}
 @media(max-width:600px){.kgrp{width:100%}.kseg.ksub{width:100%;flex-wrap:nowrap}.kseg.ksub button{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:15px;padding:4px 8px}}
 #tiltV{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* مسودة */
+.draftbox{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.draftbox.on{border:2px solid #f5c518;background:color-mix(in srgb,#f5c518 10%,transparent)}
+.draftbox .note{margin:2px 0 0}
+.draftb{display:inline-block;font-size:11px;font-weight:700;color:#16120a;background:#f5c518;border-radius:6px;padding:1px 6px;margin-inline-start:4px;vertical-align:middle}
