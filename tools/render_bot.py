@@ -183,9 +183,8 @@ def main():
             continue
         raw = f.read_bytes()
         try:
-            if json.loads(raw).get("draft"):   # مسودة (لسا ما خلص): ما تروح للبوت
+            if json.loads(raw).get("draft"):   # مسودة: تروح للبوت عادي، وعليها شريط «لسا ما خلص»
                 drafts += 1
-                continue
         except Exception:
             pass
         jhs[bid] = sha1(raw)[:16]             # البنر نفسه
@@ -204,7 +203,7 @@ def main():
         want.append(bid)
     if a.only:
         want = [x for x in want if x in set(a.only.split(","))]
-    print(f"بنرات: {len(keys)} · مسودات (ما تروح للبوت): {drafts} · أرسم: {len(want)} · مفتاح الرسم: {salt}")
+    print(f"بنرات: {len(keys)} · مسودات: {drafts} · أرسم: {len(want)} · مفتاح الرسم: {salt}")
 
     if want:
         srv = serve(ROOT)

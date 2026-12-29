@@ -142,7 +142,7 @@
     document.querySelectorAll('.pane details').forEach((d, i) => open[d.closest('.pane').id + i] = d.open);
     document.documentElement.style.setProperty('--acc', (BM.elements[BM.themeEl(b)] || BM.elements.geo).acc);
     /* مسودة: فوق كل الأنواع */
-    const draft = `<div class="draftbox${b.draft ? ' on' : ''}">${C('🚧 مسودة: البنر لسا ما خلص', 'draft')}<p class="note">يطلع مظلل وعليه «لسا ما خلص»، والبوت ما ياخذه لين تشيل العلامة وتحفظ للكل.</p></div>`;
+    const draft = `<div class="draftbox${b.draft ? ' on' : ''}">${C('🚧 مسودة: البنر لسا ما خلص', 'draft')}<p class="note">يطلع مظلل وعليه «لسا ما خلص»، بالموقع وبالبوت بعد. لما يخلص شيل العلامة واحفظ للكل، والبوت يتحدث لحاله.</p></div>`;
     $('p-data').innerHTML = draft + dataPane(b); $('p-design').innerHTML = designPane(b); $('p-files').innerHTML = filesPane();
     document.querySelectorAll('.pane details').forEach((d, i) => { const k = d.closest('.pane').id + i; if (k in open) d.open = open[k]; });
   };
