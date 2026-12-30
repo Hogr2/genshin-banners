@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "0ieddh7",
+   "kind": "build",
+   "nameAr": "قانيو",
+   "nameEn": "Ganyu",
+   "element": "cryo",
+   "template": "classic",
+   "creator": "جواد",
+   "createdAt": "2026-12-30T12:48:57.739Z",
+   "updatedBy": "جواد",
+   "updatedAt": "2026-12-30T13:48:10.848Z",
+   "thumb": "banners/thumbs/0ieddh7.webp"
+  },
+  {
    "id": "p3uucif",
    "kind": "syn",
    "nameAr": "نيفير",
