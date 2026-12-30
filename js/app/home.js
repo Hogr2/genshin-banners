@@ -119,7 +119,7 @@
   const ACT = { create: 'أضاف بنر', edit: 'عدّل بنر', trash: 'نقل للسلة بنر', restore: 'رجّع من السلة بنر', delete: 'حذف نهائياً بنر', 'lib-add': 'أضاف للمكتبة', 'lib-trash': 'نقل لسلة المكتبة', 'lib-restore': 'رجّع للمكتبة', 'lib-del': 'حذف نهائياً من المكتبة', 'lib-names': 'أضاف أسماء عربية لـ', tools: 'عدّل بصفحة الأدوات:' };
   /* العدّاد: كم شخصية سوينا لها من كل الشخصيات اللي باللعبة (من قائمة Project Amber) */
   const normEn = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
-  const TRAV = new Set(['aether', 'lumine', 'traveler', 'traveller']);
+  const TRAV = { has: n => /^(aether|lumine|traveler|traveller)/.test(n) };   // «Traveler (Anemo)» وغيره: الترافلر يتحسب وحدة
   async function drawCount(K) {
     const LK = K === 'weapon' ? 'weapon' : K === 'arti' ? 'artifact' : 'character', isChar = LK === 'character';
     let chars; try { chars = await BM.yatta.list(LK); } catch (e) { $('hcount').hidden = true; return; }

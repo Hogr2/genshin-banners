@@ -73,7 +73,16 @@ BM.yatta = (() => {
     return vals(await getJSON('/avatar', 6)).map(a => ({
       kind: 'character', id: String(a.id), en: a.name, rarity: +a.rank || 0, element: ELEMENT[a.element] || null,
       region: REGION[a.region] || '', wtype: WTYPE[a.weaponType] || '', icon: a.icon, beta: !!a.beta
-    })).filter(a => { if (!a.element) return false; const k = a.icon || (a.en + a.element); if (seen.has(k)) return false; seen.add(k); return true; });
+    })).filter(a => { if (!a.element) return false; const k = (a.icon || a.en) + '|' + a.element; if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+  /* الترافلر: كل عنصر لحاله (إيثر 10000005 ولومين 10000007، نفس الأيقونة لكل العناصر) */
+  const ELEM_AR = { anemo: 'أنيمو', geo: 'جيو', electro: 'إلكترو', dendro: 'دندرو', hydro: 'هيدرو', pyro: 'بايرو', cryo: 'كرايو' };
+  const isTrav = it => /^1000000[57](-|$)/.test(String(it.id || '')) || /traveler/i.test(it.en || '');
+  function trav(it) {
+    if (!isTrav(it)) return null;
+    const el = it.element || '', twin = String(it.id).startsWith('10000005') ? 'إيثر' : 'لومين';
+    return { label: twin + (el ? ' · ' + (ELEM_AR[el] || el) : ''),
+      en: 'Traveler' + (el ? ` (${el[0].toUpperCase()}${el.slice(1)})` : ''), ar: 'الترافلر' + (el ? ' ' + (ELEM_AR[el] || '') : '') };
   }
   async function weapons() {
     const reg = await weaponRegions();
@@ -130,14 +139,14 @@ BM.yatta = (() => {
     const items = await list(kind), ar = await names();
     q = String(q || '').trim(); if (!q) return [];
     if (/[\u0600-\u06FF]/.test(q)) {
-      const nq = normAr(q), hits = items.map(it => ({ it, s: ar[it.en] ? normAr(ar[it.en]) : '' })).filter(x => x.s);
+      const nq = normAr(q), hits = items.map(it => { const t = trav(it); return { it, s: t ? normAr(`${t.ar} ${t.label}`) : ar[it.en] ? normAr(ar[it.en]) : '' }; }).filter(x => x.s);
       let r = hits.filter(x => x.s === nq); if (!r.length) r = hits.filter(x => x.s.includes(nq) || nq.includes(x.s));
       if (!r.length) r = hits.map(x => Object.assign(x, { sc: ratio(x.s, nq) })).filter(x => x.sc >= .6).sort((a, b) => b.sc - a.sc);
       return r.map(x => x.it).slice(0, 20);
     }
     const kq = k(q), words = q.toLowerCase().split(/\s+/).map(k).filter(Boolean);
     let r = items.filter(it => k(it.en) === kq || k(it.en + (it.element || '')) === kq);
-    if (!r.length) r = items.filter(it => { const n = k(it.en) + k(it.element || '') + k(it.wtype || ''); return words.every(w => n.includes(w)); });
+    if (!r.length) r = items.filter(it => { const n = k(it.en) + k(it.element || '') + k(it.wtype || '') + (trav(it) ? (String(it.id).startsWith('10000005') ? 'aether' : 'lumine') : ''); return words.every(w => n.includes(w)); });
     if (!r.length) r = items.map(it => ({ it, sc: Math.max(ratio(k(it.en), kq), ...it.en.split(/\s+/).map(w => ratio(k(w), kq))) })).filter(x => x.sc >= .6).sort((a, b) => b.sc - a.sc).map(x => x.it);
     return r.slice(0, 20);
   }
@@ -330,6 +339,6 @@ BM.yatta = (() => {
     try { const r = await fetch('data/tr-ar.json', { cache: 'no-cache' }); trAr = r.ok ? await r.json() : {}; } catch (e) { trAr = {}; }
     return trAr;
   }
-  return { tr, costumes, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  return { trav, tr, costumes, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();

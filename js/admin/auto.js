@@ -40,7 +40,7 @@
     $('aRes').innerHTML = '<p class="note">جاري البحث…</p>';
     try {
       const kind = type() === 'talent' ? 'character' : type(), r = await Y.search(kind, q), ar = await Y.names();
-      $('aRes').innerHTML = r.length ? r.map((it, i) => `<button class="libit ares" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt="" loading="lazy"><span>${esc(ar[it.en] || it.en)}</span><small>${esc(it.en)}${it.element && kind === 'character' && /traveler/i.test(it.en) ? ' · ' + esc(ELEM_AR[it.element]) : ''}</small><small>${esc(meta(it))}</small></button>`).join('')
+      $('aRes').innerHTML = r.length ? r.map((it, i) => `<button class="libit ares" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt="" loading="lazy"><span>${esc(kind === 'character' && Y.trav(it) ? Y.trav(it).label : ar[it.en] || it.en)}</span><small>${esc(kind === 'character' && Y.trav(it) ? Y.trav(it).en : it.en)}</small><small>${esc(meta(it))}</small></button>`).join('')
         : '<p class="libempty">ما لقيت شي بهالاسم. جرّب الإنجليزي أو تهجئة ثانية.</p>';
       $('aRes')._r = r;
     } catch (e) { $('aRes').innerHTML = `<p class="libempty err">ما قدرت أوصل لقاعدة بيانات اللعبة: ${esc(e.message)}</p>`; }

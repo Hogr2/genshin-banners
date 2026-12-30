@@ -33,7 +33,7 @@
       box.innerHTML = '<span class="note">جاري البحث…</span>';
       try {
         results = await Y.search(SK(), q); const ar = await Y.names();
-        box.innerHTML = results.length ? results.map((it, i) => `<button class="acit" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt=""${Y.altAttr(it)}><span>${esc(ar[it.en] || it.en)}${/traveler/i.test(it.en) ? ' · ' + esc((BM.elements[it.element] || {}).ar || '') : ''}</span></button>`).join('') : `<span class="note">ما لقيت ${SK() === 'weapon' ? 'سلاح' : SK() === 'artifact' ? 'سيت' : 'شخصية'} بهالاسم</span>`;
+        box.innerHTML = results.length ? results.map((it, i) => `<button class="acit" data-i="${i}"><img src="${esc(Y.iconUrl(it))}" alt=""${Y.altAttr(it)}><span>${esc(Y.trav(it) ? Y.trav(it).label : ar[it.en] || it.en)}</span></button>`).join('') : `<span class="note">ما لقيت ${SK() === 'weapon' ? 'سلاح' : SK() === 'artifact' ? 'سيت' : 'شخصية'} بهالاسم</span>`;
       } catch (err) { box.innerHTML = `<span class="note err">ما قدرت أوصل لبيانات اللعبة: ${esc(err.message)}</span>`; }
     }, 300);
   });
@@ -80,7 +80,8 @@
         st.textContent = ''; BM.changed(true); BM.toast(done.length ? `تعبّى: ${done.join('، ')} ✓` : 'ما تعبّى شي'); go.disabled = false; return;
       }
       if ($('acMeta').checked) {
-        Object.assign(cur, { nameEn: it.en, nameAr: ar[it.en] || cur.nameAr, element: it.element || cur.element, rarity: it.rarity || cur.rarity, weaponType: Y.WTYPE_AR[it.wtype] || cur.weaponType, yid: it.id });
+        const tv = Y.trav(it);   // الترافلر: اسم لكل عنصر عشان البوت يفرّق بينهم
+        Object.assign(cur, { nameEn: tv ? tv.en : it.en, nameAr: tv ? tv.ar : ar[it.en] || cur.nameAr, element: it.element || cur.element, rarity: it.rarity || cur.rarity, weaponType: Y.WTYPE_AR[it.wtype] || cur.weaponType, yid: it.id });
         done.push('البيانات');
       }
       /* كل جزء لحاله: لو جزء فشل (نت ضعيف)، الباقي يتعبّى عادي ونقول وش اللي ما نزل */
