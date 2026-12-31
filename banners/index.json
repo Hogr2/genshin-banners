@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "l3uaiaf",
+   "kind": "build",
+   "nameAr": "الترافلر بايرو",
+   "nameEn": "Traveler (Pyro)",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "جواد",
+   "createdAt": "2026-12-31T09:35:57.887Z",
+   "updatedBy": "جواد",
+   "updatedAt": "2026-12-31T09:54:20.458Z",
+   "thumb": "banners/thumbs/l3uaiaf.webp"
+  },
+  {
    "id": "jr2sv8r",
    "kind": "build",
    "nameAr": "الترافلر كرايو",
