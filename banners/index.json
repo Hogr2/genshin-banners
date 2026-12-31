@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "l3uaiaf",
+   "kind": "build",
+   "nameAr": "الترافلر بايرو",
+   "nameEn": "Traveler (Pyro)",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "جواد",
+   "createdAt": "2026-12-31T09:35:57.887Z",
+   "updatedBy": "soul",
+   "updatedAt": "2026-12-31T16:20:41.349Z",
+   "thumb": "banners/thumbs/l3uaiaf.jpg"
+  },
+  {
    "id": "jr2sv8r",
    "kind": "build",
    "nameAr": "الترافلر كرايو",
@@ -12,19 +25,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-31T16:13:08.841Z",
    "thumb": "banners/thumbs/jr2sv8r.jpg"
-  },
-  {
-   "id": "l3uaiaf",
-   "kind": "build",
-   "nameAr": "الترافلر بايرو",
-   "nameEn": "Traveler (Pyro)",
-   "element": "pyro",
-   "template": "glass",
-   "creator": "جواد",
-   "createdAt": "2026-12-31T09:35:57.887Z",
-   "updatedBy": "جواد",
-   "updatedAt": "2026-12-31T09:59:21.374Z",
-   "thumb": "banners/thumbs/l3uaiaf.webp"
   },
   {
    "id": "xb6pyea",
