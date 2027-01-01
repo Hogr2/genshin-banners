@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "fr8hvuf",
+   "kind": "build",
+   "nameAr": "الترافلر إلكترو",
+   "nameEn": "Traveler (Electro)",
+   "element": "electro",
+   "template": "glass",
+   "creator": "جواد",
+   "createdAt": "2027-01-01T06:58:33.185Z",
+   "updatedBy": "جواد",
+   "updatedAt": "2027-01-01T07:11:17.830Z",
+   "thumb": "banners/thumbs/fr8hvuf.webp"
+  },
+  {
    "id": "u3e4qvy",
    "kind": "build",
    "nameAr": "الترافلر هيدرو",
