@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "afzlgav",
+   "kind": "build",
+   "nameAr": "الترافلر أنيمو",
+   "nameEn": "Traveler (Anemo)",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "SHADOW",
+   "createdAt": "2027-01-01T08:21:11.202Z",
+   "updatedBy": "SHADOW",
+   "updatedAt": "2027-01-01T08:33:40.252Z",
+   "thumb": "banners/thumbs/afzlgav.webp"
+  },
+  {
    "id": "u3e4qvy",
    "kind": "build",
    "nameAr": "الترافلر هيدرو",
