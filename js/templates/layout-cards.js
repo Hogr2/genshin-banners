@@ -152,6 +152,13 @@ BM.layouts.buildBody = function (A, skin) {
       [['rgba(0,0,0,.55)', 11], ['#e5383b', 6.5]].forEach(([col, w]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(ix - d, cy - d); c.lineTo(ix + d, cy + d); c.moveTo(ix + d, cy - d); c.lineTo(ix - d, cy + d); c.stroke(); });
       c.restore();
     }
+    const lv = String(tl.lv == null ? '' : tl.lv).trim().slice(0, 3);
+    if (lv && !tl.skip) { // اللفل الموصى به: دائرة صغيرة بزاوية الأيقونة (فاضي = مثل قبل)
+      const bx = ix - 23, by = cy + 21, r = lv.length > 2 ? 16 : 14;
+      c.beginPath(); c.arc(bx, by, r + 2.5, 0, 7); c.fillStyle = t.bg2; c.fill();
+      c.beginPath(); c.arc(bx, by, r, 0, 7); c.fillStyle = t.acc; c.fill();
+      c.fillStyle = t.bg2; A.font(800, lv.length > 2 ? 15 : 18); c.textBaseline = 'middle'; A.text(lv, bx, by + 1); c.textBaseline = 'alphabetic';
+    }
     c.fillStyle = tl.skip ? hexA(LIGHT, .55) : LIGHT; A.font(700, 23); c.textBaseline = 'middle'; A.text(tl.label || '', tx - 78, cy + 2, 'right');
     tx -= tw[i];
     if (i < b.talents.length - 1) { c.fillStyle = t.acc; A.font(700, 36); A.text('‹', tx - ag / 2, cy + 2); tx -= ag; }
