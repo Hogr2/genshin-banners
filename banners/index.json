@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "hs5a62l",
+   "kind": "build",
+   "nameAr": "وندرر",
+   "nameEn": "Wanderer",
+   "element": "anemo",
+   "template": "glass",
+   "creator": "Moka",
+   "createdAt": "2026-12-24T11:01:51.656Z",
+   "updatedBy": "grand duke",
+   "updatedAt": "2027-01-01T21:07:49.391Z",
+   "thumb": "banners/thumbs/hs5a62l.webp"
+  },
+  {
    "id": "afzlgav",
    "kind": "build",
    "nameAr": "الترافلر أنيمو",
@@ -714,19 +727,6 @@
    "updatedBy": "soul",
    "updatedAt": "2026-12-28T01:35:33.019Z",
    "thumb": "banners/thumbs/mv9eu8w.jpg"
-  },
-  {
-   "id": "hs5a62l",
-   "kind": "build",
-   "nameAr": "وندر",
-   "nameEn": "Wanderer",
-   "element": "anemo",
-   "template": "glass",
-   "creator": "Moka",
-   "createdAt": "2026-12-24T11:01:51.656Z",
-   "updatedBy": "soul",
-   "updatedAt": "2026-12-28T01:35:19.400Z",
-   "thumb": "banners/thumbs/hs5a62l.jpg"
   },
   {
    "id": "8j0b28x",
