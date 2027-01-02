@@ -86,7 +86,7 @@ BM.yatta = (() => {
   }
   async function weapons() {
     const reg = await weaponRegions();
-    return vals(await getJSON('/weapon', 6)).map(w => ({ kind: 'weapon', id: String(w.id), en: w.name, rarity: +w.rank || 0, wtype: WTYPE[w.type] || '', region: reg[w.id] || '', icon: w.icon }));
+    return vals(await getJSON('/weapon', 6)).map(w => ({ kind: 'weapon', id: String(w.id), en: w.name, rarity: +w.rank || 0, wtype: WTYPE[w.type] || '', region: reg[w.id] || '', icon: w.icon, beta: !!w.beta }));
   }
   async function artifacts() {
     return vals(await getJSON('/reliquary', 6)).map(s => ({ kind: 'artifact', id: String(s.id), en: s.name, rarity: Math.max(...(s.levelList || [4])), icon: s.icon }));
@@ -333,12 +333,70 @@ BM.yatta = (() => {
     if (!cos) { try { const r = await fetch('data/costumes.json', { cache: 'no-cache' }); cos = r.ok ? await r.json() : {}; } catch (e) { cos = {}; } }
     return ((cos[String(id)] || {}).items || []).filter(x => x.splash);
   }
+  /* ---------- الدومينات: كتب التالنت ومواد الأسلحة لكل يوم ----------
+     أرقام المواد ثابتة: كل منطقة فيها 3 عائلات بالترتيب (الاثنين، الثلاثاء، الأربعاء).
+     الكتب: أول كتاب بكل منطقة، وكل عائلة 3 درجات (104319 تاج المعرفة فنتخطاه). الأسلحة: 114001 وكل عائلة 4 درجات */
+  const BOOK_BASE = [104301, 104310, 104320, 104329, 104338, 104347, 104356, 104365];
+  const requiredBy = (m, key) => {
+    const by = (m && m.additions && m.additions.requiredBy) || {}, keys = key === 'weapon' ? ['weapon', 'weapons'] : ['avatar', 'avatars', 'character', 'characters'];
+    for (const k of keys) { const v = by[k]; if (v) return (Array.isArray(v) ? v : Object.keys(v)).map(x => String(typeof x === 'object' ? x.id : x)); }
+    return null;
+  };
+  /* اسم العائلة المختصر: الكلمات المشتركة بين درجاتها (Dandelion Gladiator، Pristine Sea، Mask…) */
+  function famName(names) {
+    const n0 = names[0] || '';
+    if (n0.includes(' of the ')) { const tail = n0.split(' of the ')[1]; if (names.every(n => n.includes(tail))) return tail; }
+    const sets = names.map(n => new Set(n.replace(/'s\b/g, '').split(/\s+/)));
+    const common = n0.split(/\s+/).filter(w => { const x = w.replace(/'s\b/g, ''); return sets.every(s => s.has(x)) && !/^(of|the|a|an|from)$/i.test(x); });
+    return common.join(' ') || n0;
+  }
+  /* يرجّع أقسام اليوم: { title, region, regionEn, icon (dataURL), items: [{ it, name, rarity }] }.
+     o.w3 = الأسلحة الثري ستار معها. onProg(نص) للحالة */
+  async function domain(mode, day, o = {}, onProg = () => {}) {
+    const W = mode === 'weapons', ar = await names(), out = [];
+    const pool = W ? await weapons() : await characters(), byId = new Map(pool.map(x => [String(x.id), x]));
+    let scan = null;   // احتياط: لو قاعدة البيانات ما فيها «مين يستخدمها» للكتب، نشيّك مواد كل شخصية
+    for (let r = 0; r < 8; r++) {
+      const first = W ? 114001 + 12 * r + 4 * day : BOOK_BASE[r] + 3 * day, top = first + (W ? 3 : 2);
+      onProg(`جاري جلب ${REGION_AR[REGIONS[r]]}…`);
+      let m; try { m = await getJSON(`/material/${first}`, 24); } catch (e) { continue; }   // المنطقة لسا ما نزلت
+      if (!m || !m.name) continue;
+      let ids = requiredBy(m, W ? 'weapon' : 'avatar');
+      if (!ids && !W) {
+        if (!scan) {
+          scan = {}; let i = 0;
+          const cs = pool.filter(c => !c.beta && !isTrav(c));
+          await Promise.all(cs.map(async c => { try {
+            const d = await avatarDetail(c.id), t = d.talent || {};
+            Object.values(t).forEach(x => { const pr = x && x.promote; (pr ? (Array.isArray(pr) ? pr : Object.values(pr)) : []).forEach(p => p && ids_(p.costItems).forEach(([id]) => { (scan[id] = scan[id] || new Set()).add(String(c.id)); })); });
+          } catch (e) {} onProg(`جاري فحص الشخصيات… ${++i}/${cs.length}`); }));
+        }
+        ids = [...(scan[String(first)] || [])];
+      }
+      let items = (ids || []).map(id => byId.get(id)).filter(x => x && !x.beta && !isTrav(x) && !/manekin/i.test(x.en));
+      if (W && !o.w3) items = items.filter(x => (x.rarity || 0) >= 4);
+      items = [...new Map(items.map(x => [x.id, x])).values()].sort((a, b) => (b.rarity || 0) - (a.rarity || 0) || a.en.localeCompare(b.en));
+      if (!items.length) continue;
+      let title = m.name.replace(/^Teachings of /, '');
+      if (W) { const tiers = [m.name]; for (let k = 1; k < 4; k++) { try { tiers.push((await getJSON(`/material/${first + k}`, 24 * 7)).name); } catch (e) {} } title = famName(tiers); }
+      let icon = ''; try { const tm = await getJSON(`/material/${top}`, 24 * 7); icon = await itemImage(tm.icon || `UI_ItemIcon_${top}`); } catch (e) {}
+      out.push({ title, region: REGION_AR[REGIONS[r]], regionEn: REGIONS[r], icon, items: items.map(it => ({ it, name: W ? it.en : ar[it.en] || it.en, rarity: it.rarity })) });
+    }
+    return out;
+  }
+  const ids_ = x => ids(x);
+  /* أيقونة شخصية أو سلاح للدومينات: شفافة ومربعة 192 */
+  async function domIcon(it) {
+    const im = await sourceImage(it); if (!im) return '';
+    return render(im, 'transparent', { size: 192 });
+  }
+
   let trAr = null;
   async function tr() {
     if (trAr) return trAr;
     try { const r = await fetch('data/tr-ar.json', { cache: 'no-cache' }); trAr = r.ok ? await r.json() : {}; } catch (e) { trAr = {}; }
     return trAr;
   }
-  return { trav, tr, costumes, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  return { domain, domIcon, trav, tr, costumes, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();

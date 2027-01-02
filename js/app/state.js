@@ -18,12 +18,18 @@
   /* السلاح والآرتيفاكت يتشاركون نفس الخانات */
   BM.blankGear = () => ({ img: I(), rarity: 5, wtype: '', lv: 'Lv.90', ref: 'R1', atk: '', sub: '', subVal: '', passive: '', text: '', p2: '', p4: '', one: false, color: '', blue: '', mats: [], pieces: [0, 1, 2, 3].map(() => ({ img: I() })) });
   /* عنصر الثيم: للسلاح والآرتيفاكت حسب الندرة أو اللون اللي اختاره المصمم */
-  BM.themeEl = b => (b.kind === 'weapon' || b.kind === 'arti') ? ((b.gear || {}).color || ({ 5: 'geo', 4: 'electro', 3: 'hydro' }[+(b.gear || {}).rarity] || 'anemo')) : b.element;
-  BM.KINDS = ['build', 'syn', 'mats', 'cons', 'weapon', 'arti'];
+  /* الدومينات: mode = books (كتب التالنت) أو weapons (مواد الأسلحة)، day = 0 الاثنين والخميس، 1 الثلاثاء والجمعة، 2 الأربعاء والسبت.
+     كل قسم = منطقة: اسم المادة، المنطقة، أيقونة المادة، والشخصيات أو الأسلحة اللي تستخدمها */
+  BM.domItem = (o = {}) => ({ img: I(o.img), name: o.name || '', rarity: +o.rarity || 4 });
+  BM.domGroup = (o = {}) => ({ title: o.title || '', region: o.region || '', icon: I(o.icon), items: (o.items || []).map(BM.domItem) });
+  BM.DOM_DAYS = [['الاثنين', 'الخميس'], ['الثلاثاء', 'الجمعة'], ['الأربعاء', 'السبت']];
+  BM.blankDom = () => ({ mode: 'books', day: 0, w3: false, title: 'كتب التالنت', en: 'Talent Books', days: 'الاثنين، الخميس', stars: true, sticker: I(), groups: [] });
+  BM.themeEl = b => b.kind === 'domain' ? 'geo' : (b.kind === 'weapon' || b.kind === 'arti') ? ((b.gear || {}).color || ({ 5: 'geo', 4: 'electro', 3: 'hydro' }[+(b.gear || {}).rarity] || 'anemo')) : b.element;
+  BM.KINDS = ['build', 'syn', 'mats', 'cons', 'weapon', 'arti', 'domain'];
   BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'التالينت 10/10/10', asc: [], tal: [] });
   /* kind: build = بنر البيلد، mats = التبليد (مواد التطوير)، syn = ش (الشخصيات المناسبة) */
-  BM.blank = (kind = 'build') => ({
-    kind, mats: BM.blankMats(), syn: BM.blankSyn(), cons: BM.blankCons(), gear: BM.blankGear(),
+  BM.blank = (kind = 'build') => domFx({
+    kind, dom: BM.blankDom(), mats: BM.blankMats(), syn: BM.blankSyn(), cons: BM.blankCons(), gear: BM.blankGear(),
     id: U.uid(), creator: '', createdAt: '', template: 'classic', font: 'times', element: 'geo', rarity: 5,
     nameAr: '', nameEn: '', role: '', weaponType: '',
     char: I(), bg: Object.assign(I(), { dim: .7 }),
@@ -38,6 +44,14 @@
     channel: 'Asteria Genshin', designer: 'Hogr', wm: true, wmOp: .05,
     ...themeDefaults()
   });
+  /* الدومينات: نجوم ولمعات بدل البتلات ورموز العناصر */
+  function domFx(b) {
+    if (b.kind !== 'domain') return b;
+    Object.assign(b.fx.glyphs, { on: false }); Object.assign(b.fx.petals, { on: false }); Object.assign(b.fx.flowers, { on: false });
+    Object.assign(b.fx.sparkles, { on: true, amt: .9 }); Object.assign(b.fx.glow, { on: true, amt: .9 }); Object.assign(b.fx.ribbons, { on: true, amt: .6 });
+    b.template = 'glass'; b.nameAr = 'كتب التالنت · الاثنين والخميس'; b.nameEn = 'Talent Books (Mon/Thu)';
+    return b;
+  }
   /* قيم البنر الجديد من إعدادات الشكل (data/theme.json)، والغلط منها ينتجاهل */
   function themeDefaults() {
     const d = (BM.theme && BM.theme.defaults) || {}, o = {};
@@ -73,6 +87,7 @@
     b.cons = { items: (b.cons && b.cons.items || BM.blankCons().items).map(BM.consItem) };
     b.gear = Object.assign(BM.blankGear(), b.gear); b.gear.img = I(b.gear.img); b.gear.pieces = [0, 1, 2, 3].map(i => ({ img: I(((b.gear.pieces || [])[i] || {}).img) })); b.gear.mats = (b.gear.mats || []).map(BM.matItem);
     b.syn = b.syn && b.syn.groups ? { groups: b.syn.groups.map(BM.synGroup) } : BM.blankSyn();
+    b.dom = Object.assign(BM.blankDom(), b.dom); b.dom.sticker = I(b.dom.sticker); b.dom.groups = (b.dom.groups || []).map(BM.domGroup);
     b.mats = Object.assign(BM.blankMats(), b.mats); ['asc', 'tal'].forEach(k => b.mats[k] = (b.mats[k] || []).map(BM.matItem));
     if (!BM.templates[b.template]) b.template = 'classic';
     if (!BM.fonts[b.font]) b.font = 'times';

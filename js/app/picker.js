@@ -158,6 +158,7 @@
     if (holder && nm && path !== 'char') {
       if (path.startsWith('weapons.')) { holder.name = nm; if (rarity) holder.rarity = +rarity; }
       else if (path.startsWith('art.') || path.startsWith('teams.') || path.startsWith('syn.')) holder.name = nm;
+      else if (path.startsWith('dom.groups.')) { holder.name = nm; if (rarity) holder.rarity = +rarity; }
       else if (path === 'gear.img') { if (/[\u0600-\u06FF]/.test(nm)) b.nameAr = b.nameAr || nm; else b.nameEn = b.nameEn || nm; if (rarity) b.gear.rarity = +rarity; }
     }
     close(); BM.select(null); BM.changed(true); BM.adjust(path, true);
@@ -186,7 +187,8 @@
       const img = await Y().sourceImage(it);
       busy(false);
       if (!img) return BM.toast('الصورة مو موجودة في بيانات اللعبة');
-      apply(Y().render(img, STYLE[type], { element: it.element, rarity: it.rarity }), nm, it.rarity);
+      // الدومينات: أيقونة شفافة، والخلفية حسب الندرة يرسمها البنر
+      apply(Y().render(img, path.startsWith('dom.') ? 'transparent' : STYLE[type], { element: it.element, rarity: it.rarity, size: path.startsWith('dom.') ? 192 : undefined }), path.startsWith('dom.') && type === 'weapon' ? it.en : nm, it.rarity);
     } catch (err) { busy(false); BM.toast('ما قدرت أجيب الصورة: ' + err.message); }
   });
 

@@ -11,7 +11,7 @@
   const IMG = (label, path) => {
     const src = (val(path) || {}).src || '', ok = U.okSrc(src);
     return `<div class="imgf"><div class="thumb" style="${ok ? `background-image:url('${esc(src)}')` : ''}"></div><span class="grow">${label}</span>
-      ${/^(char|weapons\.|art\.|teams\.|talents\.|syn\.|gear\.img)/.test(path) ? `<button class="btn sm" data-album="${path}">الألبوم</button>` : ''}
+      ${/^(char|weapons\.|art\.|teams\.|talents\.|syn\.|gear\.img|dom\.sticker|dom\.groups\.\d+\.items)/.test(path) ? `<button class="btn sm" data-album="${path}">الألبوم</button>` : ''}
       <label class="btn sm">${ok ? 'من الجهاز' : 'من الجهاز'}<input type="file" accept="image/*" data-img="${path}" hidden></label>
       ${ok ? `<button class="btn sm" data-adjust="${path}">ضبط</button><button class="btn sm del" data-clear="${path}" aria-label="حذف ${esc(label)}">✕</button>` : ''}</div>`;
   };
@@ -84,7 +84,32 @@
     return h;
   }
 
+  /* الدومينات: التعبئة التلقائية + العنوان والستيكر + الأقسام */
+  function domPane(b) {
+    const d = b.dom, G = d.groups, W = d.mode === 'weapons';
+    return SEC('تعبئة تلقائية من بيانات اللعبة', `<div class="card autoc">
+        <div class="g2">${S('النوع', 'dom.mode', [['books', 'كتب التالنت'], ['weapons', 'مواد الأسلحة']])}${S('اليوم', 'dom.day', BM.DOM_DAYS.map((x, i) => [i, x.join(' و')]))}</div>
+        ${W ? C('مع أسلحة الثري ستار', 'dom.w3') : ''}
+        <button class="btn pri" data-domfill>عبّي</button> <span class="note" id="domState" role="status"></span>
+        <p class="note">يجيب كل المناطق اللي مفتوحة هاليوم ${W ? 'والأسلحة' : 'والشخصيات'} اللي تستفيد منها، ويغيّر العنوان والأيام. الأحد كل الدومينات مفتوحة فما يحتاج له صورة.</p></div>`, true)
+      + SEC('العنوان', `<div class="g2">${F('العنوان بالعربي', 'dom.title')}${F('بالإنجليزي', 'dom.en')}</div>
+        ${F('الأيام (افصل بينها بفاصلة)', 'dom.days', 'الأربعاء، السبت')}
+        <div class="g2">${F('اسم البنر بالموقع', 'nameAr')}${F('بالإنجليزي', 'nameEn')}</div>
+        ${C('نجوم بالخلفية', 'dom.stars')}
+        <div class="card">${IMG('الستيكر بالزاوية (اختياري)', 'dom.sticker')}<p class="note">من «الألبوم» اضغط «ستيكر» وتختار من ستيكرات التشيبي. «ضبط» يكبّره ويحرّكه.</p></div>`, true)
+      + G.map((g, gi) => SEC(`${esc(g.title || 'قسم ' + (gi + 1))}${g.region ? ' · ' + esc(g.region) : ''} (${g.items.length})`, `
+        <div class="fxh"><span class="note">ترتيب القسم</span><span class="mv">${MV('dom.groups', gi, G.length)}<button class="btn sm del" data-deldg="${gi}">حذف القسم</button></span></div>
+        <div class="g2">${F('اسم المادة', `dom.groups.${gi}.title`)}${F('المنطقة', `dom.groups.${gi}.region`)}</div>
+        <div class="card">${IMG('أيقونة المادة', `dom.groups.${gi}.icon`)}</div>`
+        + g.items.map((it, i) => `<div class="card"><div class="fxh"><h4>${esc(it.name || (W ? 'سلاح ' : 'شخصية ') + (i + 1))}</h4><span class="mv">${MV(`dom.groups.${gi}.items`, i, g.items.length)}<button class="btn sm del" data-deldi="${gi}" data-i="${i}">حذف</button></span></div>
+          ${IMG('الصورة', `dom.groups.${gi}.items.${i}.img`)}
+          <div class="g2">${F('الاسم', `dom.groups.${gi}.items.${i}.name`)}${S('الندرة', `dom.groups.${gi}.items.${i}.rarity`, [[5, '5★'], [4, '4★'], [3, '3★']])}</div></div>`).join('')
+        + `<button class="btn" data-adddi="${gi}" style="margin-top:10px;width:100%">+ إضافة ${W ? 'سلاح' : 'شخصية'}</button>`)).join('')
+      + `<button class="btn" data-adddg style="margin-top:12px;width:100%">+ إضافة قسم</button>`;
+  }
+
   function dataPane(b) {
+    if (b.kind === 'domain') return domPane(b);
     if (b.kind === 'cons') return consPane(b);
     if (b.kind === 'weapon' || b.kind === 'arti') return gearPane(b);
     if (b.kind === 'mats') return matsPane(b);
@@ -117,7 +142,7 @@
 
   function designPane(b) {
     const fx = Object.values(BM.effects).sort((p, q) => (p.layer > q.layer ? 1 : p.layer < q.layer ? -1 : (p.order || 0) - (q.order || 0)));
-    return SEC('القالب', `<div class="tpls">${Object.values(BM.templates).map(tp => `<button class="tpl ${b.template === tp.id ? 'on' : ''}" data-set="template" data-val="${esc(tp.id)}"><b>${esc(tp.name)}</b><small>${esc(tp.desc || '')}</small></button>`).join('')}</div>`, true)
+    return (b.kind === 'domain' ? '' : SEC('القالب', `<div class="tpls">${Object.values(BM.templates).map(tp => `<button class="tpl ${b.template === tp.id ? 'on' : ''}" data-set="template" data-val="${esc(tp.id)}"><b>${esc(tp.name)}</b><small>${esc(tp.desc || '')}</small></button>`).join('')}</div>`, true))
     + (b.kind !== 'build' ? '' : SEC('الأسلحة', `${R('حجم صور الأسلحة', 'wSize', .7, 1.3, .02)}${C('خلفية الندرة ورا السلاح (طفّها إذا الصور فيها خلفية جاهزة)', 'wBg')}`, true))
     + SEC('الخط', S('خط البنر', 'font', Object.values(BM.fonts).map(f => [f.id, f.name])), true)
     + SEC('الخلفية', `<div class="card">${IMG('صورة خلفية (اختياري)', 'bg')}${R('تعتيم الخلفية', 'bg.dim', 0, .95, .01)}</div>`)
@@ -154,12 +179,13 @@
   side.addEventListener('input', e => {
     const el = e.target, k = el.dataset.k; if (!k) return;
     let v = el.type === 'checkbox' ? el.checked : el.value;
-    if (el.dataset.num !== undefined || k === 'rarity' || k.endsWith('.rarity')) v = +v;
+    if (el.dataset.num !== undefined || k === 'rarity' || k.endsWith('.rarity') || k === 'dom.day') v = +v;
     U.setP(BM.cur(), k, v);
     if (k.endsWith('.color')) {
       const ak = k.replace(/color$/, 'auto'); U.setP(BM.cur(), ak, false);
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
+    if (k === 'dom.mode' || k === 'dom.day' || k === 'dom.w3') return BM.changed(true);
     if (k === 'draft' || k === 'element' || k === 'cons.split' || k === 'gear.one' || k === 'gear.color' || k === 'gear.rarity') return BM.changed(true);
     if (/^art\.opts\.\d+\.type$/.test(k)) { const op = U.getP(BM.cur(), k.replace(/\.type$/, '')); op.label = v === '22' ? '2 + 2' : '4 قطع'; return BM.changed(true); }
     BM.changed(false);
@@ -175,6 +201,11 @@
     else if (d.adjust) BM.adjust(d.adjust);
     else if (d.album) BM.openPicker(d.album);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
+    else if (d.domfill !== undefined) BM.domFill(t);
+    else if (d.adddi !== undefined) { b.dom.groups[+d.adddi].items.push(BM.domItem({ rarity: 4 })); BM.select(null); BM.changed(true); }
+    else if (d.deldi !== undefined) { b.dom.groups[+d.deldi].items.splice(+d.i, 1); BM.select(null); BM.changed(true); }
+    else if (d.adddg !== undefined) { if (b.dom.groups.length >= 10) return BM.toast('أقصى شي 10 أقسام'); b.dom.groups.push(BM.domGroup({ title: 'مادة جديدة', items: [{}] })); BM.select(null); BM.changed(true); }
+    else if (d.deldg !== undefined) { BM.confirm('تحذف هالقسم بكل اللي فيه؟', 'احذف').then(ok => { if (!ok) return; b.dom.groups.splice(+d.deldg, 1); BM.select(null); BM.changed(true); }); }
     else if (d.addgm !== undefined) { b.gear.mats.push(BM.matItem({ rarity: 2 })); BM.select(null); BM.changed(true); }
     else if (d.delgm !== undefined) { b.gear.mats.splice(+d.delgm, 1); BM.select(null); BM.changed(true); }
     else if (d.addsyn !== undefined) { b.syn.groups[+d.addsyn].items.push(BM.synItem()); BM.select(null); BM.changed(true); }
@@ -194,6 +225,44 @@
     else if (d.set) { b[d.set] = d.val; BM.changed(true); }
     else if (d.act) BM.action(d.act);
   });
+
+  /* الدومينات: «عبّي» يجيب أقسام اليوم من بيانات اللعبة، وإذا ما فيه ستيكر يحط بايمون */
+  BM.domFill = async function (btn) {
+    const b = BM.cur(), d = b.dom, W = d.mode === 'weapons', st = () => $('domState') || {};
+    const days = BM.DOM_DAYS[+d.day] || BM.DOM_DAYS[0];
+    if (d.groups.length && !(await BM.confirm(`بيتبدّل كل اللي بالأقسام بـ${W ? 'مواد الأسلحة' : 'كتب التالنت'} ليوم ${days.join(' و')}. تكمّل؟`, 'عبّي', 'لا'))) return;
+    btn.disabled = true;
+    try {
+      const gs = await BM.yatta.domain(d.mode, +d.day, { w3: !!d.w3 }, s => { st().textContent = s; });
+      if (!gs.length) throw new Error('ما لقيت دومينات لهاليوم');
+      let n = 0; const total = gs.reduce((a, g) => a + g.items.length, 0), fail = [];
+      const groups = [];
+      for (const g of gs) {
+        const items = [];
+        for (const x of g.items) {
+          st().textContent = `جاري جلب الصور… ${++n}/${total}`;
+          let src = ''; try { src = await BM.yatta.domIcon(x.it); } catch (e) { fail.push(x.name); }
+          items.push(BM.domItem({ img: { src }, name: x.name, rarity: x.rarity }));
+        }
+        groups.push(BM.domGroup({ title: g.title, region: g.region, icon: { src: g.icon }, items }));
+      }
+      d.groups = groups;
+      d.title = W ? 'مواد الأسلحة' : 'كتب التالنت'; d.en = W ? 'Weapon Materials' : 'Talent Books'; d.days = days.join('، ');
+      const shortEn = [['Mon', 'Thu'], ['Tue', 'Fri'], ['Wed', 'Sat']][+d.day].join('/');
+      b.nameAr = `${d.title} · ${days.join(' و')}`; b.nameEn = `${d.en} (${shortEn})`;
+      if (!U.okSrc(d.sticker.src)) {
+        try {
+          const r = await fetch(W ? 'stickers/01_Paimon_5.webp' : 'stickers/01_Paimon_3.webp'); const im = await createImageBitmap(await r.blob());
+          const cv = document.createElement('canvas'), s = Math.min(1, 400 / Math.max(im.width, im.height)); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); let u = cv.toDataURL('image/webp', .92); if (!u.startsWith('data:image/webp')) u = cv.toDataURL('image/png');
+          d.sticker = { src: u, s: 1, x: 0, y: 0 };
+        } catch (e) {}
+      }
+      st().textContent = ''; BM.select(null); BM.changed(true);
+      BM.toast(fail.length ? `تعبّى ✓ بس ما نزلت صور: ${fail.slice(0, 4).join('، ')}${fail.length > 4 ? '…' : ''}` : `تعبّى ✓ ${groups.length} مناطق`);
+    } catch (err) { st().textContent = ''; BM.toast('ما قدرت أجيب الدومينات: ' + err.message + (err.slow ? '. جرّب مرة ثانية' : '')); }
+    btn.disabled = false;
+  };
 
   /* رفع صورة لأي خانة */
   BM.setImage = async function (path, file) {

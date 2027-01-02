@@ -2,6 +2,7 @@
 BM.layouts.cards = function (A, skin) {
   if (A.b.kind === 'mats') return BM.layouts.mats(A, skin);
   if (A.b.kind === 'syn') return BM.layouts.syn(A, skin);
+  if (A.b.kind === 'domain') return BM.layouts.domain(A);
   if (A.b.kind === 'cons') return BM.layouts.cons(A, skin);
   if (A.b.kind === 'weapon' || A.b.kind === 'arti') return BM.layouts.gear(A, skin);
   BM.layouts.head(A, skin);
@@ -200,7 +201,7 @@ BM.layouts.weaponGeom = b => {
   return { S, rowH, rows, panelH, dy: panelH - 250, extra };
 };
 BM.layouts.teamsExtra = b => Math.max(0, (b.teams || []).length - 2) * 88;
-BM.layouts.cardsHeight = b => b.kind === 'mats' ? BM.layouts.matsGeom(b).H : b.kind === 'syn' ? BM.layouts.synGeom(b).H : b.kind === 'cons' ? BM.layouts.consGeom(b).H : (b.kind === 'weapon' || b.kind === 'arti') ? BM.layouts.gearGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
+BM.layouts.cardsHeight = b => b.kind === 'domain' ? BM.layouts.domGeom(b).H : b.kind === 'mats' ? BM.layouts.matsGeom(b).H : b.kind === 'syn' ? BM.layouts.synGeom(b).H : b.kind === 'cons' ? BM.layouts.consGeom(b).H : (b.kind === 'weapon' || b.kind === 'arti') ? BM.layouts.gearGeom(b).H : 1350 + BM.layouts.weaponGeom(b).dy + BM.layouts.teamsExtra(b);
 
 /* ---------- التبليد: موارد التلفيل + موارد التالينت ---------- */
 BM.layouts.MATS_COLS = 6;
@@ -489,6 +490,100 @@ BM.layouts.gear = function (A, skin) {
       c.fillStyle = LIGHT; A.font(700, 26); A.text(it.n || '—', mx, yy + S + 38, 'center', colW - 8);
     });
   }
+  A.effects('front');
+  BM.layouts.footer(A, G.footOff);
+};
+
+
+/* ---------- الدومينات: كل منطقة بقسم (عمودين)، اسم المادة كبير والمنطقة صغيرة جنبه ---------- */
+BM.layouts.domGeom = b => {
+  const d = b.dom || {}, W = d.mode === 'weapons', groups = d.groups || [];
+  const COL = 4, CS = W ? 70 : 66, CW = 81, RH = W ? 80 : 100, TOP = 420;
+  const rowsOf = g => Math.max(1, Math.ceil(((g && g.items) || []).length / COL));
+  const hs = [];
+  for (let i = 0; i < groups.length; i += 2) hs.push(54 + 26 + Math.max(rowsOf(groups[i]), rowsOf(groups[i + 1] || groups[i])) * RH + 4);
+  let y = TOP; const ys = groups.map((g, i) => { if (i % 2 === 0 && i) y += hs[(i >> 1) - 1] + 18; return { y, h: hs[i >> 1] }; });
+  const end = groups.length ? y + hs[hs.length - 1] : TOP + 160;
+  return { W, COL, CS, CW, RH, TOP, rowsOf, ys, H: end + 100, footOff: end + 61 - 1311 };
+};
+BM.layouts.domain = function (A) {
+  const { c, b, t, hexA } = A, LIGHT = '#fff3e2', d = b.dom || {}, G = BM.layouts.domGeom(b), groups = d.groups || [];
+  A.background('radial');
+  if (d.stars !== false) {   // سماء نجوم: نقاط صغيرة بأحجام وشفافية مختلفة، ولمعة بنفسجية فوق
+    const R = BM.u.rng(11);
+    for (let i = 0; i < Math.round(A.H * .32); i++) {
+      const x = R() * A.W, yy = R() * A.H, r = R() < .9 ? R() * 1.1 + .3 : R() * 1.8 + 1;
+      c.fillStyle = `rgba(255,255,255,${(.25 + R() * .6).toFixed(2)})`; c.beginPath(); c.arc(x, yy, r, 0, 7); c.fill();
+    }
+    const neb = c.createRadialGradient(820, 260, 20, 820, 260, 520); neb.addColorStop(0, 'rgba(120,90,220,.22)'); neb.addColorStop(1, 'rgba(120,90,220,0)');
+    c.fillStyle = neb; c.fillRect(0, 0, A.W, A.H);
+  }
+  A.effects('back');
+
+  /* العنوان وشارات الأيام */
+  const cx = 540;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 18; c.fillStyle = '#fffaf0';
+  const tt = d.title || 'الدومينات'; A.fit(tt, 700, 104, 60, 620); A.text(tt, cx, 150);
+  if (d.en) { c.fillStyle = t.light; A.fit(d.en, 700, 54, 30, 620, true); A.text(d.en, cx, 222); }
+  c.restore();
+  [[cx - 290, 112], [cx + 290, 112]].forEach(([x, y]) => A.spark(x, y, 10, t.acc));
+  const days = String(d.days || '').split(/[،,]/).map(s => s.trim()).filter(Boolean);
+  A.font(700, 26); const pw = days.map(s => c.measureText(s).width + 64), gap = 14;
+  let px = cx + (pw.reduce((a, v) => a + v, 0) + gap * (pw.length - 1)) / 2;
+  days.forEach((s, i) => {
+    const w = pw[i]; A.rr(px - w, 262, w, 50, 25); c.fillStyle = hexA(t.light, .1); c.fill(); c.strokeStyle = hexA(t.light, .45); c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#fff6ea'; c.textBaseline = 'middle'; A.text(s, px - w / 2, 289); c.textBaseline = 'alphabetic'; px -= w + gap;
+  });
+
+  /* ستيكر بالزاوية (اختياري) */
+  c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16;
+  A.img('dom.sticker', { x: 14, y: 30, w: 220, h: 220, shape: 'none', label: 'الستيكر', ph: () => {} });
+  c.restore();
+
+  if (!groups.length) { c.fillStyle = hexA(t.light, .6); A.font(700, 26); A.text('اختار اليوم من تبويب البيانات واضغط «عبّي»', 540, G.TOP + 80); }
+  const RAR = { 5: ['#e0a04a', '#7a4f23'], 4: ['#9a78d4', '#4a3672'], 3: ['#5d8fc4', '#2f4f73'] };
+  groups.forEach((g, gi) => {
+    const { y, h } = G.ys[gi], x = gi % 2 ? 40 : 550, w = 490;
+    /* القسم الزجاجي: اسم المادة كبير أبيض، والمنطقة صغيرة ذهبية */
+    c.save();
+    A.rr(x, y, w, h, 26); c.fillStyle = hexA(t.bg, .5); c.fill();
+    let gr = c.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, hexA(t.light, .1)); gr.addColorStop(1, hexA(t.light, .02)); c.fillStyle = gr; c.fill();
+    c.strokeStyle = hexA(t.light, .25); c.lineWidth = 1.5; c.stroke();
+    gr = c.createLinearGradient(x + 30, 0, x + w - 30, 0); gr.addColorStop(0, hexA(t.acc, 0)); gr.addColorStop(.5, hexA(t.acc, .9)); gr.addColorStop(1, hexA(t.acc, 0));
+    c.fillStyle = gr; c.fillRect(x + 30, y + 52, w - 60, 2);
+    const big = g.title || 'المادة', small = g.region || '';
+    const bs = A.fit(big, 700, 28, 18, w - 90 - (small ? 110 : 0)); const aw = c.measureText(big).width; A.font(400, 20); const ew = small ? c.measureText(small).width : 0;
+    const sx = x + w / 2 + (aw + (small ? ew + 22 : 0)) / 2;
+    c.textBaseline = 'middle'; c.shadowColor = hexA(t.acc, .7); c.shadowBlur = 14;
+    c.fillStyle = '#fff'; A.font(700, bs); A.text(big, sx, y + 28, 'right');
+    c.shadowBlur = 0; if (small) { c.fillStyle = t.acc; A.font(400, 20); A.text(small, sx - aw - 22, y + 30, 'right'); }
+    c.textBaseline = 'alphabetic'; c.restore();
+    /* أيقونة المادة يمين */
+    const bx = x + w - 70, by = y + 54 + (h - 54) / 2;
+    c.save(); const rg = c.createRadialGradient(bx, by, 4, bx, by, 60); rg.addColorStop(0, hexA(t.acc, .28)); rg.addColorStop(1, hexA(t.acc, 0));
+    c.fillStyle = rg; c.beginPath(); c.arc(bx, by, 60, 0, 7); c.fill();
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 12;
+    A.img(`dom.groups.${gi}.icon`, { x: bx - 48, y: by - 48, w: 96, h: 96, shape: 'none', label: 'أيقونة ' + big, ph: () => A.glyph(bx, by, 18, 'rgba(255,255,255,.3)') });
+    c.restore();
+    c.fillStyle = hexA(t.acc, .35); c.fillRect(x + w - 140, y + 76, 1.5, h - 96);
+    /* الشخصيات أو الأسلحة: من اليمين، ٤ بكل صف */
+    const n = g.items.length, rows = G.rowsOf(g), areaR = x + w - 150, areaL = x + 12, top0 = y + 54 + (h - 54 - rows * G.RH) / 2 + 8, CS = G.CS, CW = G.CW;
+    g.items.forEach((it, j) => {
+      const r = Math.floor(j / G.COL), inRow = Math.min(G.COL, n - r * G.COL), k = j % G.COL;
+      const ccx = (areaR + areaL) / 2 + inRow * CW / 2 - CW / 2 - k * CW, ccy = top0 + r * G.RH + CS / 2;
+      const rc = RAR[it.rarity] || RAR[4], x0 = ccx - CS / 2, y0 = ccy - CS / 2, path = `dom.groups.${gi}.items.${j}.img`;
+      if (G.W) {   // الأسلحة: مربع بخلفية حسب الندرة، مثل كروت الأسلحة
+        A.rr(x0, y0, CS, CS, 12); let g2 = c.createLinearGradient(0, y0, 0, y0 + CS); g2.addColorStop(0, rc[1]); g2.addColorStop(1, rc[0]); c.fillStyle = g2; c.fill();
+        A.img(path, { x: x0 + 2, y: y0 + 2, w: CS - 4, h: CS - 4, r: 11, label: it.name || 'سلاح ' + (j + 1), ph: () => A.glyph(ccx, ccy, CS * .16, 'rgba(255,255,255,.3)') });
+        A.rr(x0, y0, CS, CS, 12); c.strokeStyle = hexA(t.light, .55); c.lineWidth = 1.5; c.stroke();
+        return;
+      }
+      c.beginPath(); c.arc(ccx, ccy, CS / 2, 0, 7); let g2 = c.createLinearGradient(0, y0, 0, y0 + CS); g2.addColorStop(0, rc[0]); g2.addColorStop(1, rc[1]); c.fillStyle = g2; c.fill();
+      A.img(path, { x: x0, y: y0, w: CS, h: CS, fit: 'cover', shape: 'circle', label: it.name || 'شخصية ' + (j + 1), ph: () => A.glyph(ccx, ccy, CS * .16, 'rgba(255,255,255,.3)') });
+      c.beginPath(); c.arc(ccx, ccy, CS / 2, 0, 7); c.strokeStyle = hexA(t.light, .85); c.lineWidth = 2.5; c.stroke();
+      if (it.name) { c.fillStyle = LIGHT; A.fit(it.name, 700, 16, 12, CW - 4); A.text(it.name, ccx, ccy + CS / 2 + 21, 'center', CW - 4); }
+    });
+  });
   A.effects('front');
   BM.layouts.footer(A, G.footOff);
 };

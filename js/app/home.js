@@ -82,13 +82,14 @@
   try { const hk = localStorage.getItem('gi-home-kind'); BM.homeKind = BM.KINDS.includes(hk) ? hk : 'build'; } catch (e) { BM.homeKind = 'build'; }
   const kindOf = it => (it && BM.KINDS.includes(it.kind)) ? it.kind : 'build';
   /* زرّين: فوق الشخصيات/العتاد، وتحت الأقسام حسب الاختيار */
-  const GROUPS = { char: [['build', 'البنرات'], ['syn', 'ش.م'], ['mats', 'التبليد'], ['cons', 'الكونستليشن']], gear: [['weapon', 'الأسلحة'], ['arti', 'الآرتيفاكت']] };
-  const groupOf = k => GROUPS.gear.some(([x]) => x === k) ? 'gear' : 'char';
-  const NEWL = { build: 'بنر جديد', syn: 'ش.م جديد', mats: 'تبليد جديد', cons: 'كونستليشن جديد', weapon: 'سلاح جديد', arti: 'آرتيفاكت جديد' };
+  const GROUPS = { char: [['build', 'البنرات'], ['syn', 'ش.م'], ['mats', 'التبليد'], ['cons', 'الكونستليشن']], gear: [['weapon', 'الأسلحة'], ['arti', 'الآرتيفاكت']], dom: [['domain', 'الدومينات']] };
+  const groupOf = k => GROUPS.gear.some(([x]) => x === k) ? 'gear' : GROUPS.dom.some(([x]) => x === k) ? 'dom' : 'char';
+  const NEWL = { domain: 'دومين جديد', build: 'بنر جديد', syn: 'ش.م جديد', mats: 'تبليد جديد', cons: 'كونستليشن جديد', weapon: 'سلاح جديد', arti: 'آرتيفاكت جديد' };
   const lastIn = {}; try { Object.assign(lastIn, JSON.parse(localStorage.getItem('gi-home-last') || '{}')); } catch (e) {}
   function drawSeg() {
     const G = groupOf(BM.homeKind);
     document.querySelectorAll('[data-hg]').forEach(x => x.setAttribute('aria-selected', x.dataset.hg === G));
+    $('ksub').hidden = GROUPS[G].length < 2;
     $('ksub').innerHTML = GROUPS[G].map(([k, l]) => `<button role="tab" data-hk="${k}" aria-selected="${k === BM.homeKind}"${k === 'syn' ? ' title="شخصيات مناسبة"' : ''}>${l}</button>`).join('');
   }
   function setKind(k) {
@@ -121,6 +122,7 @@
   const normEn = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
   const TRAV = { has: n => /^(aether|lumine|traveler|traveller)/.test(n) };   // «Traveler (Anemo)» وغيره: الترافلر يتحسب وحدة
   async function drawCount(K) {
+    if (K === 'domain') { $('hcount').hidden = true; return; }   // الدومينات ما لها عدّاد
     const LK = K === 'weapon' ? 'weapon' : K === 'arti' ? 'artifact' : 'character', isChar = LK === 'character';
     let chars; try { chars = await BM.yatta.list(LK); } catch (e) { $('hcount').hidden = true; return; }
     if (K !== BM.homeKind) return;

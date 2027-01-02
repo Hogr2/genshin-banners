@@ -7,6 +7,9 @@ BM.addElement('dendro',  { ar: 'دندرو',  acc: '#9be15d', light: '#e5f7cc', 
 BM.addElement('cryo',    { ar: 'كرايو',  acc: '#8fe6ff', light: '#e0f8ff', bg: '#0a1219', bg2: '#142c40', petal: '#e6f9ff' });
 BM.addElement('geo',     { ar: 'جيو',    acc: '#f0b94a', light: '#f8e6bd', bg: '#140e08', bg2: '#33220f', petal: '#ffc2d1' });
 
+/* ثيم الدومينات: أزرق غامق نجمي والزخرفة ذهبية. ما ينضاف للعناصر عشان ما يطلع بقائمة عناصر الشخصيات */
+BM.DOMAIN_THEME = { ar: 'ليلي', acc: '#f2cf7a', light: '#dde5ff', bg: '#060a22', bg2: '#1a2a6e', petal: '#ffffff' };
+
 /* أيقونات العناصر الأصلية من اللعبة (assets/elements). لو ما تحمّلت، نرسم رمز بسيط بداله */
 BM.elemImg = {};
 Object.keys(BM.elements).forEach(k => {
