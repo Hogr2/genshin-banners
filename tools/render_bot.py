@@ -260,7 +260,8 @@ def main():
                       "nameEn": (e.get("nameEn") or "").strip(), "element": e.get("element") or "",
                       "creator": e.get("creator") or "", "updatedBy": e.get("updatedBy") or e.get("creator") or "",
                       "updatedAt": e.get("updatedAt") or "", "ver": m["ver"], "key": m.get("key", ""),
-                      "size": m.get("size", [0, 0]), "url": f"bot/r/{bid}.jpg"})
+                      "size": m.get("size", [0, 0]), "url": f"bot/r/{bid}.jpg",
+                      **({"dom": e["dom"]} if isinstance(e.get("dom"), dict) else {})})
     (OUT / "bot.json").write_text(json.dumps({"v": 1, "generated": int(time.time()), "items": items},
                                              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"bot.json: {len(items)} بنر")

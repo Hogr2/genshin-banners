@@ -385,6 +385,19 @@ BM.yatta = (() => {
     return out;
   }
   const ids_ = x => ids(x);
+  /* الأحد: مواد عشوائية (نص كتب ونص مواد أسلحة، أعلى درجة) لحلقة الصورة */
+  async function domainSunday(n = 16, onProg = () => {}) {
+    const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const books = [], wps = [];
+    for (let r = 0; r < 8; r++) for (let d = 0; d < 3; d++) { books.push(BOOK_BASE[r] + 3 * d + 2); wps.push(114001 + 12 * r + 4 * d + 3); }
+    const pick = mix([...mix(books).slice(0, Math.ceil(n / 2) + 2), ...mix(wps).slice(0, Math.floor(n / 2) + 2)]), out = [];
+    for (const id of pick) {
+      if (out.length >= n) break;
+      onProg(`جاري جلب المواد… ${out.length + 1}/${n}`);
+      try { const m = await getJSON(`/material/${id}`, 24 * 7); const icon = await itemImage(m.icon || `UI_ItemIcon_${id}`); if (icon) out.push({ name: m.name, icon, rarity: +m.rank || 4 }); } catch (e) {}
+    }
+    return out;
+  }
   /* أيقونة شخصية أو سلاح للدومينات: شفافة ومربعة 192 */
   async function domIcon(it) {
     const im = await sourceImage(it); if (!im) return '';
@@ -397,6 +410,6 @@ BM.yatta = (() => {
     try { const r = await fetch('data/tr-ar.json', { cache: 'no-cache' }); trAr = r.ok ? await r.json() : {}; } catch (e) { trAr = {}; }
     return trAr;
   }
-  return { domain, domIcon, trav, tr, costumes, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
+  return { domain, domainSunday, domIcon, trav, tr, costumes, altAttr, constellations, weaponInfo, artifactInfo, clean, materials, itemImage, list, search, names, normAr, sourceImage, render, splash, talents, talentImages, iconUrl, splashUrl,
     ELEMENT, REGIONS, REGION_AR, WTYPE_AR, set names_(v) { namesAr = v; } };
 })();

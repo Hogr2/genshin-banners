@@ -86,9 +86,18 @@
 
   /* الدومينات: التعبئة التلقائية + العنوان والستيكر + الأقسام */
   function domPane(b) {
-    const d = b.dom, G = d.groups, W = d.mode === 'weapons';
+    const d = b.dom, G = d.groups, W = d.mode === 'weapons', SUN = d.mode === 'sunday';
+    const MODES = [['books', 'كتب التالنت'], ['weapons', 'مواد الأسلحة'], ['sunday', 'الأحد (كل الدومينات)']];
+    if (SUN) return SEC('تعبئة تلقائية من بيانات اللعبة', `<div class="card autoc">${S('النوع', 'dom.mode', MODES)}
+        <button class="btn pri" data-domfill>عبّي</button> <span class="note" id="domState" role="status"></span>
+        <p class="note">يختار مواد عشوائية (كتب ومواد أسلحة) ويحطها على شكل دائرة. كل مرة تضغط «عبّي» تطلع مواد ثانية.</p></div>`, true)
+      + SEC('النص', `${F('النص بالوسط', 'dom.title', 'كل الدومينات مفتوحة')}${F('الشارة تحته', 'dom.days', 'يوم الأحد')}${F('بالإنجليزي (اختياري)', 'dom.en')}
+        <div class="g2">${F('اسم البنر بالموقع', 'nameAr')}${F('بالإنجليزي', 'nameEn')}</div>${C('نجوم بالخلفية', 'dom.stars')}
+        <div class="card">${IMG('الستيكر بالزاوية (اختياري)', 'dom.sticker')}</div>`, true)
+      + SEC(`المواد (${d.ring.length})`, d.ring.map((it, i) => `<div class="card"><div class="fxh"><h4>${esc(it.name || 'مادة ' + (i + 1))}</h4><span class="mv">${MV('dom.ring', i, d.ring.length)}<button class="btn sm del" data-delri="${i}">حذف</button></span></div>
+          ${IMG('الصورة', `dom.ring.${i}.img`)}</div>`).join('') + '<button class="btn" data-addri style="margin-top:10px;width:100%">+ إضافة مادة</button>');
     return SEC('تعبئة تلقائية من بيانات اللعبة', `<div class="card autoc">
-        <div class="g2">${S('النوع', 'dom.mode', [['books', 'كتب التالنت'], ['weapons', 'مواد الأسلحة']])}${S('اليوم', 'dom.day', BM.DOM_DAYS.map((x, i) => [i, x.join(' و')]))}</div>
+        <div class="g2">${S('النوع', 'dom.mode', MODES)}${S('اليوم', 'dom.day', BM.DOM_DAYS.map((x, i) => [i, x.join(' و')]))}</div>
         ${W ? C('مع أسلحة الثري ستار', 'dom.w3') : ''}
         <button class="btn pri" data-domfill>عبّي</button> <span class="note" id="domState" role="status"></span>
         <p class="note">يجيب كل المناطق اللي مفتوحة هاليوم ${W ? 'والأسلحة' : 'والشخصيات'} اللي تستفيد منها، ويغيّر العنوان والأيام. الأحد كل الدومينات مفتوحة فما يحتاج له صورة.</p></div>`, true)
@@ -202,6 +211,8 @@
     else if (d.album) BM.openPicker(d.album);
     else if (d.delstat !== undefined) { b.stats.splice(+d.delstat, 1); BM.changed(true); }
     else if (d.domfill !== undefined) BM.domFill(t);
+    else if (d.addri !== undefined) { if (b.dom.ring.length >= 24) return BM.toast('أقصى شي 24 مادة'); b.dom.ring.push(BM.domItem()); BM.select(null); BM.changed(true); }
+    else if (d.delri !== undefined) { b.dom.ring.splice(+d.delri, 1); BM.select(null); BM.changed(true); }
     else if (d.adddi !== undefined) { b.dom.groups[+d.adddi].items.push(BM.domItem({ rarity: 4 })); BM.select(null); BM.changed(true); }
     else if (d.deldi !== undefined) { b.dom.groups[+d.deldi].items.splice(+d.i, 1); BM.select(null); BM.changed(true); }
     else if (d.adddg !== undefined) { if (b.dom.groups.length >= 10) return BM.toast('أقصى شي 10 أقسام'); b.dom.groups.push(BM.domGroup({ title: 'مادة جديدة', items: [{}] })); BM.select(null); BM.changed(true); }
@@ -230,6 +241,30 @@
   BM.domFill = async function (btn) {
     const b = BM.cur(), d = b.dom, W = d.mode === 'weapons', st = () => $('domState') || {};
     const days = BM.DOM_DAYS[+d.day] || BM.DOM_DAYS[0];
+    const sticker = async file => {
+      if (U.okSrc(d.sticker.src)) return;
+      try {
+        const r = await fetch(file); const im = await createImageBitmap(await r.blob());
+        const cv = document.createElement('canvas'), s = Math.min(1, 400 / Math.max(im.width, im.height)); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); let u = cv.toDataURL('image/webp', .92); if (!u.startsWith('data:image/webp')) u = cv.toDataURL('image/png');
+        d.sticker = { src: u, s: 1, x: 0, y: 0 };
+      } catch (e) {}
+    };
+    if (d.mode === 'sunday') {
+      btn.disabled = true;
+      try {
+        const list = await BM.yatta.domainSunday(16, s => { st().textContent = s; });
+        if (list.length < 4) throw new Error('ما نزلت صور المواد');
+        d.ring = list.map(x => BM.domItem({ img: { src: x.icon }, name: x.name, rarity: x.rarity }));
+        if (!d.title || d.title === 'كتب التالنت' || d.title === 'مواد الأسلحة') d.title = 'كل الدومينات مفتوحة';
+        if (!d.days || /،|,/.test(d.days)) d.days = 'يوم الأحد';
+        if (d.en === 'Talent Books' || d.en === 'Weapon Materials') d.en = 'All domains are open on Sunday';
+        b.nameAr = 'الدومينات · الأحد'; b.nameEn = 'All Domains (Sun)';
+        await sticker('stickers/01_Paimon_2.webp');
+        st().textContent = ''; BM.select(null); BM.changed(true); BM.toast(`تعبّى ✓ ${d.ring.length} مادة`);
+      } catch (err) { st().textContent = ''; BM.toast('ما قدرت أجيب المواد: ' + err.message + (err.slow ? '. جرّب مرة ثانية' : '')); }
+      btn.disabled = false; return;
+    }
     if (d.groups.length && !(await BM.confirm(`بيتبدّل كل اللي بالأقسام بـ${W ? 'مواد الأسلحة' : 'كتب التالنت'} ليوم ${days.join(' و')}. تكمّل؟`, 'عبّي', 'لا'))) return;
     btn.disabled = true;
     try {
@@ -250,14 +285,7 @@
       d.title = W ? 'مواد الأسلحة' : 'كتب التالنت'; d.en = W ? 'Weapon Materials' : 'Talent Books'; d.days = days.join('، ');
       const shortEn = [['Mon', 'Thu'], ['Tue', 'Fri'], ['Wed', 'Sat']][+d.day].join('/');
       b.nameAr = `${d.title} · ${days.join(' و')}`; b.nameEn = `${d.en} (${shortEn})`;
-      if (!U.okSrc(d.sticker.src)) {
-        try {
-          const r = await fetch(W ? 'stickers/01_Paimon_5.webp' : 'stickers/01_Paimon_3.webp'); const im = await createImageBitmap(await r.blob());
-          const cv = document.createElement('canvas'), s = Math.min(1, 400 / Math.max(im.width, im.height)); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
-          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); let u = cv.toDataURL('image/webp', .92); if (!u.startsWith('data:image/webp')) u = cv.toDataURL('image/png');
-          d.sticker = { src: u, s: 1, x: 0, y: 0 };
-        } catch (e) {}
-      }
+      await sticker(W ? 'stickers/01_Paimon_5.webp' : 'stickers/01_Paimon_3.webp');
       st().textContent = ''; BM.select(null); BM.changed(true);
       BM.toast(fail.length ? `تعبّى ✓ بس ما نزلت صور: ${fail.slice(0, 4).join('، ')}${fail.length > 4 ? '…' : ''}` : `تعبّى ✓ ${groups.length} مناطق`);
     } catch (err) { st().textContent = ''; BM.toast('ما قدرت أجيب الدومينات: ' + err.message + (err.slow ? '. جرّب مرة ثانية' : '')); }

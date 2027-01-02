@@ -23,7 +23,7 @@
   BM.domItem = (o = {}) => ({ img: I(o.img), name: o.name || '', rarity: +o.rarity || 4 });
   BM.domGroup = (o = {}) => ({ title: o.title || '', region: o.region || '', icon: I(o.icon), items: (o.items || []).map(BM.domItem) });
   BM.DOM_DAYS = [['الاثنين', 'الخميس'], ['الثلاثاء', 'الجمعة'], ['الأربعاء', 'السبت']];
-  BM.blankDom = () => ({ mode: 'books', day: 0, w3: false, title: 'كتب التالنت', en: 'Talent Books', days: 'الاثنين، الخميس', stars: true, sticker: I(), groups: [] });
+  BM.blankDom = () => ({ mode: 'books', day: 0, w3: false, title: 'كتب التالنت', en: 'Talent Books', days: 'الاثنين، الخميس', stars: true, sticker: I(), groups: [], ring: [] });
   BM.themeEl = b => b.kind === 'domain' ? 'geo' : (b.kind === 'weapon' || b.kind === 'arti') ? ((b.gear || {}).color || ({ 5: 'geo', 4: 'electro', 3: 'hydro' }[+(b.gear || {}).rarity] || 'anemo')) : b.element;
   BM.KINDS = ['build', 'syn', 'mats', 'cons', 'weapon', 'arti', 'domain'];
   BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'التالينت 10/10/10', asc: [], tal: [] });
@@ -87,7 +87,7 @@
     b.cons = { items: (b.cons && b.cons.items || BM.blankCons().items).map(BM.consItem) };
     b.gear = Object.assign(BM.blankGear(), b.gear); b.gear.img = I(b.gear.img); b.gear.pieces = [0, 1, 2, 3].map(i => ({ img: I(((b.gear.pieces || [])[i] || {}).img) })); b.gear.mats = (b.gear.mats || []).map(BM.matItem);
     b.syn = b.syn && b.syn.groups ? { groups: b.syn.groups.map(BM.synGroup) } : BM.blankSyn();
-    b.dom = Object.assign(BM.blankDom(), b.dom); b.dom.sticker = I(b.dom.sticker); b.dom.groups = (b.dom.groups || []).map(BM.domGroup);
+    b.dom = Object.assign(BM.blankDom(), b.dom); b.dom.sticker = I(b.dom.sticker); b.dom.groups = (b.dom.groups || []).map(BM.domGroup); b.dom.ring = (b.dom.ring || []).map(BM.domItem);
     b.mats = Object.assign(BM.blankMats(), b.mats); ['asc', 'tal'].forEach(k => b.mats[k] = (b.mats[k] || []).map(BM.matItem));
     if (!BM.templates[b.template]) b.template = 'classic';
     if (!BM.fonts[b.font]) b.font = 'times';

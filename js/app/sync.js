@@ -116,7 +116,8 @@
       prog(.12);
       data.creator = (old && old.creator) || b.creator || user; data.createdAt = (old && old.createdAt) || b.createdAt || now;
       const entry = { id: b.id, kind: BM.KINDS.includes(b.kind) ? b.kind : 'build', nameAr: b.nameAr, nameEn: b.nameEn, element: BM.themeEl(b), template: b.template,
-        creator: data.creator, createdAt: data.createdAt, updatedBy: user, updatedAt: now, thumb: `${C.bannersDir}/thumbs/${b.id}.${ext}`, ...(b.draft ? { draft: true } : {}) };
+        creator: data.creator, createdAt: data.createdAt, updatedBy: user, updatedAt: now, thumb: `${C.bannersDir}/thumbs/${b.id}.${ext}`, ...(b.draft ? { draft: true } : {}),
+        ...(b.kind === 'domain' ? { dom: { mode: b.dom.mode, day: +b.dom.day || 0 } } : {}) };
       const index = { items: [entry].concat(this.index.filter(x => x.id !== b.id)), trash: this.trash.filter(x => x.id !== b.id) };
       const files = [
         { path: `${C.bannersDir}/${b.id}.json`, json: data, compact: true },
