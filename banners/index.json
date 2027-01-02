@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "v5vnkhy",
+   "kind": "weapon",
+   "nameAr": "",
+   "nameEn": "Staff of Homa",
+   "element": "pyro",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T15:35:14.052Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T15:35:40.701Z",
+   "thumb": "banners/thumbs/v5vnkhy.webp"
+  },
+  {
    "id": "40znnxj",
    "kind": "weapon",
    "nameAr": "",
