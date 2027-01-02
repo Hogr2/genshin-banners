@@ -1,6 +1,19 @@
 {
  "items": [
   {
+   "id": "40znnxj",
+   "kind": "weapon",
+   "nameAr": "",
+   "nameEn": "Torrents of Spring",
+   "element": "electro",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T15:31:43.533Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T15:35:10.767Z",
+   "thumb": "banners/thumbs/40znnxj.webp"
+  },
+  {
    "id": "8oqtu2o",
    "kind": "domain",
    "nameAr": "كتب التالنت · الأربعاء والسبت",
