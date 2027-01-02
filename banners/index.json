@@ -1,6 +1,108 @@
 {
  "items": [
   {
+   "id": "0dfa8f8",
+   "kind": "domain",
+   "nameAr": "مواد الأسلحة · الأربعاء والسبت",
+   "nameEn": "Weapon Materials (Wed/Sat)",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T01:07:39.978Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T01:07:50.781Z",
+   "thumb": "banners/thumbs/0dfa8f8.webp",
+   "dom": {
+    "mode": "weapons",
+    "day": 2
+   }
+  },
+  {
+   "id": "hre21bg",
+   "kind": "domain",
+   "nameAr": "مواد الأسلحة · الثلاثاء والجمعة",
+   "nameEn": "Weapon Materials (Tue/Fri)",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T01:07:28.913Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T01:07:39.678Z",
+   "thumb": "banners/thumbs/hre21bg.webp",
+   "dom": {
+    "mode": "weapons",
+    "day": 1
+   }
+  },
+  {
+   "id": "1ujk6ku",
+   "kind": "domain",
+   "nameAr": "مواد الأسلحة · الاثنين والخميس",
+   "nameEn": "Weapon Materials (Mon/Thu)",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T01:07:17.778Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T01:07:28.627Z",
+   "thumb": "banners/thumbs/1ujk6ku.webp",
+   "dom": {
+    "mode": "weapons",
+    "day": 0
+   }
+  },
+  {
+   "id": "8oqtu2o",
+   "kind": "domain",
+   "nameAr": "كتب التالنت · الأربعاء والسبت",
+   "nameEn": "Talent Books (Wed/Sat)",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T01:07:10.118Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T01:07:17.511Z",
+   "thumb": "banners/thumbs/8oqtu2o.webp",
+   "dom": {
+    "mode": "books",
+    "day": 2
+   }
+  },
+  {
+   "id": "9accqei",
+   "kind": "domain",
+   "nameAr": "كتب التالنت · الثلاثاء والجمعة",
+   "nameEn": "Talent Books (Tue/Fri)",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T01:07:02.578Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T01:07:09.858Z",
+   "thumb": "banners/thumbs/9accqei.webp",
+   "dom": {
+    "mode": "books",
+    "day": 1
+   }
+  },
+  {
+   "id": "02q56u2",
+   "kind": "domain",
+   "nameAr": "كتب التالنت · الاثنين والخميس",
+   "nameEn": "Talent Books (Mon/Thu)",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T01:06:55.792Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T01:07:02.343Z",
+   "thumb": "banners/thumbs/02q56u2.webp",
+   "dom": {
+    "mode": "books",
+    "day": 0
+   }
+  },
+  {
    "id": "m98eknp",
    "kind": "domain",
    "nameAr": "الدومينات · الأحد",

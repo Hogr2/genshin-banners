@@ -342,6 +342,10 @@ BM.yatta = (() => {
     for (const k of keys) { const v = by[k]; if (v) return (Array.isArray(v) ? v : Object.keys(v)).map(x => String(typeof x === 'object' ? x.id : x)); }
     return null;
   };
+  /* أسماء عائلات مواد الأسلحة المختصرة (منطقة × يوم). منطقة جديدة ما هي هنا: ناخذ الكلمات المشتركة بين درجاتها */
+  const WFAM = [['Decarabian', 'Boreal Wolf', 'Dandelion Gladiator'], ['Guyun', 'Mist Veiled Elixir', 'Aerosiderite'], ['Distant Sea', 'Narukami', 'Mask'],
+    ['Forest Dew', 'Oasis Garden', 'Scorching Might'], ['Ancient Chord', 'Pure Sacred Dewdrop', 'Pristine Sea'], ['Sacrificial Heart', 'Sacred Lord', 'Night-Wind'],
+    ['Artful Device', 'Long Night Flint', 'Far-North Scions'], ['Pale Star Army', 'Spiritual Nectar', 'Frost Emperor']];
   /* اسم العائلة المختصر: الكلمات المشتركة بين درجاتها (Dandelion Gladiator، Pristine Sea، Mask…) */
   function famName(names) {
     const n0 = names[0] || '';
@@ -378,7 +382,10 @@ BM.yatta = (() => {
       items = [...new Map(items.map(x => [x.id, x])).values()].sort((a, b) => (b.rarity || 0) - (a.rarity || 0) || a.en.localeCompare(b.en));
       if (!items.length) continue;
       let title = m.name.replace(/^Teachings of /, '');
-      if (W) { const tiers = [m.name]; for (let k = 1; k < 4; k++) { try { tiers.push((await getJSON(`/material/${first + k}`, 24 * 7)).name); } catch (e) {} } title = famName(tiers); }
+      if (W) {
+        title = (WFAM[r] || [])[day];
+        if (!title) { const tiers = [m.name]; for (let k = 1; k < 4; k++) { try { tiers.push((await getJSON(`/material/${first + k}`, 24 * 7)).name); } catch (e) {} } title = famName(tiers); }
+      }
       let icon = ''; try { const tm = await getJSON(`/material/${top}`, 24 * 7); icon = await itemImage(tm.icon || `UI_ItemIcon_${top}`); } catch (e) {}
       out.push({ title, region: REGION_AR[REGIONS[r]], regionEn: REGIONS[r], icon, items: items.map(it => ({ it, name: W ? it.en : ar[it.en] || it.en, rarity: it.rarity })) });
     }
