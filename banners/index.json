@@ -1,6 +1,23 @@
 {
  "items": [
   {
+   "id": "m98eknp",
+   "kind": "domain",
+   "nameAr": "الدومينات · الأحد",
+   "nameEn": "All Domains (Sun)",
+   "element": "geo",
+   "template": "glass",
+   "creator": "Hogr",
+   "createdAt": "2027-01-02T01:03:56.099Z",
+   "updatedBy": "Hogr",
+   "updatedAt": "2027-01-02T01:07:05.479Z",
+   "thumb": "banners/thumbs/m98eknp.webp",
+   "dom": {
+    "mode": "sunday",
+    "day": 0
+   }
+  },
+  {
    "id": "aykmqwt",
    "kind": "build",
    "nameAr": "نافيا",
