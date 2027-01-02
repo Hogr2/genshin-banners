@@ -23,7 +23,7 @@
   BM.domItem = (o = {}) => ({ img: I(o.img), name: o.name || '', rarity: +o.rarity || 4 });
   BM.domGroup = (o = {}) => ({ title: o.title || '', region: o.region || '', icon: I(o.icon), items: (o.items || []).map(BM.domItem) });
   BM.DOM_DAYS = [['الاثنين', 'الخميس'], ['الثلاثاء', 'الجمعة'], ['الأربعاء', 'السبت']];
-  BM.blankDom = () => ({ mode: 'books', day: 0, w3: false, title: 'كتب التالنت', en: 'Talent Books', days: 'الاثنين، الخميس', stars: true, sticker: I(), groups: [], ring: [] });
+  BM.blankDom = () => ({ mode: 'books', day: 0, w3: false, title: 'كتب التالنت', en: 'Talent Books', days: 'الاثنين، الخميس', stars: true, sticker: I(), groups: [], ring: [], shape: 'scatter' });
   BM.themeEl = b => b.kind === 'domain' ? 'geo' : (b.kind === 'weapon' || b.kind === 'arti') ? ((b.gear || {}).color || ({ 5: 'geo', 4: 'electro', 3: 'hydro' }[+(b.gear || {}).rarity] || 'anemo')) : b.element;
   BM.KINDS = ['build', 'syn', 'mats', 'cons', 'weapon', 'arti', 'domain'];
   BM.blankMats = () => ({ lv: 'المستوى 90', tl: 'التالينت 10/10/10', asc: [], tal: [] });

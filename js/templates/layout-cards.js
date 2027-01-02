@@ -590,38 +590,57 @@ BM.layouts.domain = function (A) {
   BM.layouts.footer(A, G.footOff);
 };
 
-/* الأحد: المواد على شكل دائرة، وبالنص «كل الدومينات مفتوحة» */
+/* الأحد: المواد منثورة عشوائي (أو على نص دائرة)، وبالنص «كل الدومينات مفتوحة» */
 BM.layouts.domSunday = function (A) {
-  const { c, b, t, hexA } = A, d = b.dom || {}, ring = d.ring || [], cx = 540, cy = 690, R = 372;
-  /* هالة ذهبية خفيفة ورا الدائرة وحلقتين رفيعة */
-  let g = c.createRadialGradient(cx, cy, 40, cx, cy, R + 120); g.addColorStop(0, hexA(t.acc, .16)); g.addColorStop(.6, hexA('#7a5ad8', .1)); g.addColorStop(1, hexA(t.acc, 0));
-  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R + 120, 0, 7); c.fill();
-  c.save(); c.strokeStyle = hexA(t.acc, .45); c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke();
-  c.setLineDash([3, 9]); c.strokeStyle = hexA(t.light, .35); c.beginPath(); c.arc(cx, cy, R - 92, 0, 7); c.stroke(); c.restore();
-  /* المواد: موزعة على الدائرة، وكل وحدة تكبر وتصغر شوي وتتزحزح (ثابت لكل بنر عشان الشكل ما يتغير كل مرة) */
-  const n = ring.length, rnd = BM.u.rng(7 + n);
+  const { c, b, t, hexA } = A, d = b.dom || {}, ring = d.ring || [], cx = 540, n = ring.length, ARC = d.shape === 'arc';
+  const cy = ARC ? 1080 : 700;   // بنص الدائرة: مركز القوس تحت، والنص داخله
+  /* هالة خفيفة ورا النص */
+  let g = c.createRadialGradient(cx, cy - (ARC ? 120 : 0), 40, cx, cy - (ARC ? 120 : 0), 520); g.addColorStop(0, hexA(t.acc, .16)); g.addColorStop(.6, hexA('#7a5ad8', .1)); g.addColorStop(1, hexA(t.acc, 0));
+  c.fillStyle = g; c.fillRect(0, 0, A.W, A.H);
+  /* أماكن المواد: ثابتة لكل بنر (نفس العدد = نفس الشكل) عشان ما يتغير كل مرة ينرسم */
+  const rnd = BM.u.rng(31 + n * 7), spots = [];
+  if (ARC) {
+    /* قوس بيضاوي (أعرض من فوق) عشان يوسع النص تحته وما يطلع برا الصورة */
+    const RX = 450, RY = 540, A0 = Math.PI + .12, A1 = Math.PI * 2 - .12;
+    c.save(); c.strokeStyle = hexA(t.acc, .4); c.lineWidth = 1.5; c.beginPath(); c.ellipse(cx, cy, RX, RY, 0, A0, A1); c.stroke(); c.restore();
+    for (let i = 0; i < n; i++) {
+      const a = A0 + (i + .5) / Math.max(n, 1) * (A1 - A0) + (rnd() - .5) * .03, k = 1 + (rnd() - .5) * .06;
+      spots.push([cx + Math.cos(a) * RX * k, cy + Math.sin(a) * RY * k, 84 + rnd() * 16]);
+    }
+  } else {
+    /* منثورة: بعيد عن النص بالوسط وعن الستيكر. كل مرة نجرب ٤٠ مكان وناخذ الأبعد عن الباقي، عشان تتوزع بالتساوي بدون تكدس */
+    const ok = (x, y, s) => !(x + s / 2 > 230 && x - s / 2 < 850 && y + s / 2 > 500 && y - s / 2 < 920) && !(x - s / 2 < 250 && y - s / 2 < 270);
+    for (let i = 0; i < n; i++) {
+      let best = null;
+      for (let k = 0; k < 40; k++) {
+        const s = 92 + rnd() * 36, x = 70 + rnd() * 940, y = 240 + rnd() * 1000;
+        if (!ok(x, y, s)) continue;
+        const dmin = Math.min(1e9, ...spots.map(([a, b2, s2]) => Math.hypot(a - x, b2 - y) - (s + s2) / 2));
+        if (!best || dmin > best[3]) best = [x, y, s, dmin];
+      }
+      if (best) spots.push(best.slice(0, 3));
+    }
+  }
   ring.forEach((it, i) => {
-    const a = -Math.PI / 2 + i / Math.max(n, 1) * Math.PI * 2 + (rnd() - .5) * .12, rr = R + (rnd() - .5) * 46, s = 96 + rnd() * 34;
-    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    const sp = spots[i]; if (!sp) return;
+    const [x, y, s] = sp;
     const gl = c.createRadialGradient(x, y, 4, x, y, s * .75); gl.addColorStop(0, hexA(t.acc, .32)); gl.addColorStop(1, hexA(t.acc, 0));
     c.fillStyle = gl; c.beginPath(); c.arc(x, y, s * .75, 0, 7); c.fill();
     c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 14;
-    c.translate(x, y); c.rotate((rnd() - .5) * .5); c.translate(-x, -y);
+    c.translate(x, y); c.rotate((rnd() - .5) * .6); c.translate(-x, -y);
     A.img(`dom.ring.${i}.img`, { x: x - s / 2, y: y - s / 2, w: s, h: s, shape: 'none', label: it.name || 'مادة ' + (i + 1), ph: () => A.glyph(x, y, 16, 'rgba(255,255,255,.3)') });
     c.restore();
   });
-  [[cx, cy - R - 2], [cx, cy + R + 2], [cx - R - 2, cy], [cx + R + 2, cy]].forEach(([x, y]) => A.spark(x, y, 11, t.acc));
-  /* النص بالوسط */
-  c.save(); c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18;
-  const l1 = d.title || 'كل الدومينات', l2 = d.en || '';
-  const words = l1.trim().split(/\s+/), mid = Math.ceil(words.length / 2), lines = words.length > 2 ? [words.slice(0, mid).join(' '), words.slice(mid).join(' ')] : [l1];
-  c.fillStyle = '#fffaf0';
-  lines.forEach((ln, i) => { A.fit(ln, 700, 92, 52, 500); A.text(ln, cx, cy - 70 + i * 100 - (lines.length - 1) * 30); });
+  /* النص بالوسط (وبنص الدائرة: تحت القوس) */
+  const ty = ARC ? cy - 270 : cy - 60;
+  c.save(); c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.fillStyle = '#fffaf0';
+  const l1 = d.title || 'كل الدومينات مفتوحة', words = l1.trim().split(/\s+/), mid = Math.ceil(words.length / 2);
+  const lines = words.length > 2 ? [words.slice(0, mid).join(' '), words.slice(mid).join(' ')] : [l1];
+  lines.forEach((ln, i) => { A.fit(ln, 700, ARC ? 84 : 96, 48, ARC ? 440 : 540); A.text(ln, cx, ty + i * 104 - (lines.length - 1) * 52); });
   c.restore();
   const pill = String(d.days || '').trim();
-  if (pill) { A.font(700, 32); const w = c.measureText(pill).width + 70, py = cy + 86; A.rr(cx - w / 2, py, w, 58, 29); c.fillStyle = hexA(t.acc, .16); c.fill(); c.strokeStyle = hexA(t.acc, .8); c.lineWidth = 2; c.stroke();
-    c.fillStyle = t.acc; c.textBaseline = 'middle'; A.text(pill, cx, py + 31); c.textBaseline = 'alphabetic'; }
-  if (l2) { c.fillStyle = t.light; A.fit(l2, 700, 30, 18, 470, true); A.text(l2, cx, cy + 196); }
+  if (pill) { A.font(700, 34); const w = c.measureText(pill).width + 76, py = ty + (lines.length - 1) * 52 + 78; A.rr(cx - w / 2, py, w, 62, 31); c.fillStyle = hexA(t.acc, .16); c.fill(); c.strokeStyle = hexA(t.acc, .8); c.lineWidth = 2; c.stroke();
+    c.fillStyle = t.acc; c.textBaseline = 'middle'; A.text(pill, cx, py + 33); c.textBaseline = 'alphabetic'; }
   c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16;
   A.img('dom.sticker', { x: 14, y: 30, w: 220, h: 220, shape: 'none', label: 'الستيكر', ph: () => {} });
   c.restore();

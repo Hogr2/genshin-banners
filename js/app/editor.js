@@ -91,7 +91,7 @@
     if (SUN) return SEC('تعبئة تلقائية من بيانات اللعبة', `<div class="card autoc">${S('النوع', 'dom.mode', MODES)}
         <button class="btn pri" data-domfill>عبّي</button> <span class="note" id="domState" role="status"></span>
         <p class="note">يختار مواد عشوائية (كتب ومواد أسلحة) ويحطها على شكل دائرة. كل مرة تضغط «عبّي» تطلع مواد ثانية.</p></div>`, true)
-      + SEC('النص', `${F('النص بالوسط', 'dom.title', 'كل الدومينات مفتوحة')}${F('الشارة تحته', 'dom.days', 'يوم الأحد')}${F('بالإنجليزي (اختياري)', 'dom.en')}
+      + SEC('النص', `${F('النص بالوسط', 'dom.title', 'كل الدومينات مفتوحة')}${F('الشارة تحته', 'dom.days', 'يوم الأحد')}${S('شكل المواد', 'dom.shape', [['scatter', 'عشوائي'], ['arc', 'نص دائرة']])}
         <div class="g2">${F('اسم البنر بالموقع', 'nameAr')}${F('بالإنجليزي', 'nameEn')}</div>${C('نجوم بالخلفية', 'dom.stars')}
         <div class="card">${IMG('الستيكر بالزاوية (اختياري)', 'dom.sticker')}</div>`, true)
       + SEC(`المواد (${d.ring.length})`, d.ring.map((it, i) => `<div class="card"><div class="fxh"><h4>${esc(it.name || 'مادة ' + (i + 1))}</h4><span class="mv">${MV('dom.ring', i, d.ring.length)}<button class="btn sm del" data-delri="${i}">حذف</button></span></div>
@@ -194,7 +194,7 @@
       const ak = k.replace(/color$/, 'auto'); U.setP(BM.cur(), ak, false);
       const box = side.querySelector(`[data-k="${ak}"]`); if (box) box.checked = false;
     }
-    if (k === 'dom.mode' || k === 'dom.day' || k === 'dom.w3') return BM.changed(true);
+    if (k === 'dom.mode' || k === 'dom.day' || k === 'dom.w3' || k === 'dom.shape') return BM.changed(true);
     if (k === 'draft' || k === 'element' || k === 'cons.split' || k === 'gear.one' || k === 'gear.color' || k === 'gear.rarity') return BM.changed(true);
     if (/^art\.opts\.\d+\.type$/.test(k)) { const op = U.getP(BM.cur(), k.replace(/\.type$/, '')); op.label = v === '22' ? '2 + 2' : '4 قطع'; return BM.changed(true); }
     BM.changed(false);
@@ -258,7 +258,6 @@
         d.ring = list.map(x => BM.domItem({ img: { src: x.icon }, name: x.name, rarity: x.rarity }));
         if (!d.title || d.title === 'كتب التالنت' || d.title === 'مواد الأسلحة') d.title = 'كل الدومينات مفتوحة';
         if (!d.days || /،|,/.test(d.days)) d.days = 'يوم الأحد';
-        if (d.en === 'Talent Books' || d.en === 'Weapon Materials') d.en = 'All domains are open on Sunday';
         b.nameAr = 'الدومينات · الأحد'; b.nameEn = 'All Domains (Sun)';
         await sticker('stickers/01_Paimon_2.webp');
         st().textContent = ''; BM.select(null); BM.changed(true); BM.toast(`تعبّى ✓ ${d.ring.length} مادة`);
